@@ -26,7 +26,11 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   const back = (status: string) => redirect(`/artwork/${encodeURIComponent(slug)}?checkout=${status}`, 303);
 
   const stripe = getStripe();
-  if (!stripe || !slug) return back('error');
+  if (!stripe) {
+    console.error('[checkout] STRIPE_SECRET_KEY is not set on this deployment');
+    return back('error');
+  }
+  if (!slug) return back('error');
 
   // Fresh (uncached) read so price and sold status are current.
   const artwork = await getArtwork(slug, { fresh: sanityConfigured });
