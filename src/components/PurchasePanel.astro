@@ -6,6 +6,8 @@
  *  - Original, buy      → price + Stripe Checkout
  *  - Print              → size picker + Stripe Checkout
  * Checkout is a plain form POST to /api/checkout, so it works without JS.
+ * `data-astro-reload` keeps the page-transition router from intercepting it:
+ * the router would fetch() the POST and can't follow the redirect to Stripe.
  */
 import type { Artwork } from '../lib/types';
 import { formatPrice } from '../lib/format';
@@ -51,7 +53,7 @@ const canBuyPrint = a.category === 'print' && variants.length > 0;
 
   {
     canBuyOriginal && (
-      <form method="post" action="/api/checkout" data-checkout-form>
+      <form method="post" action="/api/checkout" data-checkout-form data-astro-reload>
         <input type="hidden" name="slug" value={a.slug} />
         <p class="label text-muted">Original — One of one</p>
         <p class="display mt-2 text-4xl">{formatPrice(a.price!)}</p>
@@ -66,7 +68,7 @@ const canBuyPrint = a.category === 'print' && variants.length > 0;
 
   {
     canBuyPrint && (
-      <form method="post" action="/api/checkout" data-checkout-form>
+      <form method="post" action="/api/checkout" data-checkout-form data-astro-reload>
         <input type="hidden" name="slug" value={a.slug} />
         <fieldset>
           <legend class="label text-muted">Archival print — choose a size</legend>
