@@ -8,6 +8,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { PUBLIC_SHOW_DESIGN_PANEL } from 'astro:env/server';
 import { site } from '../config/site';
+import { sanityConfigured } from '../lib/sanity';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DevControlPanel from '../components/DevControlPanel.astro';
@@ -25,9 +26,14 @@ const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 
-// The design panel ships only in `astro dev`, unless explicitly enabled for a
-// preview deployment. Production visitors always get `site.design`.
-const showDesignPanel = import.meta.env.DEV || PUBLIC_SHOW_DESIGN_PANEL;
+// The design panel ships only in `astro dev`, or — when PUBLIC_SHOW_DESIGN_PANEL
+// is set — on the *.workers.dev preview address. Visitors to the real domain
+// always get `site.design`.
+const isPreviewHost = Astro.url.hostname.endsWith('.workers.dev');
+const showDesignPanel = import.meta.env.DEV || (PUBLIC_SHOW_DESIGN_PANEL && isPreviewHost);
+
+// Keep search engines away from preview URLs and from placeholder sample content.
+const noindex = isPreviewHost || !sanityConfigured;
 ---
 
 <!doctype html>
@@ -42,6 +48,7 @@ const showDesignPanel = import.meta.env.DEV || PUBLIC_SHOW_DESIGN_PANEL;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />

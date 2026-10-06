@@ -51,7 +51,9 @@ In `npm run dev`, a **Design** pill sits in the bottom-left corner. Click it to 
 
 That gives 3 themes × 2 animation states = 6 combinations. Your choice is saved in this browser and survives navigation and reloads. **Reset to production defaults** clears it.
 
-**The panel never ships to visitors.** It is only rendered by `astro dev`. To show it on a preview deployment so Laury can compare on her phone, set `PUBLIC_SHOW_DESIGN_PANEL=true` as a build variable on that deployment only.
+**The panel never ships to visitors.** It is only rendered by `astro dev`. With the build variable `PUBLIC_SHOW_DESIGN_PANEL=true`, it also appears on the `*.workers.dev` preview address (so Laury can compare on her phone), but never on artbylaury.com.
+
+While the site runs on sample data, or is viewed on a `workers.dev` address, pages carry `noindex` so search engines don't index placeholder content.
 
 ### Choosing the final look
 
@@ -227,7 +229,7 @@ The form (`/contact`) offers *Acquiring a work*, *Private commission*, *Gallery 
 | `PUBLIC_SANITY_DATASET` | Build variable | Defaults to `production` |
 | `PUBLIC_HERO_VIDEO_URL` | Build variable | Hero video (or set it in Sanity) |
 | `PUBLIC_HERO_POSTER_URL` | Build variable | Hero poster (or set it in Sanity) |
-| `PUBLIC_SHOW_DESIGN_PANEL` | Build variable | `true` on preview builds only |
+| `PUBLIC_SHOW_DESIGN_PANEL` | Build variable | `true` shows the panel on the workers.dev address only |
 | `SANITY_WRITE_TOKEN` | Runtime secret | Marking originals sold |
 | `STRIPE_SECRET_KEY` | Runtime secret | Checkout |
 | `STRIPE_WEBHOOK_SECRET` | Runtime secret | Fulfilment webhook |
