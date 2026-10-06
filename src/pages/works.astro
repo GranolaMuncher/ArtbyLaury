@@ -43,10 +43,10 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
             aria-current={f.key === active ? 'true' : undefined}
             class="label group flex items-center gap-2 text-muted transition-colors hover:text-ink aria-[current]:text-ink"
           >
-            <span class="opacity-0 transition-opacity group-aria-[current]:opacity-100">[</span>
+            <span class="hidden group-aria-[current]:inline">[</span>
             {f.label}
             <sup class="text-[0.6rem] text-muted">{counts[f.key]}</sup>
-            <span class="opacity-0 transition-opacity group-aria-[current]:opacity-100">]</span>
+            <span class="hidden group-aria-[current]:inline">]</span>
           </a>
         ))
       }
