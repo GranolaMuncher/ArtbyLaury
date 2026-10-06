@@ -66,7 +66,10 @@ export const POST: APIRoute = async ({ request }) => {
 // ---------------------------------------------------------------------------
 
 function shippingOf(session: Stripe.Checkout.Session) {
-  const shipping = session.collected_information?.shipping_details;
+  // Newer API versions use collected_information; older ones put it on the session.
+  const legacy = (session as unknown as { shipping_details?: Stripe.Checkout.Session.CollectedInformation.ShippingDetails })
+    .shipping_details;
+  const shipping = session.collected_information?.shipping_details ?? legacy;
   return {
     name: shipping?.name ?? session.customer_details?.name ?? '',
     address: shipping?.address ?? session.customer_details?.address ?? null,
