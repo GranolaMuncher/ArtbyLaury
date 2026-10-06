@@ -1,0 +1,73 @@
+---
+/**
+ * Shared layout for policy pages: a narrow, readable column with
+ * catalogue-style headings. Body copy is written in the page itself.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  updated: string; // e.g. 'October 2026'
+}
+
+const { title, description, updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="container-gallery pt-20 lg:pt-28">
+    <header class="max-w-3xl">
+      <p class="label text-muted">Policies</p>
+      <h1 class="mt-4 text-5xl lg:text-7xl">{title}</h1>
+      <p class="label mt-8 text-muted">Last updated {updated}</p>
+    </header>
+
+    <div class="legal mt-16 max-w-2xl">
+      <slot />
+      <h2>Questions</h2>
+      <p>
+        Write to <a href={`mailto:${site.email}`}>{site.email}</a> or use the <a href="/contact">contact form</a>.
+        Every message is read personally.
+      </p>
+    </div>
+
+  </article>
+</BaseLayout>
+
+<style>
+  .legal :global(h2) {
+    margin-top: 3.5rem;
+    font-size: 1.875rem;
+  }
+  .legal :global(h3) {
+    margin-top: 2rem;
+    font-family: var(--font-body-family);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .legal :global(p),
+  .legal :global(ul) {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+  .legal :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .legal :global(li + li) {
+    margin-top: 0.5rem;
+  }
+  .legal :global(strong) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .legal :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

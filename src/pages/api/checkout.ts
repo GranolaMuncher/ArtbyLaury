@@ -99,6 +99,11 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       // Short expiry limits the window in which two buyers race for an original.
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       success_url: `${url.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      custom_text: {
+        submit: {
+          message: `By completing your purchase you agree to the [Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy.`,
+        },
+      },
       cancel_url: `${url.origin}/artwork/${encodeURIComponent(slug)}?checkout=cancelled`,
     });
     if (!session.url) return back('error');

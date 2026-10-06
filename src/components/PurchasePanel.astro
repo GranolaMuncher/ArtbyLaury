@@ -57,7 +57,7 @@ const canBuyPrint = a.category === 'print' && variants.length > 0;
         <input type="hidden" name="slug" value={a.slug} />
         <p class="label text-muted">Original — One of one</p>
         <p class="display mt-2 text-4xl">{formatPrice(a.price!)}</p>
-        <p class="mt-2 text-sm text-muted">Includes certificate of authenticity. Shipped insured.</p>
+        <p class="mt-2 text-sm text-muted">Includes certificate of authenticity. Shipped insured. <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a></p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <button type="submit" class="btn btn-solid">Acquire this work</button>
           <a href={inquireHref} class="btn btn-ghost">Ask a question</a>
@@ -84,7 +84,7 @@ const canBuyPrint = a.category === 'print' && variants.length > 0;
             ))}
           </div>
         </fieldset>
-        <p class="mt-4 text-sm text-muted">Printed to order on museum-grade paper and shipped in 5–10 days.</p>
+        <p class="mt-4 text-sm text-muted">Printed to order on museum-grade paper. <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a></p>
         <button type="submit" class="btn btn-solid mt-8 w-full sm:w-auto">Purchase print</button>
       </form>
     )
