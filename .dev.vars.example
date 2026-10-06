@@ -3,7 +3,7 @@
 # Every value is optional: without Sanity the site shows sample artworks.
 
 # --- Sanity ---------------------------------------------------------------
-PUBLIC_SANITY_PROJECT_ID=
+PUBLIC_SANITY_PROJECT_ID=kzaaolu7
 PUBLIC_SANITY_DATASET=production
 # Editor token (sanity.io/manage → API → Tokens). Used by the Stripe webhook
 # to mark originals as sold.

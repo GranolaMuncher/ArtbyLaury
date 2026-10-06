@@ -62,7 +62,9 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
       }
     </div>
 
-    <p class="mt-16 hidden text-center text-muted" data-works-empty>Nothing here just yet.</p>
+    <p class:list={['mt-16 text-center text-muted', counts[active] > 0 && 'hidden']} data-works-empty>
+      New works are on their way — please check back soon.
+    </p>
   </div>
 </BaseLayout>
 

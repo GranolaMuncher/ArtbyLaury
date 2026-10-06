@@ -4,7 +4,7 @@ import { visionTool } from '@sanity/vision';
 import { schemaTypes } from './schemaTypes';
 import { structure } from './structure';
 
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-project-id';
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'kzaaolu7';
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production';
 
 export default defineConfig({

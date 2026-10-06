@@ -93,8 +93,7 @@ All motion is skipped when Animation is Off, or when the visitor's OS has *reduc
 
 ### Create the project
 
-1. Create a free account at [sanity.io](https://www.sanity.io), then **Create project** at [sanity.io/manage](https://www.sanity.io/manage). Use the dataset `production`, with public visibility.
-2. Copy the **Project ID**.
+Already done: the project ID is **`kzaaolu7`** and the dataset is `production` (public). The ID is not a secret, so it is built into `studio/sanity.config.ts` and `.dev.vars.example`.
 
 ### Run and deploy the Studio (where Laury edits content)
 
@@ -104,6 +103,15 @@ npm install
 cp .env.example .env            # put the Project ID in SANITY_STUDIO_PROJECT_ID
 npm run dev                     # http://localhost:3333
 npm run deploy                  # hosts it free at https://artbylaury.sanity.studio
+```
+
+The first time you run the Studio, `npx sanity login` asks you to sign in. If the local Studio says the origin isn't allowed, add `http://localhost:3333` under sanity.io/manage → project → **API → CORS origins**, with *Allow credentials* ticked.
+
+**Starter content (optional).** This adds the *Child's Play* CV entry and the default homepage tagline:
+
+```bash
+cd studio
+npx sanity dataset import seed/starter.ndjson production --missing
 ```
 
 The Studio has:
