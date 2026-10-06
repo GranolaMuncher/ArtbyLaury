@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     <div style="font-family:Georgia,serif;max-width:560px">
       <p style="text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:#888">${escapeHtml(TYPE_LABELS[type])} inquiry</p>
       <h2 style="font-weight:400">${escapeHtml(name)}</h2>
-      <p><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
+      <p>${escapeHtml(email)} · reply to this email to respond</p>
       ${artwork ? `<p><strong>Artwork:</strong> ${escapeHtml(artwork)}</p>` : ''}
       <p style="white-space:pre-wrap;font-family:system-ui,sans-serif;line-height:1.6">${escapeHtml(message)}</p>
     </div>`;
