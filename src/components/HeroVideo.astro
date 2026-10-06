@@ -1,0 +1,158 @@
+---
+/**
+ * Full-screen hero with a background video.
+ *
+ * `src` can be:
+ *   - a direct file URL (.mp4 / .webm / .mov) — recommended, e.g. hosted on
+ *     Cloudflare R2. Plays in a native <video>, no branding.
+ *   - a YouTube URL (watch, youtu.be, embed) — muted, looping iframe.
+ *   - a Cloudflare Stream URL / video ID URL — muted, looping iframe.
+ * With no `src`, the poster (or a quiet colour field) is shown.
+ */
+interface Props {
+  src?: string;
+  poster?: string;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+}
+
+const { src, poster, eyebrow, title, subtitle } = Astro.props;
+
+type Source = { kind: 'file'; url: string } | { kind: 'iframe'; url: string } | null;
+
+function resolve(url?: string): Source {
+  if (!url) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^www\./, '');
+
+  if (/\.(mp4|webm|mov|m4v)$/i.test(u.pathname)) return { kind: 'file', url };
+
+  if (host === 'youtu.be' || host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+    const id = host === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') ?? u.pathname.split('/').pop());
+    if (!id) return null;
+    const params = new URLSearchParams({
+      autoplay: '1', mute: '1', loop: '1', playlist: id, controls: '0',
+      modestbranding: '1', playsinline: '1', rel: '0', disablekb: '1', iv_load_policy: '3',
+    });
+    return { kind: 'iframe', url: `https://www.youtube-nocookie.com/embed/${id}?${params}` };
+  }
+
+  if (host.endsWith('cloudflarestream.com') || host === 'iframe.videodelivery.net' || host === 'videodelivery.net') {
+    const id = u.pathname.split('/').filter(Boolean).find((p) => /^[a-f0-9]{32}$/i.test(p));
+    if (!id) return null;
+    const base = host.endsWith('cloudflarestream.com') ? `https://${u.hostname}` : 'https://iframe.videodelivery.net';
+    const prefix = host.endsWith('cloudflarestream.com') ? `${base}/${id}/iframe` : `${base}/${id}`;
+    return { kind: 'iframe', url: `${prefix}?autoplay=true&muted=true&loop=true&controls=false&preload=auto` };
+  }
+
+  return { kind: 'file', url };
+}
+
+const source = resolve(src);
+---
+
+<section class="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[#141311] text-white" aria-label="Introduction">
+  <div class="absolute inset-0" data-parallax="0.12">
+    {
+      source?.kind === 'file' && (
+        <video
+          class="hero-video absolute inset-0 h-full w-full object-cover"
+          src={source.url}
+          poster={poster}
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+          data-hero-video
+        />
+      )
+    }
+    {
+      source?.kind === 'iframe' && (
+        <iframe
+          class="hero-iframe pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+          src={source.url}
+          title="Studio process film"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          loading="eager"
+          tabindex="-1"
+          aria-hidden="true"
+        />
+      )
+    }
+    {!source && poster && <img src={poster} alt="" class="absolute inset-0 h-full w-full object-cover" />}
+    {!source && !poster && <div class="hero-field absolute inset-0" />}
+  </div>
+
+  <!-- Legibility veil -->
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/55"></div>
+
+  <div class="container-gallery relative flex h-full flex-col justify-end pb-20 lg:pb-28">
+    {eyebrow && <p class="label mb-6 text-white/80" data-reveal data-reveal-delay="0.3">{eyebrow}</p>}
+    <h1 class="max-w-5xl text-[clamp(3.25rem,9vw,9.5rem)]" data-reveal data-reveal-delay="0.45">
+      <Fragment set:html={title} />
+    </h1>
+    {
+      subtitle && (
+        <p class="mt-8 max-w-md text-base leading-relaxed text-white/80 lg:text-lg" data-reveal data-reveal-delay="0.7">
+          {subtitle}
+        </p>
+      )
+    }
+  </div>
+
+  <div class="absolute right-6 bottom-8 flex items-center gap-6 sm:right-10 lg:right-16">
+    {
+      source?.kind === 'file' && (
+        <button type="button" class="label text-white/70 hover:text-white" data-hero-toggle aria-label="Pause background video">
+          Pause
+        </button>
+      )
+    }
+    <span class="label hidden text-white/60 sm:inline">Scroll</span>
+  </div>
+</section>
+
+<style>
+  /* Cover the viewport with a 16:9 iframe at any aspect ratio. */
+  .hero-iframe {
+    width: max(100vw, 177.78svh);
+    height: max(100svh, 56.25vw);
+  }
+  .hero-field {
+    background:
+      radial-gradient(60% 50% at 30% 40%, #6d7a5c 0%, transparent 70%),
+      radial-gradient(50% 60% at 75% 65%, #a9553a 0%, transparent 70%),
+      radial-gradient(70% 70% at 50% 100%, #d9c9a8 0%, transparent 70%), #1d1b18;
+    filter: blur(30px) saturate(0.9);
+    transform: scale(1.1);
+  }
+</style>
+
+<script>
+  // Pause/play control (WCAG 2.2.2) and respect reduced-motion preferences.
+  function setupHero() {
+    const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+    const button = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+    if (!video || !button) return;
+
+    const render = () => {
+      button.textContent = video.paused ? 'Play' : 'Pause';
+      button.setAttribute('aria-label', video.paused ? 'Play background video' : 'Pause background video');
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause();
+    button.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+    video.addEventListener('play', render);
+    video.addEventListener('pause', render);
+    render();
+  }
+  document.addEventListener('astro:page-load', setupHero);
+</script>

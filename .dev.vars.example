@@ -1,0 +1,34 @@
+# Copy to `.dev.vars` for local development (`npm run dev` runs on workerd and
+# reads this file). In production, set these in the Cloudflare dashboard.
+# Every value is optional: without Sanity the site shows sample artworks.
+
+# --- Sanity ---------------------------------------------------------------
+PUBLIC_SANITY_PROJECT_ID=
+PUBLIC_SANITY_DATASET=production
+# Editor token (sanity.io/manage → API → Tokens). Used by the Stripe webhook
+# to mark originals as sold.
+SANITY_WRITE_TOKEN=
+
+# --- Hero video (R2 public URL to a short, muted MP4 loop) -----------------
+PUBLIC_HERO_VIDEO_URL=
+PUBLIC_HERO_POSTER_URL=
+
+# Show the theme/motion panel outside `npm run dev` (e.g. on a preview deploy)
+PUBLIC_SHOW_DESIGN_PANEL=false
+
+# --- Stripe ---------------------------------------------------------------
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+# Optional Shipping Rate IDs (Stripe → Product catalogue → Shipping rates)
+STRIPE_SHIPPING_RATE_ORIGINALS=
+STRIPE_SHIPPING_RATE_PRINTS=
+
+# --- Creativehub (print fulfilment) ---------------------------------------
+CREATIVEHUB_API_KEY=
+# Sandbox while testing; switch to the production URL to go live.
+CREATIVEHUB_API_URL=https://api.sandbox.tps-test.io
+
+# --- Resend (contact form + order notifications) --------------------------
+RESEND_API_KEY=re_...
+CONTACT_TO_EMAIL=laury@example.com
+CONTACT_FROM_EMAIL=Art by Laury <studio@artbylaury.com>

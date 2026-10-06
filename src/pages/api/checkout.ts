@@ -1,0 +1,106 @@
+/**
+ * POST /api/checkout — creates a Stripe Checkout Session and redirects to it.
+ *
+ * The price is always read from Sanity on the server (never trusted from the
+ * browser), and sold originals are refused.
+ */
+import type { APIRoute } from 'astro';
+import type Stripe from 'stripe';
+import { STRIPE_SHIPPING_RATE_ORIGINALS, STRIPE_SHIPPING_RATE_PRINTS } from 'astro:env/server';
+import { getArtwork, sanityConfigured } from '../../lib/sanity';
+import { imageUrl } from '../../lib/image';
+import { getStripe, type OrderMetadata } from '../../lib/stripe';
+
+export const prerender = false;
+
+// Countries you ship to. Originals: domestic by default; prints: Creativehub ships worldwide.
+const ORIGINAL_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = ['US'];
+const PRINT_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = [
+  'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'CH', 'AT',
+];
+
+export const POST: APIRoute = async ({ request, url, redirect }) => {
+  const form = await request.formData();
+  const slug = String(form.get('slug') ?? '');
+  const variantKey = form.get('variant') ? String(form.get('variant')) : undefined;
+  const back = (status: string) => redirect(`/artwork/${encodeURIComponent(slug)}?checkout=${status}`, 303);
+
+  const stripe = getStripe();
+  if (!stripe || !slug) return back('error');
+
+  // Fresh (uncached) read so price and sold status are current.
+  const artwork = await getArtwork(slug, { fresh: sanityConfigured });
+  if (!artwork) return back('unavailable');
+
+  const image = imageUrl(artwork.image, 1200);
+  const images = image?.startsWith('https://') ? [image] : undefined;
+
+  let lineItem: Stripe.Checkout.SessionCreateParams.LineItem;
+  let metadata: OrderMetadata;
+  let shippingRate: string | undefined;
+  let countries: typeof ORIGINAL_COUNTRIES;
+
+  if (artwork.category === 'original') {
+    if (artwork.isSold || artwork.saleMode === 'inquire' || !artwork.price) return back('unavailable');
+    lineItem = {
+      quantity: 1,
+      price_data: {
+        currency: 'usd',
+        unit_amount: Math.round(artwork.price * 100),
+        product_data: {
+          name: artwork.title,
+          description: [artwork.medium, artwork.dimensions, 'Original painting'].filter(Boolean).join(' · '),
+          images,
+        },
+      },
+    };
+    metadata = { kind: 'original', artworkId: artwork._id, slug, title: artwork.title };
+    shippingRate = STRIPE_SHIPPING_RATE_ORIGINALS;
+    countries = ORIGINAL_COUNTRIES;
+  } else {
+    const variant = artwork.printVariants?.find((v) => v._key === variantKey);
+    if (!variant) return back('unavailable');
+    lineItem = {
+      quantity: 1,
+      price_data: {
+        currency: 'usd',
+        unit_amount: Math.round(variant.price * 100),
+        product_data: { name: `${artwork.title} — Print`, description: variant.label, images },
+      },
+    };
+    metadata = {
+      kind: 'print',
+      artworkId: artwork._id,
+      slug,
+      title: artwork.title,
+      variantKey: variant._key,
+      variantLabel: variant.label,
+      creativehubProductId: variant.creativehubProductId,
+      creativehubPrintOptionId: variant.creativehubPrintOptionId,
+    };
+    shippingRate = STRIPE_SHIPPING_RATE_PRINTS;
+    countries = PRINT_COUNTRIES;
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      line_items: [lineItem],
+      metadata: Object.fromEntries(Object.entries(metadata).filter(([, v]) => v !== undefined)) as Record<string, string>,
+      payment_intent_data: { metadata: { slug, kind: metadata.kind } },
+      shipping_address_collection: { allowed_countries: countries },
+      shipping_options: shippingRate ? [{ shipping_rate: shippingRate }] : undefined,
+      phone_number_collection: { enabled: true },
+      billing_address_collection: 'auto',
+      // Short expiry limits the window in which two buyers race for an original.
+      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      success_url: `${url.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${url.origin}/artwork/${encodeURIComponent(slug)}?checkout=cancelled`,
+    });
+    if (!session.url) return back('error');
+    return redirect(session.url, 303);
+  } catch (err) {
+    console.error('[checkout] Stripe error', err);
+    return back('error');
+  }
+};

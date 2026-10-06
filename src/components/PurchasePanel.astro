@@ -1,0 +1,111 @@
+---
+/**
+ * Purchase UI for a single artwork.
+ *  - Sold original      → "Private Collection" state, inquiry link for similar work
+ *  - Original, inquire  → price on request, links to the contact form
+ *  - Original, buy      → price + Stripe Checkout
+ *  - Print              → size picker + Stripe Checkout
+ * Checkout is a plain form POST to /api/checkout, so it works without JS.
+ */
+import type { Artwork } from '../lib/types';
+import { formatPrice } from '../lib/format';
+
+interface Props {
+  artwork: Artwork;
+}
+
+const { artwork: a } = Astro.props;
+const inquireHref = `/contact?type=acquisition&artwork=${encodeURIComponent(a.title)}`;
+const variants = a.printVariants ?? [];
+const canBuyOriginal = a.category === 'original' && !a.isSold && a.saleMode !== 'inquire' && !!a.price;
+const canBuyPrint = a.category === 'print' && variants.length > 0;
+---
+
+<div class="border-t border-line pt-8" data-reveal>
+  {
+    a.category === 'original' && a.isSold && (
+      <div class="sold-state relative overflow-hidden border border-line bg-surface/60 px-8 py-10 text-center">
+        <p class="label text-muted">Original</p>
+        <p class="display mt-3 text-4xl italic">Private Collection</p>
+        <p class="mx-auto mt-4 max-w-xs text-sm text-muted">
+          This painting has found its home. Prints or similar works may be available.
+        </p>
+        <a href={inquireHref.replace('acquisition', 'similar')} class="btn btn-ghost mt-8">
+          Inquire about similar work
+        </a>
+      </div>
+    )
+  }
+
+  {
+    a.category === 'original' && !a.isSold && !canBuyOriginal && (
+      <div>
+        <p class="label text-muted">Original — Available</p>
+        <p class="display mt-2 text-3xl">Price on request</p>
+        <a href={inquireHref} class="btn btn-solid mt-8 w-full sm:w-auto">
+          Inquire to acquire
+        </a>
+      </div>
+    )
+  }
+
+  {
+    canBuyOriginal && (
+      <form method="post" action="/api/checkout" data-checkout-form>
+        <input type="hidden" name="slug" value={a.slug} />
+        <p class="label text-muted">Original — One of one</p>
+        <p class="display mt-2 text-4xl">{formatPrice(a.price!)}</p>
+        <p class="mt-2 text-sm text-muted">Includes certificate of authenticity. Shipped insured.</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <button type="submit" class="btn btn-solid">Acquire this work</button>
+          <a href={inquireHref} class="btn btn-ghost">Ask a question</a>
+        </div>
+      </form>
+    )
+  }
+
+  {
+    canBuyPrint && (
+      <form method="post" action="/api/checkout" data-checkout-form>
+        <input type="hidden" name="slug" value={a.slug} />
+        <fieldset>
+          <legend class="label text-muted">Archival print — choose a size</legend>
+          <div class="mt-5 grid gap-2">
+            {variants.map((v, i) => (
+              <label class="flex cursor-pointer items-center justify-between gap-4 border border-line px-5 py-4 transition-colors has-[:checked]:border-ink">
+                <span class="flex items-center gap-4">
+                  <input type="radio" name="variant" value={v._key} checked={i === 0} required class="accent-[var(--ink)]" />
+                  <span class="text-sm">{v.label}</span>
+                </span>
+                <span class="display text-lg">{formatPrice(v.price)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="mt-4 text-sm text-muted">Printed to order on museum-grade paper and shipped in 5–10 days.</p>
+        <button type="submit" class="btn btn-solid mt-8 w-full sm:w-auto">Purchase print</button>
+      </form>
+    )
+  }
+
+  {
+    a.category === 'print' && !canBuyPrint && (
+      <a href={inquireHref} class="btn btn-ghost">Inquire about prints</a>
+    )
+  }
+</div>
+
+<script>
+  // Disable the button while redirecting to Stripe, so it can't be double-submitted.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLFormElement>('[data-checkout-form]').forEach((form) => {
+      form.addEventListener('submit', () => {
+        const button = form.querySelector<HTMLButtonElement>('button[type=submit]');
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Opening secure checkout…';
+        }
+      });
+    });
+  });
+</script>

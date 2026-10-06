@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtImage from '../../components/ArtImage.astro';
+import PurchasePanel from '../../components/PurchasePanel.astro';
+import ArtworkCard from '../../components/ArtworkCard.astro';
+import { getArtwork, getArtworks } from '../../lib/sanity';
+import { imageUrl } from '../../lib/image';
+
+const { slug } = Astro.params;
+const artwork = slug ? await getArtwork(slug) : null;
+if (!artwork) return Astro.rewrite('/404');
+
+const more = (await getArtworks()).filter((a) => a.slug !== artwork.slug && a.category === artwork.category).slice(0, 3);
+const images = [artwork.image, ...(artwork.gallery ?? [])];
+const checkoutStatus = Astro.url.searchParams.get('checkout');
+
+const details = [
+  ['Year', artwork.year],
+  ['Medium', artwork.medium],
+  ['Dimensions', artwork.dimensions],
+  ['Edition', artwork.category === 'original' ? 'Original, one of one' : 'Archival giclée print'],
+].filter(([, v]) => v) as [string, string | number][];
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
+---
+
+<BaseLayout title={artwork.title} description={artwork.description?.slice(0, 155)} image={imageUrl(artwork.image, 1200)}>
+  <div class="container-gallery pt-10 lg:pt-16">
+    <a href="/works" class="label link-underline pb-1 text-muted">← All works</a>
+  </div>
+
+  <article class="container-gallery mt-10 grid gap-14 lg:mt-14 lg:grid-cols-12 lg:gap-16">
+    <!-- Images -->
+    <div class="space-y-6 lg:col-span-7">
+      {
+        images.map((image, i) => (
+          <figure
+            class="overflow-hidden bg-surface"
+            transition:name={i === 0 ? `art-${artwork.slug}` : undefined}
+            data-reveal-image={i > 0 ? '' : undefined}
+          >
+            <ArtImage
+              image={image}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              widths={[720, 1080, 1440, 1920, 2560, 3200]}
+              priority={i === 0}
+              class="h-auto w-full"
+            />
+          </figure>
+        ))
+      }
+    </div>
+
+    <!-- Details -->
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-32">
+        <p class="label text-muted" data-reveal>{artwork.category === 'print' ? 'Print' : 'Original painting'}</p>
+        <h1 class="mt-4 text-5xl lg:text-7xl" data-reveal data-reveal-delay="0.1">{artwork.title}</h1>
+
+        <dl class="mt-10 divide-y divide-line border-y border-line" data-reveal data-reveal-delay="0.2">
+          {
+            details.map(([term, value]) => (
+              <div class="flex justify-between gap-6 py-3 text-sm">
+                <dt class="label pt-0.5 text-muted">{term}</dt>
+                <dd class="text-right">{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        {
+          artwork.description && (
+            <div class="mt-10 space-y-5 text-muted" data-reveal data-reveal-delay="0.3">
+              {artwork.description.split(/\n{2,}/).map((p) => <p>{p}</p>)}
+            </div>
+          )
+        }
+
+        {
+          checkoutStatus === 'cancelled' && (
+            <p class="mt-10 border-l-2 border-line pl-4 text-sm text-muted" role="status">
+              Checkout was cancelled — nothing was charged.
+            </p>
+          )
+        }
+        {
+          checkoutStatus === 'unavailable' && (
+            <p class="mt-10 border-l-2 border-accent pl-4 text-sm" role="alert">
+              Sorry — this work is no longer available for online purchase. Please get in touch.
+            </p>
+          )
+        }
+        {
+          checkoutStatus === 'error' && (
+            <p class="mt-10 border-l-2 border-accent pl-4 text-sm" role="alert">
+              Checkout couldn’t be opened just now. Please try again, or contact the studio.
+            </p>
+          )
+        }
+
+        <div class="mt-12">
+          <PurchasePanel artwork={artwork} />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="container-gallery mt-40" aria-labelledby="more-heading">
+        <div class="mb-12 flex items-end justify-between border-b border-line pb-6">
+          <h2 id="more-heading" class="text-4xl">More {artwork.category === 'print' ? 'prints' : 'works'}</h2>
+          <a href="/works" class="label link-underline pb-1">View all</a>
+        </div>
+        <div class="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+          {more.map((a) => <ArtworkCard artwork={a} />)}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

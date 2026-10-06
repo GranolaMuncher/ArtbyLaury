@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroVideo from '../components/HeroVideo.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
+import ArtImage from '../components/ArtImage.astro';
+import { getFeaturedArtworks, getSiteSettings } from '../lib/sanity';
+import { imageUrl } from '../lib/image';
+import { PUBLIC_HERO_VIDEO_URL, PUBLIC_HERO_POSTER_URL } from 'astro:env/server';
+
+const [featured, settings] = await Promise.all([getFeaturedArtworks(4), getSiteSettings()]);
+
+// Sanity "Site settings" wins; env vars are the fallback.
+const heroVideo = settings.heroVideoUrl || PUBLIC_HERO_VIDEO_URL;
+const heroPoster = imageUrl(settings.heroPoster, 2000) || PUBLIC_HERO_POSTER_URL;
+const [lead, ...rest] = featured;
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+---
+
+<BaseLayout overlayHeader>
+  <HeroVideo
+    src={heroVideo}
+    poster={heroPoster}
+    eyebrow="Abstract paintings · California"
+    title="Painted from<br /><em>feeling</em>, not plan."
+    subtitle={settings.heroTagline ?? 'Intuitive works shaped by forests, deserts and the quiet attention of a mindful practice.'}
+  />
+
+  <!-- Statement -->
+  <section class="container-gallery py-32 lg:py-48">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <p class="label text-muted lg:col-span-3" data-reveal>The practice</p>
+      <blockquote class="lg:col-span-9">
+        <p class="display text-[clamp(2rem,4.4vw,4.25rem)] leading-[1.12]" data-reveal>
+          “I don’t begin with an image. I begin with a feeling — and follow it until the canvas tells me it’s finished.”
+        </p>
+        <a href="/about" class="label link-underline mt-12 inline-block pb-1" data-reveal data-reveal-delay="0.2">
+          About the artist
+        </a>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Selected works -->
+  {
+    lead && (
+      <section class="container-gallery" aria-labelledby="selected-heading">
+        <div class="mb-14 flex items-end justify-between border-b border-line pb-6" data-reveal>
+          <h2 id="selected-heading" class="text-4xl lg:text-6xl">Selected Works</h2>
+          <a href="/works" class="label link-underline pb-1">View all</a>
+        </div>
+
+        <div class="grid gap-16 lg:grid-cols-12 lg:gap-10">
+          <a href={`/artwork/${lead.slug}`} class="group block lg:col-span-7" data-reveal>
+            <div class="overflow-hidden bg-surface" data-reveal-image transition:name={`art-${lead.slug}`}>
+              <ArtImage
+                image={lead.image}
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                class="h-auto w-full transition-transform duration-[1600ms] ease-gallery group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="mt-5 flex items-baseline justify-between">
+              <h3 class="text-2xl lg:text-3xl">{lead.title}</h3>
+              <span class="label text-muted">{lead.year}</span>
+            </div>
+          </a>
+
+          <div class="grid gap-16 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:pt-40" data-reveal-stagger>
+            {rest.slice(0, 2).map((a) => <ArtworkCard artwork={a} sizes="(min-width: 1024px) 40vw, 50vw" />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Commissions -->
+  <section class="container-gallery mt-40">
+    <div class="grid items-center gap-12 border border-line bg-surface/50 px-8 py-20 text-center lg:px-24" data-reveal>
+      <p class="label text-muted">Collectors · Galleries · Commissions</p>
+      <h2 class="mx-auto max-w-3xl text-4xl lg:text-6xl">A painting made for a particular room, or a particular feeling.</h2>
+      <div><a href="/contact?type=commission" class="btn btn-solid">Begin a conversation</a></div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,91 @@
+---
+import '@fontsource/bodoni-moda/400.css';
+import '@fontsource/bodoni-moda/400-italic.css';
+import '@fontsource/bodoni-moda/500.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+
+import { ClientRouter } from 'astro:transitions';
+import { PUBLIC_SHOW_DESIGN_PANEL } from 'astro:env/server';
+import { site } from '../config/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DevControlPanel from '../components/DevControlPanel.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** Header floats over the page (used by the full-screen hero). */
+  overlayHeader?: boolean;
+}
+
+const { title, description = site.description, image, overlayHeader = false } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+
+// The design panel ships only in `astro dev`, unless explicitly enabled for a
+// preview deployment. Production visitors always get `site.design`.
+const showDesignPanel = import.meta.env.DEV || PUBLIC_SHOW_DESIGN_PANEL;
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-theme={site.design.theme}
+  data-motion={site.design.motion ? 'on' : 'off'}
+  data-design-panel={showDesignPanel ? 'true' : 'false'}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Apply saved design overrides before first paint (no theme flash). -->
+    <script is:inline>
+      (() => {
+        if (window.__ablDesign) return;
+        window.__ablDesign = true;
+        const apply = (root) => {
+          root.classList.add('js');
+          if (root.dataset.designPanel !== 'true') return;
+          try {
+            const theme = localStorage.getItem('abl:theme');
+            const motion = localStorage.getItem('abl:motion');
+            if (theme) root.dataset.theme = theme;
+            if (motion) root.dataset.motion = motion;
+          } catch {}
+        };
+        apply(document.documentElement);
+        document.addEventListener('astro:before-swap', (e) => apply(e.newDocument.documentElement));
+      })();
+    </script>
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-canvas focus:p-3">
+      Skip to content
+    </a>
+    <Header overlay={overlayHeader} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {showDesignPanel && <DevControlPanel />}
+
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

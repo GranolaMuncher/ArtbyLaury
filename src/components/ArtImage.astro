@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { SanityImage } from '../lib/types';
+import { imageSet } from '../lib/image';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  image: SanityImage;
+  sizes?: string;
+  aspect?: number;
+  priority?: boolean;
+  widths?: number[];
+}
+
+const { image, sizes = '100vw', aspect, priority = false, widths, alt, class: className, ...rest } = Astro.props;
+const set = imageSet(image, { aspect, widths });
+---
+
+<img
+  src={set.src}
+  srcset={set.srcset}
+  sizes={set.srcset ? sizes : undefined}
+  width={set.width}
+  height={set.height}
+  alt={alt ?? image.alt ?? ''}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  class={className}
+  style={set.lqip ? `background-image:url(${set.lqip});background-size:cover` : undefined}
+  {...rest}
+/>

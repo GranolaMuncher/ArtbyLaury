@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
+import { getArtworks } from '../lib/sanity';
+import type { WorksFilter } from '../lib/types';
+import { filterKeysFor } from '../lib/types';
+
+const artworks = await getArtworks();
+
+const FILTERS: { key: WorksFilter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'available', label: 'Available Originals' },
+  { key: 'archive', label: 'Archive / Sold' },
+  { key: 'prints', label: 'Prints' },
+];
+
+const requested = Astro.url.searchParams.get('filter') as WorksFilter | null;
+const active: WorksFilter = FILTERS.some((f) => f.key === requested) ? requested! : 'all';
+const counts = Object.fromEntries(
+  FILTERS.map((f) => [f.key, artworks.filter((a) => filterKeysFor(a).includes(f.key)).length]),
+);
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+---
+
+<BaseLayout title="Works" description="Original abstract paintings and archival prints by Laury.">
+  <section class="container-gallery pt-20 pb-16 lg:pt-28">
+    <p class="label text-muted" data-reveal>Catalogue</p>
+    <h1 class="mt-4 text-6xl lg:text-8xl" data-reveal data-reveal-delay="0.1">Works</h1>
+  </section>
+
+  <div class="container-gallery">
+    <nav
+      aria-label="Filter works"
+      class="flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-6"
+      data-works-filters
+    >
+      {
+        FILTERS.map((f) => (
+          <a
+            href={f.key === 'all' ? '/works' : `/works?filter=${f.key}`}
+            data-filter={f.key}
+            aria-current={f.key === active ? 'true' : undefined}
+            class="label group flex items-center gap-2 text-muted transition-colors hover:text-ink aria-[current]:text-ink"
+          >
+            <span class="opacity-0 transition-opacity group-aria-[current]:opacity-100">[</span>
+            {f.label}
+            <sup class="text-[0.6rem] text-muted">{counts[f.key]}</sup>
+            <span class="opacity-0 transition-opacity group-aria-[current]:opacity-100">]</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="mt-16 grid gap-x-10 gap-y-20 sm:grid-cols-2 lg:grid-cols-3" data-works-grid data-reveal data-reveal-delay="0.2">
+      {
+        artworks.map((a, i) => (
+          <div data-works-item data-filters={filterKeysFor(a).join(' ')} hidden={!filterKeysFor(a).includes(active)}>
+            <ArtworkCard artwork={a} priority={i < 3} />
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-16 hidden text-center text-muted" data-works-empty>Nothing here just yet.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  import { motionEnabled } from '../scripts/motion';
+
+  gsap.registerPlugin(Flip);
+
+  // Client-side filtering with a smooth re-flow (Flip). Links still work
+  // without JS because each filter is a real URL.
+  function setupFilters() {
+    const nav = document.querySelector<HTMLElement>('[data-works-filters]');
+    const grid = document.querySelector<HTMLElement>('[data-works-grid]');
+    if (!nav || !grid) return;
+    const items = Array.from(grid.querySelectorAll<HTMLElement>('[data-works-item]'));
+    const empty = document.querySelector<HTMLElement>('[data-works-empty]');
+
+    function apply(key: string, animate: boolean) {
+      nav!.querySelectorAll<HTMLElement>('[data-filter]').forEach((a) => {
+        if (a.dataset.filter === key) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+
+      const state = animate ? Flip.getState(items) : null;
+      let visible = 0;
+      items.forEach((el) => {
+        const show = (el.dataset.filters ?? '').split(' ').includes(key);
+        el.hidden = !show;
+        if (show) visible++;
+      });
+      empty?.classList.toggle('hidden', visible > 0);
+
+      if (state) {
+        Flip.from(state, {
+          duration: 0.9,
+          ease: 'power3.inOut',
+          absolute: true,
+          scale: false,
+          onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }),
+          onLeave: (els) => gsap.to(els, { autoAlpha: 0, duration: 0.4 }),
+        });
+      }
+    }
+
+    nav.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-filter]');
+      if (!link) return;
+      e.preventDefault();
+      const key = link.dataset.filter!;
+      history.replaceState(history.state, '', key === 'all' ? '/works' : `/works?filter=${key}`);
+      apply(key, motionEnabled());
+    });
+  }
+
+  document.addEventListener('astro:page-load', setupFilters);
+</script>

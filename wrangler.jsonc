@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker that serves the site. Static assets (CSS, JS, fonts,
+  // prerendered pages) are served for free from Workers Static Assets.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "artbylaury",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,54 @@
+---
+import type { Exhibition } from '../lib/types';
+import { formatExhibitionDate } from '../lib/format';
+
+interface Props {
+  exhibitions: Exhibition[];
+}
+
+const GROUPS: { kind: Exhibition['kind']; heading: string }[] = [
+  { kind: 'solo', heading: 'Solo Exhibitions' },
+  { kind: 'group', heading: 'Group Exhibitions' },
+  { kind: 'fair', heading: 'Art Fairs' },
+  { kind: 'residency', heading: 'Residencies' },
+  { kind: 'award', heading: 'Awards & Honors' },
+  { kind: 'education', heading: 'Education' },
+];
+
+const { exhibitions } = Astro.props;
+const groups = GROUPS.map((g) => ({ ...g, items: exhibitions.filter((e) => e.kind === g.kind) })).filter((g) => g.items.length);
+---
+
+<section id="cv" class="container-gallery mt-40" aria-labelledby="cv-heading">
+  <div class="grid gap-12 border-t border-ink pt-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="label text-muted">For galleries & curators</p>
+      <h2 id="cv-heading" class="mt-4 text-5xl lg:text-6xl">Exhibition CV</h2>
+    </div>
+
+    <div class="space-y-16 lg:col-span-8">
+      {
+        groups.map((group) => (
+          <div data-reveal>
+            <h3 class="label border-b border-line pb-4 text-muted">{group.heading}</h3>
+            <ul>
+              {group.items.map((e) => (
+                <li class="grid grid-cols-[7rem_1fr] gap-6 border-b border-line py-5 sm:grid-cols-[10rem_1fr]">
+                  <span class="label pt-1.5 text-muted">{formatExhibitionDate(e.startDate)}</span>
+                  <span>
+                    <span class="display text-xl italic sm:text-2xl">{e.title}</span>
+                    {(e.venue || e.city) && (
+                      <span class="mt-1 block text-sm text-muted">{[e.venue, e.city].filter(Boolean).join(', ')}</span>
+                    )}
+                    {e.note && <span class="mt-1 block text-sm text-muted">{e.note}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <a href="/contact?type=gallery" class="label link-underline inline-block pb-1">Request full CV & press kit</a>
+    </div>
+  </div>
+</section>

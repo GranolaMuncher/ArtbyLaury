@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+
+const INQUIRY_TYPES = [
+  { value: 'acquisition', label: 'Acquiring a work' },
+  { value: 'commission', label: 'Private commission' },
+  { value: 'gallery', label: 'Gallery or curatorial' },
+  { value: 'similar', label: 'Similar works' },
+  { value: 'press', label: 'Press' },
+  { value: 'other', label: 'Something else' },
+];
+
+const params = Astro.url.searchParams;
+const type = INQUIRY_TYPES.some((t) => t.value === params.get('type')) ? params.get('type')! : 'acquisition';
+const artwork = params.get('artwork')?.slice(0, 120) ?? '';
+const sent = params.get('sent') === '1';
+const failed = params.get('error') === '1';
+const startedAt = Date.now();
+---
+
+<BaseLayout title="Contact" description="Inquiries from collectors, galleries and for private commissions.">
+  <section class="container-gallery grid gap-16 pt-20 lg:grid-cols-12 lg:pt-28">
+    <div class="lg:col-span-5">
+      <p class="label text-muted" data-reveal>Inquiries</p>
+      <h1 class="mt-4 text-6xl lg:text-8xl" data-reveal data-reveal-delay="0.1">Contact</h1>
+      <p class="mt-10 max-w-sm text-lg text-muted" data-reveal data-reveal-delay="0.2">
+        For acquisitions, commissions, exhibitions and press. Every message is read personally and answered within a few days.
+      </p>
+      <p class="mt-10" data-reveal data-reveal-delay="0.3">
+        <a href={`mailto:${site.email}`} class="display link-underline text-2xl">{site.email}</a>
+      </p>
+    </div>
+
+    <div class="lg:col-span-6 lg:col-start-7">
+      <div class={sent ? '' : 'hidden'} data-contact-success role="status">
+        <p class="display text-4xl">Thank you.</p>
+        <p class="mt-4 text-muted">Your message has been received. Laury will be in touch soon.</p>
+      </div>
+
+      <form
+        method="post"
+        action="/api/contact"
+        class:list={['space-y-10', sent && 'hidden']}
+        data-contact-form
+        data-reveal
+        data-reveal-delay="0.2"
+      >
+        <fieldset>
+          <legend class="label mb-5 text-muted">Nature of inquiry</legend>
+          <div class="flex flex-wrap gap-2">
+            {
+              INQUIRY_TYPES.map((t) => (
+                <label class="label cursor-pointer border border-line px-4 py-2.5 text-muted transition-colors has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-canvas">
+                  <input type="radio" name="type" value={t.value} checked={t.value === type} class="sr-only" />
+                  {t.label}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="grid gap-10 sm:grid-cols-2">
+          <label class="block">
+            <span class="label text-muted">Name</span>
+            <input name="name" required autocomplete="name" maxlength="120" class="field" />
+          </label>
+          <label class="block">
+            <span class="label text-muted">Email</span>
+            <input name="email" type="email" required autocomplete="email" maxlength="200" class="field" />
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="label text-muted">Artwork (optional)</span>
+          <input name="artwork" value={artwork} maxlength="120" class="field" />
+        </label>
+
+        <label class="block">
+          <span class="label text-muted">Message</span>
+          <textarea name="message" required rows="6" maxlength="5000" class="field resize-y"></textarea>
+        </label>
+
+        <!-- Spam traps: hidden field and time-to-submit -->
+        <div class="hidden" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <input type="hidden" name="started" value={startedAt} />
+
+        <div class="flex flex-wrap items-center gap-6">
+          <button type="submit" class="btn btn-solid">Send inquiry</button>
+          <p class:list={['text-sm text-accent', !failed && 'hidden']} role="alert" data-contact-error>
+            Something went wrong — please email {site.email} directly.
+          </p>
+        </div>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Progressive enhancement: submit without a page reload.
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form) return;
+    const success = document.querySelector<HTMLElement>('[data-contact-success]')!;
+    const error = form.querySelector<HTMLElement>('[data-contact-error]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.classList.add('hidden');
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(await res.text());
+        form.classList.add('hidden');
+        success.classList.remove('hidden');
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        error.classList.remove('hidden');
+        button.disabled = false;
+        button.textContent = 'Send inquiry';
+      }
+    });
+  });
+</script>

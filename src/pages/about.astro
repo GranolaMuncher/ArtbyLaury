@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExhibitionCV from '../components/ExhibitionCV.astro';
+import { getExhibitions } from '../lib/sanity';
+
+const exhibitions = await getExhibitions();
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+
+/*
+ * DRAFT COPY — written as a starting point for Laury to rewrite in her own
+ * voice. Facts to confirm: degree title and school, studio location, years.
+ */
+---
+
+<BaseLayout
+  title="About"
+  description="Laury paints intuitively, guided by feeling, mindfulness and the landscapes of California."
+>
+  <section class="container-gallery pt-20 lg:pt-28">
+    <p class="label text-muted" data-reveal>The artist</p>
+    <h1 class="mt-4 max-w-5xl text-6xl lg:text-8xl" data-reveal data-reveal-delay="0.1">
+      Paintings that begin <em>where words stop.</em>
+    </h1>
+  </section>
+
+  <section class="container-gallery mt-20 grid gap-16 lg:mt-28 lg:grid-cols-12">
+    <!-- Portrait placeholder: replace with a studio portrait -->
+    <figure class="lg:col-span-5">
+      <div class="aspect-[4/5] overflow-hidden bg-surface" data-reveal-image>
+        <div class="flex h-full w-full items-end bg-gradient-to-br from-accent-2/30 via-surface to-accent/20 p-6" data-parallax="0.08">
+          <span class="label text-muted">Studio portrait</span>
+        </div>
+      </div>
+      <figcaption class="label mt-4 text-muted">Laury in the studio, California</figcaption>
+    </figure>
+
+    <div class="space-y-8 text-lg leading-relaxed lg:col-span-6 lg:col-start-7 lg:pt-16">
+      <p class="display text-3xl leading-snug lg:text-4xl" data-reveal>
+        Laury does not plan a painting. She listens for one.
+      </p>
+      <p data-reveal>
+        Each work begins with a feeling rather than an image — a mood carried in from a walk among the redwoods,
+        the heat and hush of the high desert, the shifting light along the California coast. She lays down colour
+        in response, and then responds again, layer over layer, until the canvas holds what she felt.
+      </p>
+      <p data-reveal>
+        With a master’s degree in psychology, Laury understands painting as more than image-making. Her practice is
+        rooted in mindfulness: attention to the present moment, to the body, to what arises without judgement. The
+        studio becomes a place of therapeutic expression, where intuition leads and the mind follows.
+      </p>
+      <p data-reveal>
+        The result is work that is both expressive and quiet — gestural marks and earth-drawn palettes that invite
+        the viewer to slow down, to notice, and to feel something of their own.
+      </p>
+    </div>
+  </section>
+
+  <!-- Practice pillars -->
+  <section class="container-gallery mt-40">
+    <div class="grid gap-px border border-line bg-line md:grid-cols-3" data-reveal-stagger>
+      {
+        [
+          ['01', 'Intuition', 'No sketches, no fixed outcome. Each painting is discovered in the making.'],
+          ['02', 'Mindfulness', 'Present-moment attention guides every mark — painting as a practice of noticing.'],
+          ['03', 'Landscape', 'Forests, deserts and coastlines of California, remembered as feeling rather than view.'],
+        ].map(([n, title, text]) => (
+          <div class="bg-canvas p-10 lg:p-14">
+            <span class="label text-muted">{n}</span>
+            <h2 class="mt-8 text-3xl lg:text-4xl">{title}</h2>
+            <p class="mt-4 text-muted">{text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <ExhibitionCV exhibitions={exhibitions} />
+</BaseLayout>

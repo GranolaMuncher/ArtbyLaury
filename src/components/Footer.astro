@@ -1,0 +1,18 @@
+---
+import { site } from '../config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-32 border-t border-line">
+  <div class="container-gallery grid gap-12 py-16 md:grid-cols-3 md:items-end">
+    <div>
+      <p class="display text-3xl">{site.name}</p>
+      <p class="mt-3 max-w-xs text-sm text-muted">Abstract paintings, made from feeling. {site.location}.</p>
+    </div>
+    <nav aria-label="Footer" class="flex flex-wrap gap-x-10 gap-y-3 md:justify-center">
+      {site.nav.map((item) => <a href={item.href} class="label link-underline pb-1">{item.label}</a>)}
+      <a href={site.instagram} class="label link-underline pb-1" rel="noopener">Instagram</a>
+    </nav>
+    <p class="label text-muted md:text-right">© {year} {site.name}. All works protected.</p>
+  </div>
+</footer>

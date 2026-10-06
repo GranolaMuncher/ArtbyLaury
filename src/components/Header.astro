@@ -1,0 +1,42 @@
+---
+import { site } from '../config/site';
+
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/') || (href === '/works' && path.startsWith('/artwork'));
+---
+
+<header
+  class:list={[
+    'z-40 w-full',
+    overlay ? 'absolute inset-x-0 top-0 text-white' : 'sticky top-0 border-b border-line/70 bg-canvas/85 text-ink backdrop-blur-md',
+  ]}
+>
+  <div class="container-gallery flex h-20 items-center justify-between lg:h-24">
+    <a href="/" class="display text-2xl tracking-tight lg:text-[1.7rem]" aria-label={`${site.name} — home`}>
+      {site.name}
+    </a>
+
+    <nav aria-label="Main" class="hidden gap-12 md:flex">
+      {
+        site.nav.map((item) => (
+          <a href={item.href} class="label link-underline pb-1" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <details class="group relative md:hidden">
+      <summary class="label cursor-pointer list-none py-2 [&::-webkit-details-marker]:hidden">
+        <span class="group-open:hidden">Menu</span><span class="hidden group-open:inline">Close</span>
+      </summary>
+      <nav aria-label="Mobile" class="absolute top-full right-0 mt-4 flex min-w-48 flex-col gap-5 border border-line bg-canvas p-8 text-ink">
+        {site.nav.map((item) => <a href={item.href} class="label">{item.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
