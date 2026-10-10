@@ -2,7 +2,7 @@
 
 Last updated: 2026-10-10. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
 
-To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Next steps section."*
+To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
 ---
 
