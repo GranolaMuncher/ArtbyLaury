@@ -1,5 +1,7 @@
 # Art by Laury — artbylaury.com
 
+> **Project status, accounts and next steps:** see [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
+
 Portfolio and store for Laury, an expressive abstract painter working intuitively from feeling and the landscapes of California.
 
 | Layer | Tool | Monthly cost |

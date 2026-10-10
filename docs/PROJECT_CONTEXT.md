@@ -1,0 +1,213 @@
+# Art by Laury: project context and handoff
+
+Last updated: 2026-10-10. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
+
+To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Next steps section."*
+
+---
+
+## 1. What this is
+
+- **Site:** artbylaury.com, the portfolio and shop for **Laury**, an expressive abstract painter. She paints intuitively from feeling, drawing on California forests and deserts, and her work is shaped by her psychology master's and mindfulness practice.
+- **Why a separate site:** her art used to be at laurymonk.com, her therapy practice's site. It moves here to keep the art business separate from the practice and avoid a dual relationship.
+- **People:**
+  - **Nicholas** manages the setup and the CMS (Sanity).
+  - **Laury** is the artist. She chooses the design and writes her own copy.
+- **Repos:**
+  - Code: [GranolaMuncher/ArtbyLaury](https://github.com/GranolaMuncher/ArtbyLaury), branch `main`. Every push to `main` deploys automatically.
+  - Notes: SecondBrain → `projects/laury-art-store.md`, on branch `claude/relaxed-knuth-gtlcwm`, not yet merged.
+
+## 2. Stack (no monthly platform fees)
+
+| Layer | Tool | Notes |
+|---|---|---|
+| Framework | Astro 7, Tailwind CSS 4, GSAP | Pages are server-rendered, so new works and sold status appear without a rebuild |
+| Hosting | Cloudflare **Workers** (not Pages) | Astro's Cloudflare adapter no longer supports Pages |
+| CMS + images | Sanity (free plan) | Images are served from Sanity's image CDN |
+| Payments | Stripe Checkout (hosted) | Prices are always read from Sanity on the server |
+| Print fulfilment | Creativehub API | Waiting on API access (see §6) |
+| Email | Resend | Contact form and order alerts |
+| Hero video | Cloudflare R2 (planned) | A short, muted MP4 loop. Zero bandwidth fees |
+| Local dev machine | Chromebook Linux (Crostini) | Node 22 installed with nvm |
+
+## 3. What's live now
+
+| Address | What it shows |
+|---|---|
+| https://artbylaury.com and https://www.artbylaury.com | The site in its default look: Hybrid theme, animation on. **Sample paintings** (placeholders). Hidden from search engines (`noindex`) until real works are connected. No design switcher. |
+| https://artbylaury.nicholastday.workers.dev | Same site plus the **Design switcher** (bottom-left), for Laury to compare themes. Never indexed. |
+| https://artbylaury.sanity.studio | Sanity Studio, where content is managed |
+
+Pages:
+- Home, with the video hero, statement and selected works
+- Works, with filters: All / Available Originals / Archive · Sold / Prints
+- `/artwork/[slug]`
+- About, with the Exhibition CV
+- Contact
+- Shipping & Returns, Terms of Sale, Privacy
+- Checkout success page
+
+## 4. Accounts and configuration
+
+### Sanity
+- Project ID **`kzaaolu7`**, dataset `production` (public). The ID isn't secret, and it's built into `studio/`.
+- Studio deployed to artbylaury.sanity.studio. Starter content is imported: the *Child's Play* CV entry and Site settings.
+- Schemas, in `studio/schemaTypes/`:
+  - **Artwork:**
+    - Basic fields: title, slug, category (Original or Print), year, medium, dimensions, description, featured, display order
+    - Sale fields: Is Sold, *how collectors acquire it* (Buy now or Price on request), price
+    - **Print sizes:** label, price, Creativehub IDs. These will become a **Creativehub SKU** field (see §6).
+    - Images: main image and gallery
+  - **Exhibition CV entry**
+  - **Site settings:** hero video URL, poster, tagline
+- **The live site does not use Sanity yet.** The build variable `PUBLIC_SANITY_PROJECT_ID` isn't set, so it shows sample data. Set it once real works are uploaded.
+
+### Cloudflare
+- Worker **`artbylaury`**, connected to GitHub `main`. Build command `npm run build`, deploy command `npx wrangler deploy`.
+- Custom domains: `artbylaury.com` and `www.artbylaury.com`, added from the Worker under Settings → Domains & Routes. Ignore the DNS page's "Visitors cannot reach…" warnings; they're stale. **Don't add A or CNAME records by hand.**
+- **Build variable:** `PUBLIC_SHOW_DESIGN_PANEL=true`. It shows the switcher on workers.dev only.
+- **Runtime secrets**, set with `npx wrangler secret put NAME` from `~/artbylaury` on the Chromebook:
+  - `SANITY_WRITE_TOKEN` (Editor token; marks originals sold)
+  - `STRIPE_SECRET_KEY` (currently a **test** key, `sk_test_…`)
+  - `STRIPE_WEBHOOK_SECRET` (for the test-mode webhook)
+  - `RESEND_API_KEY`
+  - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
+- Not set yet: `CREATIVEHUB_API_KEY`, `CREATIVEHUB_API_URL`, `STRIPE_SHIPPING_RATE_ORIGINALS`, `STRIPE_SHIPPING_RATE_PRINTS`, `PUBLIC_HERO_VIDEO_URL`, `PUBLIC_HERO_POSTER_URL`, `PUBLIC_SANITY_PROJECT_ID`.
+- DNS also holds **Google Workspace** mail records (MX `smtp.google.com` and a Google SPF record). **Never change these.**
+
+### Stripe
+- Business verification is **complete** (live account ready).
+- **The site uses test mode.** Checkout and the webhook were tested end to end: a test purchase of "Redwood Breath" reached the thank-you page.
+- Test webhook "artbylaury preview":
+  - URL `https://artbylaury.nicholastday.workers.dev/api/stripe-webhook`
+  - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`
+  - Payload: snapshot
+  - API version `2026-09-30.endive`
+- **Radar:** Standard. **Tax category:** General - Tangible Goods. Tax is *not* collected yet.
+- Products are **not** created in the Stripe dashboard. Checkout builds each line item from Sanity on the fly.
+- Checkout shows a line linking to the Terms of Sale and Shipping & Returns.
+
+### Resend and email
+- Domain `artbylaury.com` is verified (records were added with Cloudflare auto-configure, on `send.` and `resend._domainkey`).
+- Mail goes to **studio@artbylaury.com**, a Google Workspace alias on Laury's single Workspace user. This is confirmed working.
+- From address: `Art by Laury <studio@artbylaury.com>`. Pressing Reply goes to the visitor.
+- DMARC: a **single** Cloudflare-managed record (`p=none`, reports in Cloudflare → Email → DMARC Management). A duplicate was removed. Keep exactly one.
+
+### Creativehub
+- Email sent to info@creativehub.io asking to enable API access and whether a sandbox or test mode exists. **Waiting for a reply.**
+
+## 5. Key decisions and why
+
+| Decision | Reason |
+|---|---|
+| Cloudflare Workers, not Pages | The current Astro adapter dropped Pages support |
+| Hero video on R2 as a plain `<video>` | No YouTube branding, full quality, zero bandwidth fees. The component also accepts YouTube or Stream links |
+| Sanity for content, but not for video | Sanity's free bandwidth is shared with images; video could exhaust it |
+| Server-rendered pages | Sold status and new works update instantly without rebuilds |
+| Prices read from Sanity at checkout | The browser can't change the price; sold originals are refused |
+| Print sizes as variants | One print entry with several sizes and prices |
+| Per-original Buy now / Price on request | Major pieces can go through an inquiry |
+| Design switcher on workers.dev only | Laury compares looks; public visitors never see it |
+| `noindex` while on sample data | Google won't record placeholder titles and prices |
+| Fonts and colours in one file | Laury is doing design research; `src/styles/themes.css` is the only file to edit |
+| Secrets as runtime secrets | Build variables aren't visible to the running site (see §7) |
+
+## 6. Creativehub integration (to do)
+
+- Their **new API** is `POST https://api.creativehub.io/v1/orders`, with header `Authorization: Bearer ag_live_…` and an `Idempotency-Key` header. Verified: the endpoint answers "missing bearer token".
+- Products are matched by **SKU**. A saved card on the Creativehub account is charged automatically for each API order.
+- `src/lib/creativehub.ts` still targets the **old** two-step API, so it needs rewriting to match their docs.
+- **Safe meanwhile:** a print size without Creativehub details makes the webhook email the full order to studio@ for manual ordering.
+- When they reply:
+  1. Get the docs and any test option.
+  2. Create a token in Account Settings → API access.
+  3. Rewrite `creativehub.ts`.
+  4. Replace the Sanity print-size ID fields with **Creativehub SKU**.
+  5. Set `CREATIVEHUB_API_KEY`.
+  6. Place one test order.
+
+## 7. Lessons learned (gotchas)
+
+- **Secrets must be runtime secrets.** Variables added under *Settings → Builds → Variables and secrets* exist only during the build. Use `npx wrangler secret put NAME`, which deploys immediately. The dashboard's runtime "Variables and Secrets" section also works, but **Save without Deploy doesn't publish**.
+- **Buy-button bug (fixed):** Astro's page-transition router intercepted the checkout form and couldn't follow the redirect to Stripe. Checkout forms now carry `data-astro-reload`.
+- **Testing APIs with curl:** Astro rejects form POSTs without an `Origin` header (403). Add `-H "Origin: https://artbylaury.com"`.
+- **Google Workspace owns mail.** Don't use Cloudflare Email Routing; it would replace Google's MX record.
+- New Workspace aliases can take time to receive mail. An early test failed because of an address typo (`artbyalury`).
+- Stripe doesn't send receipt emails in test mode.
+- Chromebook setup: install Node with `nvm install 22`. The Studio dev server (`npm run dev`) keeps running until **Ctrl+C**. Paste in the terminal with **Ctrl+Shift+V**.
+
+## 8. Policy defaults to confirm with Laury
+
+The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
+
+| Topic | What the site currently says |
+|---|---|
+| **Originals** | Dispatched in 5–10 business days, insured, tracked, signature on delivery. US only online; other countries by inquiry. 14-day returns; the buyer pays insured return shipping |
+| **Prints** | Dispatched in 3–5 business days (check against Creativehub). Damaged prints replaced or refunded within 14 days; no change-of-mind returns |
+| **Commissions** | Deposit, non-refundable once work starts |
+| **Copyright** | Stays with Laury |
+| **Governing law** | California |
+| **Sales tax** | Not collected yet (see §9) |
+
+## 9. Open items
+
+| Waiting on | Then |
+|---|---|
+| Scale Up Art photos (expected next week) | Add works in Sanity, then connect Sanity to the live site (§10) |
+| Creativehub reply | §6 |
+| Laury's design choice (theme and animation) | Set `design` in `src/config/site.ts` |
+| Laury's About text, degree/school, *Child's Play* venue, portrait | Update `src/pages/about.astro` and Sanity CV entries |
+| Process video | Compress with the `ffmpeg` command in the README, upload to R2, paste the URL into Sanity Site settings |
+| Accountant on a California seller's permit | Add the registration in Stripe Tax; add `automatic_tax` to checkout |
+| Real print prices | Must cover Creativehub cost, shipping and margin (current prices are placeholders) |
+| Optional | Stripe branding colours (`#1d1b18` / `#f8f4ec`); Stripe receipt emails; Stripe Climate (skipped) |
+
+## 10. Runbooks
+
+### When the photos arrive
+1. In the Studio, add each work:
+   - title, year, medium, dimensions, description
+   - category
+   - for originals: price and Buy now or Price on request
+   - for prints: sizes and prices
+   - images, highest resolution, with alt text
+2. Tick **Feature on homepage** on 3–4 works.
+3. Cloudflare → Worker → Settings → Builds → Variables: add `PUBLIC_SANITY_PROJECT_ID` = `kzaaolu7` (a build variable). Trigger a deploy: push any commit, or use Retry build.
+4. Check the live site. Sample paintings disappear, and `noindex` switches off automatically.
+
+### Launch checklist
+1. Real works live (above). Laury's design choice set. About copy final.
+2. Stripe **live** mode:
+   - copy the live secret key, then `npx wrangler secret put STRIPE_SECRET_KEY`
+   - create a live webhook to `https://artbylaury.com/api/stripe-webhook` with the same two events, then `npx wrangler secret put STRIPE_WEBHOOK_SECRET`
+3. Turn on Stripe **Customer emails → Successful payments**.
+4. Remove the build variable `PUBLIC_SHOW_DESIGN_PANEL`, or keep it: it only affects workers.dev.
+5. Place one small real purchase and refund it, to confirm the live flow.
+6. Take down the art page on laurymonk.com and point people to artbylaury.com.
+
+### Changing fonts or colours
+Edit `src/styles/themes.css` (colour tokens per theme and font families). For new fonts, `npm i @fontsource/<font>` and update the imports in `src/layouts/BaseLayout.astro`.
+
+### Useful commands (Chromebook)
+```bash
+cd ~/artbylaury && git pull                 # get the latest code
+npm run dev                                 # local site at http://localhost:4321
+npx wrangler secret put NAME                # add or replace a runtime secret
+cd studio && npm run dev                    # Sanity Studio at http://localhost:3333
+cd studio && npm run deploy                 # publish the Studio
+```
+
+## 11. Code map
+
+```
+src/config/site.ts            name, nav, production design defaults
+src/styles/themes.css         all colours and fonts (Museum / California Earth / Hybrid)
+src/layouts/BaseLayout.astro  head, fonts, page transitions, design panel, noindex
+src/components/               HeroVideo, ArtworkCard, PurchasePanel, ExhibitionCV, LegalPage, DevControlPanel
+src/lib/                      sanity.ts (queries + sample fallback), image.ts, stripe.ts, email.ts, creativehub.ts
+src/pages/api/checkout.ts     creates the Stripe Checkout Session
+src/pages/api/stripe-webhook.ts  prints → Creativehub; originals → mark sold; emails studio@
+src/pages/api/contact.ts      contact form → Resend
+studio/                       Sanity Studio (schemas in studio/schemaTypes)
+docs/PROJECT_CONTEXT.md       this file
+```
