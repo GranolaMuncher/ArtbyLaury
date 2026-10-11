@@ -4,6 +4,9 @@ Last updated: 2026-10-10. This file records everything decided and set up so far
 
 To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
+
+> **2026-10-11:** a gallery walkthrough brief was added. See `docs/GALLERY_AUDIT.md` (audit, decisions, proposed schema changes) and `docs/references/` (room reference photos, for reference only).
+
 ---
 
 ## 1. What this is
