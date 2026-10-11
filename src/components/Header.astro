@@ -3,8 +3,10 @@ import { site } from '../config/site';
 
 interface Props {
   overlay?: boolean;
+  /** Text colour when floating over content: light over video, dark over gallery walls. */
+  tone?: 'light' | 'dark';
 }
-const { overlay = false } = Astro.props;
+const { overlay = false, tone = 'light' } = Astro.props;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/') || (href === '/works' && path.startsWith('/artwork'));
 ---
@@ -12,7 +14,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
 <header
   class:list={[
     'z-40 w-full',
-    overlay ? 'absolute inset-x-0 top-0 text-white' : 'sticky top-0 border-b border-line/70 bg-canvas/85 text-ink backdrop-blur-md',
+    overlay
+      ? ['absolute inset-x-0 top-0', tone === 'dark' ? 'text-ink' : 'text-white']
+      : 'sticky top-0 border-b border-line/70 bg-canvas/85 text-ink backdrop-blur-md',
   ]}
 >
   <div class="container-gallery flex h-20 items-center justify-between lg:h-24">

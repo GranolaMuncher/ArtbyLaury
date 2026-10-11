@@ -5,7 +5,7 @@
 import type { Artwork, Collection, Exhibition, PrintVariant, SanityImage } from './types';
 
 const img = (name: string, w: number, h: number, alt: string): SanityImage => ({
-  localSrc: `/samples/${name}.svg`,
+  localSrc: `/samples/${name}.jpg`,
   alt,
   asset: { metadata: { dimensions: { width: w, height: h, aspectRatio: w / h } } },
 });

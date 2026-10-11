@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GalleryWalk from '../../components/walk/GalleryWalk.astro';
+import { getCollection } from '../../lib/sanity';
+import { imageUrl } from '../../lib/image';
+
+const { slug } = Astro.params;
+const collection = slug ? await getCollection(slug) : null;
+if (!collection || !collection.scenes?.length) return Astro.rewrite('/404');
+
+const cover = collection.coverImage ?? collection.scenes[0]?.artwork.image;
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+---
+
+<BaseLayout
+  title={collection.title}
+  description={collection.intro ?? `${collection.title}, a collection of paintings by Laury.`}
+  image={imageUrl(cover, 1200)}
+  overlayHeader="dark"
+>
+  <GalleryWalk collection={collection} />
+</BaseLayout>

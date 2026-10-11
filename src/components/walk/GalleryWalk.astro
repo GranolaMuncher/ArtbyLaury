@@ -1,0 +1,68 @@
+---
+/**
+ * A collection as a gallery walkthrough. Scrolling is walking: the stage
+ * stays in view (CSS sticky) while scripts/walk.ts moves the camera through
+ * each stop. With reduced motion, motion off or no JavaScript, the stops
+ * simply stack as a calm scroll of rooms.
+ */
+import '../../styles/walk.css';
+import type { Collection } from '../../lib/types';
+import { planWalk } from '../../lib/walk';
+import WalkScene from './WalkScene.astro';
+import StepCloser from './StepCloser.astro';
+
+interface Props {
+  collection: Collection;
+  /** Show the collection title as you enter (home and collection pages). */
+  entrance?: boolean;
+}
+
+const { collection, entrance = true } = Astro.props;
+const plan = planWalk(collection);
+const { space } = plan;
+const vars = [
+  `--max-w:${plan.maxW + 6}`,
+  `--max-h:${plan.maxH + 6}`,
+  `--stops:${plan.scenes.length}`,
+  space.wallColor ? `--wall:${space.wallColor}` : '',
+]
+  .filter(Boolean)
+  .join(';');
+---
+
+<div
+  class:list={['walk', `walk--${space.preset}`, `walk--floor-${space.floor ?? 'pale'}`, `walk--light-${space.light ?? 'neutral'}`]}
+  data-walk
+  data-mode="static"
+  style={vars}
+>
+  <div class="walk-track">
+    <div class="walk-stage">
+      {
+        entrance && (
+          <header class="walk-entrance" data-walk-entrance>
+            <p class="label text-muted">Now showing</p>
+            <h1 class="mt-3 text-5xl sm:text-7xl">{collection.title}</h1>
+            {collection.year && <p class="label mt-3 text-muted">{collection.year}</p>}
+            {collection.intro && <p class="mx-auto mt-5 max-w-md text-[0.95rem] text-muted">{collection.intro}</p>}
+            <p class="label walk-cue mt-8">Scroll to walk in</p>
+          </header>
+        )
+      }
+
+      {plan.scenes.map((scene) => <WalkScene scene={scene} room={plan.room} total={plan.scenes.length} eager={scene.index < 2} />)}
+
+      <div class="walk-flash" aria-hidden="true"></div>
+      <nav class="walk-controls" aria-label="Walkthrough">
+        <a href={`/works?collection=${collection.slug}`} class="label link-underline pb-1">View as grid</a>
+      </nav>
+      <div class="walk-progress" aria-hidden="true"><span data-walk-progress></span></div>
+    </div>
+  </div>
+
+  {plan.scenes.map((scene) => <StepCloser artwork={scene.artwork} id={scene.key} />)}
+</div>
+
+<script>
+  import '../../scripts/walk';
+</script>

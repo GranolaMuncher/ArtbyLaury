@@ -16,7 +16,7 @@ interface Props {
   description?: string;
   image?: string;
   /** Header floats over the page (used by the full-screen hero). */
-  overlayHeader?: boolean;
+  overlayHeader?: boolean | 'light' | 'dark';
 }
 
 const { title, description = site.description, image, overlayHeader = false } = Astro.props;
@@ -66,7 +66,7 @@ const noindex = isPreviewHost || !sanityConfigured;
     <a href="#main" class="label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-canvas focus:p-3">
       Skip to content
     </a>
-    <Header overlay={overlayHeader} />
+    <Header overlay={!!overlayHeader} tone={overlayHeader === 'dark' ? 'dark' : 'light'} />
     <main id="main">
       <slot />
     </main>

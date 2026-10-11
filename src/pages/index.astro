@@ -3,11 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroVideo from '../components/HeroVideo.astro';
 import ArtworkCard from '../components/ArtworkCard.astro';
 import ArtImage from '../components/ArtImage.astro';
-import { getFeaturedArtworks, getSiteSettings } from '../lib/sanity';
+import GalleryWalk from '../components/walk/GalleryWalk.astro';
+import { getCollection, getCollections, getFeaturedArtworks, getSiteSettings } from '../lib/sanity';
 import { imageUrl } from '../lib/image';
 import { PUBLIC_HERO_VIDEO_URL, PUBLIC_HERO_POSTER_URL } from 'astro:env/server';
 
 const [featured, settings] = await Promise.all([getFeaturedArtworks(4), getSiteSettings()]);
+
+// Home opens straight into the gallery: the chosen collection, else the first one.
+const walkCollection = settings.featuredCollection
+  ? await getCollection(settings.featuredCollection)
+  : (await getCollections())[0];
+const showWalk = !!walkCollection?.scenes?.length;
 
 // Sanity "Site settings" wins; env vars are the fallback.
 const heroVideo = settings.heroVideoUrl || PUBLIC_HERO_VIDEO_URL;
@@ -17,14 +24,20 @@ const [lead, ...rest] = featured;
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
-<BaseLayout overlayHeader>
-  <HeroVideo
-    src={heroVideo}
-    poster={heroPoster}
-    eyebrow="Abstract paintings · California"
-    title="Painted from<br /><em>feeling</em>, not plan."
-    subtitle={settings.heroTagline ?? 'Intuitive works shaped by forests, deserts and the quiet attention of a mindful practice.'}
-  />
+<BaseLayout overlayHeader={showWalk ? 'dark' : 'light'}>
+  {
+    showWalk ? (
+      <GalleryWalk collection={walkCollection!} />
+    ) : (
+      <HeroVideo
+        src={heroVideo}
+        poster={heroPoster}
+        eyebrow="Abstract paintings · California"
+        title="Painted from<br /><em>feeling</em>, not plan."
+        subtitle={settings.heroTagline ?? 'Intuitive works shaped by forests, deserts and the quiet attention of a mindful practice.'}
+      />
+    )
+  }
 
   <!-- Statement -->
   <section class="container-gallery py-32 lg:py-48">
@@ -43,7 +56,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
 
   <!-- Selected works -->
   {
-    lead && (
+    lead && !showWalk && (
       <section class="container-gallery" aria-labelledby="selected-heading">
         <div class="mb-14 flex items-end justify-between border-b border-line pb-6" data-reveal>
           <h2 id="selected-heading" class="text-4xl lg:text-6xl">Selected Works</h2>

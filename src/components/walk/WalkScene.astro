@@ -1,0 +1,156 @@
+---
+/**
+ * One stop on the walk: a room drawn as lit planes in CSS 3D, with the
+ * painting hung at true scale in a walnut box frame. The camera pose lives
+ * in CSS variables on `.scene-world`; the scroll timeline (scripts/walk.ts)
+ * moves them. Without the timeline, each stop rests at its close-up pose.
+ */
+import type { Room, ScenePlan } from '../../lib/walk';
+import { FLOOR_Y, plane } from '../../lib/walk';
+import { imageSet } from '../../lib/image';
+import { availabilityLabel } from '../../lib/availability';
+import RedDot from '../RedDot.astro';
+
+interface Props {
+  scene: ScenePlan;
+  room: Room;
+  total: number;
+  eager?: boolean;
+}
+
+const { scene: s, room, total, eager = false } = Astro.props;
+const a = s.artwork;
+const WH = room.wallHeight;
+const near = room.near;
+const far = s.partition ? room.far : 0;
+const RW = s.partition ? Math.round(room.width * 1.55) : room.width;
+const depth = near + far;
+const zMid = (near - far) / 2;
+const wallCenterY = FLOOR_Y - WH / 2;
+
+const FRAME = 1.2; // walnut face
+const FRAME_DEPTH = 2.6;
+const set = imageSet(a.image, { widths: [480, 800, 1200] });
+const label = availabilityLabel(a);
+
+const glimpse = s.glimpse;
+const g = glimpse ? { w: glimpse.width || 30, h: glimpse.height || 40 } : undefined;
+const gSet = glimpse ? imageSet(glimpse.image, { widths: [320, 480] }) : undefined;
+const gx = g ? -Math.min(RW / 2 - g.w / 2 - 30, (s.partitionWidth / 2 + g.w / 2 + 14) * 2.3) : 0;
+
+const doorX = s.w / 2 + 70;
+const visitorX = (s.w / 2 + 46) * (s.index % 2 ? -1 : 1);
+const idx = String(s.index + 1).padStart(2, '0');
+const tot = String(total).padStart(2, '0');
+
+// Images beyond the first few stops load on demand (data-srcset → srcset).
+const imgAttrs = (src: string, srcset?: string) =>
+  eager ? { src, srcset } : { 'data-src': src, 'data-srcset': srcset, src: undefined };
+
+const pose = s.poses.end;
+---
+
+<section
+  class="scene"
+  data-scene={s.index}
+  data-poses={JSON.stringify(s.poses)}
+  data-leave={s.leave ?? ''}
+  aria-labelledby={`scene-title-${s.key}`}
+>
+  <div class="scene-viewport" aria-hidden="true">
+    <div class="scene-world" style={`--cx:${pose.cx};--cz:${pose.cz};--ry:${pose.ry}`}>
+      <!-- Room -->
+      <div class="plane wall wall-back" style={plane(RW, WH, 0, wallCenterY, -far)}></div>
+      <div class="plane floor" style={plane(RW, depth, 0, FLOOR_Y, zMid, 'rotateX(90deg)')}></div>
+      <div class="plane ceiling" style={plane(RW, depth, 0, FLOOR_Y - WH, zMid, 'rotateX(-90deg)')}></div>
+      <div class="plane wall wall-side" style={plane(depth, WH, -RW / 2, wallCenterY, zMid, 'rotateY(90deg)')}></div>
+      <div class="plane wall wall-side" style={plane(depth, WH, RW / 2, wallCenterY, zMid, 'rotateY(-90deg)')}></div>
+
+      {
+        s.partition && (
+          <>
+            <div class="plane wall partition" style={plane(s.partitionWidth, s.partitionHeight, 0, FLOOR_Y - s.partitionHeight / 2, 0)} />
+            <div class="plane wall partition-edge" style={plane(10, s.partitionHeight, -s.partitionWidth / 2, FLOOR_Y - s.partitionHeight / 2, -5, 'rotateY(90deg)')} />
+            <div class="plane wall partition-edge" style={plane(10, s.partitionHeight, s.partitionWidth / 2, FLOOR_Y - s.partitionHeight / 2, -5, 'rotateY(-90deg)')} />
+            <div class="plane partition-shadow" style={plane(s.partitionWidth + 6, 10, 0, FLOOR_Y - 0.1, 5, 'rotateX(90deg)')} />
+          </>
+        )
+      }
+
+      {
+        glimpse && g && gSet && (
+          <div class="plane frame frame--glimpse" style={plane(g.w + FRAME * 2, g.h + FRAME * 2, gx, 0, -far + 0.6)}>
+            <img alt="" decoding="async" {...imgAttrs(gSet.src, gSet.srcset)} sizes="10vw" />
+          </div>
+        )
+      }
+
+      {s.doorway && <div class="plane doorway" style={plane(52, 100, doorX, FLOOR_Y - 50, 0.4)} />}
+
+      <!-- The painting -->
+      <div class="plane frame-side" style={plane(FRAME_DEPTH, s.h + FRAME * 2, -(s.w / 2 + FRAME), 0, FRAME_DEPTH / 2, 'rotateY(90deg)')}></div>
+      <div class="plane frame-side" style={plane(FRAME_DEPTH, s.h + FRAME * 2, s.w / 2 + FRAME, 0, FRAME_DEPTH / 2, 'rotateY(-90deg)')}></div>
+      <div class="plane frame-shadow" style={plane(s.w + 16, s.h + 16, 0, 3, 0.2)}></div>
+      <button
+        type="button"
+        class="plane frame"
+        style={plane(s.w + FRAME * 2, s.h + FRAME * 2, 0, 0, FRAME_DEPTH)}
+        data-step-closer={s.key}
+        tabindex="-1"
+      >
+        <img
+          alt={a.image.alt ?? ''}
+          width={set.width}
+          height={set.height}
+          decoding="async"
+          sizes="(orientation: portrait) 70vw, 45vw"
+          style={set.lqip ? `background-image:url(${set.lqip});background-size:cover` : undefined}
+          {...imgAttrs(set.src, set.srcset)}
+        />
+      </button>
+
+      <!-- Placard -->
+      <div class="plane placard" style={plane(5.5, 3.6, s.w / 2 + FRAME + 14, 7, 0.3)}>
+        <span></span><span></span><span></span>
+      </div>
+
+      {
+        s.visitors && (
+          <div class="plane visitor" style={plane(24, 68, visitorX, FLOOR_Y - 34, 34)}>
+            <svg viewBox="0 0 24 68" preserveAspectRatio="xMidYMax meet">
+              <ellipse cx="12" cy="6.5" rx="4.2" ry="5" />
+              <path d="M5 16c2-3.5 12-3.5 14 0l2 22c0 2-2 3-3.5 3l-1 25h-3.2l-1.3-21-1.3 21H7.5l-1-25C5 41 3 40 3 38z" />
+            </svg>
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- Wall label (readable, outside the 3D space) -->
+  <div class="scene-label">
+    <div class="placard-text">
+      <p class="label text-muted">Laury</p>
+      <h2 id={`scene-title-${s.key}`} class="mt-1 text-xl leading-tight sm:text-2xl">
+        <em>{a.title}</em>{a.year ? `, ${a.year}` : ''}
+      </h2>
+      {a.medium && <p class="mt-1 text-sm text-muted">{a.medium}</p>}
+      {a.width && a.height && (
+        <p class="text-sm text-muted">
+          {a.width} × {a.height}
+          {a.depth ? ` × ${a.depth}` : ''} in
+        </p>
+      )}
+      <p class="label mt-3 flex items-center gap-2">
+        {label.soldDot && <RedDot />}
+        <span>{label.text}</span>
+      </p>
+    </div>
+    <div class="flex items-end justify-between gap-6">
+      <button type="button" class="btn btn-ghost btn-step" data-step-closer={s.key}>
+        Step closer
+      </button>
+      <span class="label tabular-nums text-muted" aria-label={`Stop ${s.index + 1} of ${total}`}>{idx} / {tot}</span>
+    </div>
+  </div>
+</section>
