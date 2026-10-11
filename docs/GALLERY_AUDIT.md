@@ -152,3 +152,15 @@ All additive or safe while there are no artworks. No existing document breaks.
 - **Site settings:** add contact email and mailing-list copy. Shipping text stays on the policy pages unless Laury wants it editable.
 
 Then step 3: a five-piece prototype walkthrough in the Skylight hall (one turn, one visitor figure), reviewed on a phone.
+
+## 5. Step 3: walkthrough prototype (done 2026-10-11)
+
+- **Live** at `/collections/california-light`, and on the home page, which opens straight into the featured collection. Uses five sample stops.
+- **Code:**
+  - `src/lib/walk.ts`: choreography (room sizes, camera poses per turn type)
+  - `src/components/walk/`: the walk, scenes and Step closer
+  - `src/scripts/walk.ts`: scroll timeline, lazy loading, Step closer
+  - `src/styles/walk.css`: rooms and lighting
+- **How it's drawn:** rooms are CSS 3D planes, with no WebGL. Paintings are scaled by inches × `--in`, so relative sizes are true on every screen.
+- **Calm fallback:** with reduced motion, motion off or no JS, it becomes a vertical scroll of rooms.
+- **Not done yet:** "View as grid" links to `/works?collection=…`, but the shop grid doesn't filter by collection yet (step 5). No collections hub page yet (step 6).

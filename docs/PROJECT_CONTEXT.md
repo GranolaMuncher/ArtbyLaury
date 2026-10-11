@@ -13,7 +13,9 @@ To resume in a new Claude session: open a session with the **GranolaMuncher/Artb
 > - **Exhibition:** end date, link and featured works.
 > - **Site settings:** homepage collection, contact email, mailing-list copy.
 >
-> Site changes: wall labels use a red dot for sold work. The three themes and the design switcher were replaced by one gallery look, so the `PUBLIC_SHOW_DESIGN_PANEL` build variable is unused and can be deleted in Cloudflare. **Redeploy the Studio** (`cd studio && npm install && npm run deploy`) before entering artworks.
+> Site changes: wall labels use a red dot for sold work. The three themes and the design switcher were replaced by one gallery look, so the `PUBLIC_SHOW_DESIGN_PANEL` build variable is unused and can be deleted in Cloudflare. **Redeploy the Studio** (`cd studio && npm install && npm run deploy`) before entering artworks. *(Done 2026-10-11.)*
+>
+> **Step 3 done:** the gallery walkthrough prototype is live on the home page and at `/collections/<slug>`. See `docs/GALLERY_AUDIT.md` §5.
 
 ---
 
