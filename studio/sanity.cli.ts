@@ -7,4 +7,7 @@ export default defineCliConfig({
   },
   // Deploys to https://artbylaury.sanity.studio (free hosting).
   studioHost: 'artbylaury',
+  deployment: {
+    appId: 'eq3zn5wqa224tqdrwtsl3208',
+  },
 });
