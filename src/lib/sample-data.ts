@@ -2,7 +2,7 @@
  * Placeholder content shown until PUBLIC_SANITY_PROJECT_ID is set.
  * Titles and images are stand-ins — real pieces are managed in Sanity Studio.
  */
-import type { Artwork, Exhibition, PrintVariant, SanityImage } from './types';
+import type { Artwork, Collection, Exhibition, PrintVariant, SanityImage } from './types';
 
 const img = (name: string, w: number, h: number, alt: string): SanityImage => ({
   localSrc: `/samples/${name}.svg`,
@@ -22,46 +22,70 @@ const story =
 
 export const sampleArtworks: Artwork[] = [
   {
-    _id: 's1', title: 'Redwood Breath', slug: 'redwood-breath', category: 'original', isSold: false,
-    saleMode: 'buy', price: 4800, year: 2026, medium: 'Acrylic and oil pastel on canvas', dimensions: '40 × 50 in',
-    description: story, featured: true, image: img('redwood-breath', 800, 1000, 'Deep greens layered over pale ochre'),
+    _id: 's1', title: 'Redwood Breath', slug: 'redwood-breath', status: 'available', saleMode: 'buy', price: 4800,
+    year: 2026, medium: 'Acrylic and oil pastel on canvas', width: 40, height: 50, depth: 1.5,
+    framed: { width: 42, height: 52, depth: 2.5 }, description: story, featured: true,
+    hasPrints: true, printVariants: printSizes(140),
+    image: img('redwood-breath', 800, 1000, 'Deep greens layered over pale ochre'),
   },
   {
-    _id: 's2', title: 'Joshua Tree, Dusk', slug: 'joshua-tree-dusk', category: 'original', isSold: true,
-    year: 2025, medium: 'Acrylic on canvas', dimensions: '30 × 40 in', price: 3600, saleMode: 'buy',
-    description: story, featured: true, image: img('joshua-tree-dusk', 800, 1067, 'Terracotta and violet desert tones'),
+    _id: 's2', title: 'Joshua Tree, Dusk', slug: 'joshua-tree-dusk', status: 'sold', price: 3600,
+    year: 2025, medium: 'Acrylic on canvas', width: 30, height: 40, depth: 1.5, description: story, featured: true,
+    hasPrints: true, printVariants: printSizes(140),
+    image: img('joshua-tree-dusk', 800, 1067, 'Terracotta and violet desert tones'),
   },
   {
-    _id: 's3', title: 'Fog Over Big Sur', slug: 'fog-over-big-sur', category: 'original', isSold: false,
-    saleMode: 'inquire', year: 2026, medium: 'Mixed media on linen', dimensions: '48 × 60 in',
-    description: story, featured: true, image: img('fog-over-big-sur', 800, 1000, 'Soft grey-blue veils of colour'),
+    _id: 's3', title: 'Fog Over Big Sur', slug: 'fog-over-big-sur', status: 'available', saleMode: 'inquire',
+    year: 2026, medium: 'Mixed media on linen', width: 48, height: 60, depth: 2, description: story, featured: true,
+    image: img('fog-over-big-sur', 800, 1000, 'Soft grey-blue veils of colour'),
   },
   {
-    _id: 's4', title: 'Anza-Borrego Bloom — Print', slug: 'anza-borrego-bloom-print', category: 'print', isSold: false,
-    year: 2025, medium: 'Archival giclée print', dimensions: 'Multiple sizes',
-    description: story, image: img('anza-borrego-bloom', 800, 800, 'Saffron and coral marks on cream'),
-    printVariants: printSizes(140),
+    _id: 's4', title: 'Anza-Borrego Bloom', slug: 'anza-borrego-bloom', status: 'notForSale',
+    year: 2025, medium: 'Acrylic on canvas', width: 36, height: 36, depth: 1.5, description: story,
+    hasPrints: true, printVariants: printSizes(140),
+    image: img('anza-borrego-bloom', 800, 800, 'Saffron and coral marks on cream'),
   },
   {
-    _id: 's5', title: 'Still Water, Tahoe', slug: 'still-water-tahoe', category: 'original', isSold: true,
-    year: 2024, medium: 'Acrylic on canvas', dimensions: '50 × 40 in', price: 5200, saleMode: 'buy',
-    description: story, image: img('still-water-tahoe', 800, 640, 'Deep lake blues'),
+    _id: 's5', title: 'Still Water, Tahoe', slug: 'still-water-tahoe', status: 'sold', price: 5200,
+    year: 2024, medium: 'Acrylic on canvas', width: 50, height: 40, depth: 1.5, description: story,
+    image: img('still-water-tahoe', 800, 640, 'Deep lake blues'),
   },
   {
-    _id: 's6', title: 'Sage & Heat — Print', slug: 'sage-and-heat-print', category: 'print', isSold: false,
-    year: 2025, medium: 'Archival giclée print', dimensions: 'Multiple sizes',
-    description: story, featured: true, image: img('sage-and-heat', 800, 1067, 'Sage green against burnt terracotta'),
-    printVariants: printSizes(140),
+    _id: 's6', title: 'Sage & Heat', slug: 'sage-and-heat', status: 'available', saleMode: 'buy', price: 3200,
+    year: 2025, medium: 'Acrylic on canvas', width: 30, height: 40, depth: 1.5, description: story, featured: true,
+    hasPrints: true, printVariants: printSizes(140),
+    image: img('sage-and-heat', 800, 1067, 'Sage green against burnt terracotta'),
   },
   {
-    _id: 's7', title: "Child's Play I", slug: 'childs-play-i', category: 'original', isSold: false,
-    saleMode: 'buy', price: 2900, year: 2026, medium: 'Acrylic and crayon on paper', dimensions: '22 × 30 in',
-    description: story, image: img('childs-play-i', 800, 1000, 'Bright primary colours, loose and playful'),
+    _id: 's7', title: "Child's Play I", slug: 'childs-play-i', status: 'available', saleMode: 'buy', price: 1400,
+    year: 2026, medium: 'Acrylic and crayon on paper', width: 11, height: 14, description: story,
+    image: img('childs-play-i', 800, 1000, 'Bright primary colours, loose and playful'),
   },
   {
-    _id: 's8', title: 'Quiet Ground', slug: 'quiet-ground', category: 'original', isSold: true,
-    year: 2024, medium: 'Oil on canvas', dimensions: '36 × 45 in', price: 3900, saleMode: 'buy',
-    description: story, image: img('quiet-ground', 800, 1000, 'Earth browns and warm umber'),
+    _id: 's8', title: 'Quiet Ground', slug: 'quiet-ground', status: 'sold', price: 3900,
+    year: 2024, medium: 'Oil on canvas', width: 36, height: 45, depth: 1.5, description: story,
+    image: img('quiet-ground', 800, 1000, 'Earth browns and warm umber'),
+  },
+];
+
+const byId = (id: string) => sampleArtworks.find((a) => a._id === id)!;
+
+/** A five-stop sample walk in the Skylight hall (placeholder until real collections exist). */
+export const sampleCollections: Collection[] = [
+  {
+    _id: 'c1',
+    title: 'California Light',
+    slug: 'california-light',
+    year: '2024–2026',
+    intro: 'Forests, deserts and coastline, remembered as feeling rather than view. Placeholder collection — create real ones in Sanity Studio.',
+    space: { preset: 'skylight', floor: 'pale', light: 'neutral' },
+    scenes: [
+      { _key: 'k1', transition: 'straight', wall: 'freestanding', artwork: byId('s3') },
+      { _key: 'k2', transition: 'turnRight', wall: 'right', visitors: true, artwork: byId('s1') },
+      { _key: 'k3', transition: 'aroundWall', wall: 'freestanding', artwork: byId('s7') },
+      { _key: 'k4', transition: 'aroundWall', wall: 'backOfWall', artwork: byId('s2') },
+      { _key: 'k5', transition: 'newRoom', wall: 'ahead', visitors: true, artwork: byId('s5') },
+    ],
   },
 ];
 

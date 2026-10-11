@@ -6,12 +6,10 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
-import { PUBLIC_SHOW_DESIGN_PANEL } from 'astro:env/server';
 import { site } from '../config/site';
 import { sanityConfigured } from '../lib/sanity';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import DevControlPanel from '../components/DevControlPanel.astro';
 
 interface Props {
   title?: string;
@@ -26,11 +24,7 @@ const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 
-// The design panel ships only in `astro dev`, or — when PUBLIC_SHOW_DESIGN_PANEL
-// is set — on the *.workers.dev preview address. Visitors to the real domain
-// always get `site.design`.
 const isPreviewHost = Astro.url.hostname.endsWith('.workers.dev');
-const showDesignPanel = import.meta.env.DEV || (PUBLIC_SHOW_DESIGN_PANEL && isPreviewHost);
 
 // Keep search engines away from preview URLs and from placeholder sample content.
 const noindex = isPreviewHost || !sanityConfigured;
@@ -39,9 +33,7 @@ const noindex = isPreviewHost || !sanityConfigured;
 <!doctype html>
 <html
   lang="en"
-  data-theme={site.design.theme}
   data-motion={site.design.motion ? 'on' : 'off'}
-  data-design-panel={showDesignPanel ? 'true' : 'false'}
 >
   <head>
     <meta charset="utf-8" />
@@ -58,23 +50,13 @@ const noindex = isPreviewHost || !sanityConfigured;
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Apply saved design overrides before first paint (no theme flash). -->
+    <!-- Mark JS as available (reveal animations only hide content when it is). -->
     <script is:inline>
       (() => {
-        if (window.__ablDesign) return;
-        window.__ablDesign = true;
-        const apply = (root) => {
-          root.classList.add('js');
-          if (root.dataset.designPanel !== 'true') return;
-          try {
-            const theme = localStorage.getItem('abl:theme');
-            const motion = localStorage.getItem('abl:motion');
-            if (theme) root.dataset.theme = theme;
-            if (motion) root.dataset.motion = motion;
-          } catch {}
-        };
-        apply(document.documentElement);
-        document.addEventListener('astro:before-swap', (e) => apply(e.newDocument.documentElement));
+        if (window.__ablJs) return;
+        window.__ablJs = true;
+        document.documentElement.classList.add('js');
+        document.addEventListener('astro:before-swap', (e) => e.newDocument.documentElement.classList.add('js'));
       })();
     </script>
 
@@ -89,7 +71,6 @@ const noindex = isPreviewHost || !sanityConfigured;
       <slot />
     </main>
     <Footer />
-    {showDesignPanel && <DevControlPanel />}
 
     <script>
       import '../scripts/motion';

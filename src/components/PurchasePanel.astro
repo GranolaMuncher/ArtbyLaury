@@ -1,79 +1,105 @@
 ---
 /**
- * Purchase UI for a single artwork.
- *  - Sold original      → "Private Collection" state, inquiry link for similar work
- *  - Original, inquire  → price on request, links to the contact form
- *  - Original, buy      → price + Stripe Checkout
- *  - Print              → size picker + Stripe Checkout
- * Checkout is a plain form POST to /api/checkout, so it works without JS.
- * `data-astro-reload` keeps the page-transition router from intercepting it:
- * the router would fetch() the POST and can't follow the redirect to Stripe.
+ * Actions for one artwork, following the gallery brief:
+ *
+ *  Original available  → Buy original (or Inquire, if price on request) · Order a print, if prints exist
+ *  Original sold       → red dot · Order a print, if prints exist · Inquire about similar or a commission
+ *  Not for sale        → Private collection · Order a print (if prints) · Hear about new work · Inquire
+ *
+ * Originals are a single, direct moment, never "add to cart". Checkout is a
+ * plain form POST to /api/checkout (works without JS). `data-astro-reload`
+ * keeps the page-transition router from intercepting it, since the router
+ * can't follow the redirect to Stripe.
  */
 import type { Artwork } from '../lib/types';
+import { originalBuyable, printsOnOffer } from '../lib/types';
 import { formatPrice } from '../lib/format';
+import RedDot from './RedDot.astro';
 
 interface Props {
   artwork: Artwork;
 }
 
 const { artwork: a } = Astro.props;
-const inquireHref = `/contact?type=acquisition&artwork=${encodeURIComponent(a.title)}`;
-const variants = a.printVariants ?? [];
-const canBuyOriginal = a.category === 'original' && !a.isSold && a.saleMode !== 'inquire' && !!a.price;
-const canBuyPrint = a.category === 'print' && variants.length > 0;
+const contact = (type: string) => `/contact?type=${type}&artwork=${encodeURIComponent(a.title)}`;
+const prints = printsOnOffer(a);
+const buyOriginal = originalBuyable(a);
+const inquireOriginal = a.status === 'available' && !buyOriginal;
+// Prints lead when the original itself can't be bought.
+const printsPrimary = a.status !== 'available' && prints.length > 0;
 ---
 
-<div class="border-t border-line pt-8" data-reveal>
+<div class="space-y-10 border-t border-line pt-8" data-reveal>
+  {/* ---- The original ---- */}
   {
-    a.category === 'original' && a.isSold && (
-      <div class="sold-state relative overflow-hidden border border-line bg-surface/60 px-8 py-10 text-center">
-        <p class="label text-muted">Original</p>
-        <p class="display mt-3 text-4xl italic">Private Collection</p>
-        <p class="mx-auto mt-4 max-w-xs text-sm text-muted">
-          This painting has found its home. Prints or similar works may be available.
-        </p>
-        <a href={inquireHref.replace('acquisition', 'similar')} class="btn btn-ghost mt-8">
-          Inquire about similar work
-        </a>
-      </div>
-    )
-  }
-
-  {
-    a.category === 'original' && !a.isSold && !canBuyOriginal && (
-      <div>
-        <p class="label text-muted">Original — Available</p>
-        <p class="display mt-2 text-3xl">Price on request</p>
-        <a href={inquireHref} class="btn btn-solid mt-8 w-full sm:w-auto">
-          Inquire to acquire
-        </a>
-      </div>
-    )
-  }
-
-  {
-    canBuyOriginal && (
+    buyOriginal && (
       <form method="post" action="/api/checkout" data-checkout-form data-astro-reload>
         <input type="hidden" name="slug" value={a.slug} />
-        <p class="label text-muted">Original — One of one</p>
+        <input type="hidden" name="kind" value="original" />
+        <p class="label text-muted">Original · One of one</p>
         <p class="display mt-2 text-4xl">{formatPrice(a.price!)}</p>
-        <p class="mt-2 text-sm text-muted">Includes certificate of authenticity. Shipped insured. <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a></p>
+        <p class="mt-2 text-sm text-muted">
+          Signed, with a certificate of authenticity. Shipped insured.{' '}
+          <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a>
+        </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button type="submit" class="btn btn-solid">Acquire this work</button>
-          <a href={inquireHref} class="btn btn-ghost">Ask a question</a>
+          <button type="submit" class="btn btn-solid">Buy original</button>
+          <a href={contact('acquisition')} class="btn btn-ghost">Ask a question</a>
         </div>
       </form>
     )
   }
 
   {
-    canBuyPrint && (
-      <form method="post" action="/api/checkout" data-checkout-form data-astro-reload>
+    inquireOriginal && (
+      <div>
+        <p class="label text-muted">Original · One of one</p>
+        <p class="display mt-2 text-3xl">Price on request</p>
+        <a href={contact('acquisition')} class="btn btn-solid mt-8 w-full sm:w-auto">
+          Inquire about this original
+        </a>
+      </div>
+    )
+  }
+
+  {
+    a.status === 'sold' && (
+      <div>
+        <p class="label flex items-center gap-2 text-muted">
+          <RedDot /> Sold
+        </p>
+        <p class="mt-3 max-w-sm text-sm text-muted">
+          The original has found its home.{prints.length > 0 ? ' Archival prints are available below.' : ''}
+        </p>
+      </div>
+    )
+  }
+
+  {
+    a.status === 'notForSale' && (
+      <div>
+        <p class="label text-muted">Private collection</p>
+        <p class="mt-3 max-w-sm text-sm text-muted">The original is not offered for sale.</p>
+      </div>
+    )
+  }
+
+  {/* ---- Prints ---- */}
+  {
+    prints.length > 0 && (
+      <form
+        method="post"
+        action="/api/checkout"
+        data-checkout-form
+        data-astro-reload
+        class:list={[!printsPrimary && 'border-t border-line pt-8']}
+      >
         <input type="hidden" name="slug" value={a.slug} />
+        <input type="hidden" name="kind" value="print" />
         <fieldset>
-          <legend class="label text-muted">Archival print — choose a size</legend>
+          <legend class="label text-muted">Archival print · choose a size</legend>
           <div class="mt-5 grid gap-2">
-            {variants.map((v, i) => (
+            {prints.map((v, i) => (
               <label class="flex cursor-pointer items-center justify-between gap-4 border border-line px-5 py-4 transition-colors has-[:checked]:border-ink">
                 <span class="flex items-center gap-4">
                   <input type="radio" name="variant" value={v._key} checked={i === 0} required class="accent-[var(--ink)]" />
@@ -84,15 +110,34 @@ const canBuyPrint = a.category === 'print' && variants.length > 0;
             ))}
           </div>
         </fieldset>
-        <p class="mt-4 text-sm text-muted">Printed to order on museum-grade paper. <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a></p>
-        <button type="submit" class="btn btn-solid mt-8 w-full sm:w-auto">Purchase print</button>
+        <p class="mt-4 text-sm text-muted">
+          Printed to order on museum-grade paper.{' '}
+          <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a>
+        </p>
+        <button type="submit" class:list={['btn mt-8 w-full sm:w-auto', printsPrimary ? 'btn-solid' : 'btn-ghost']}>
+          Order a print
+        </button>
       </form>
     )
   }
 
+  {/* ---- Secondary actions when the original isn't available ---- */}
   {
-    a.category === 'print' && !canBuyPrint && (
-      <a href={inquireHref} class="btn btn-ghost">Inquire about prints</a>
+    a.status === 'sold' && (
+      <a href={contact('similar')} class:list={['btn w-full sm:w-auto', printsPrimary ? 'btn-ghost' : 'btn-solid']}>
+        Inquire about similar work or a commission
+      </a>
+    )
+  }
+  {
+    a.status === 'notForSale' && (
+      <div class="flex flex-col gap-3 sm:flex-row">
+        {/* TODO(step 6): point at the Resend mailing-list signup once it exists. */}
+        <a href="/contact?type=other" class:list={['btn', prints.length ? 'btn-ghost' : 'btn-solid']}>
+          Hear about new work
+        </a>
+        <a href={contact('similar')} class="btn btn-ghost">Inquire</a>
+      </div>
     )
   }
 </div>

@@ -1,7 +1,7 @@
 import { createClient, type SanityClient } from '@sanity/client';
 import { PUBLIC_SANITY_PROJECT_ID, PUBLIC_SANITY_DATASET } from 'astro:env/server';
-import type { Artwork, Exhibition, SiteSettings } from './types';
-import { sampleArtworks, sampleExhibitions } from './sample-data';
+import type { Artwork, ArtistProfile, Collection, Exhibition, SiteSettings } from './types';
+import { sampleArtworks, sampleCollections, sampleExhibitions } from './sample-data';
 
 const API_VERSION = '2025-10-01';
 
@@ -41,18 +41,22 @@ const artworkFields = /* groq */ `
   _id,
   title,
   "slug": slug.current,
-  category,
-  "isSold": coalesce(isSold, false),
+  "status": coalesce(status, "available"),
   saleMode,
   price,
   year,
   medium,
-  dimensions,
+  width,
+  height,
+  depth,
+  framed,
   description,
   featured,
+  hasPrints,
   image { ${imageFields} },
   gallery[] { ${imageFields} },
-  printVariants[] { _key, label, price, creativehubProductId, creativehubPrintOptionId }
+  printVariants[] { _key, label, price, creativehubSku },
+  "collections": *[_type == "collection" && references(^._id)] { title, "slug": slug.current }
 `;
 
 const ALL_ARTWORKS = /* groq */ `
@@ -66,12 +70,39 @@ const ARTWORK_BY_SLUG = /* groq */ `
 
 const EXHIBITIONS = /* groq */ `
   *[_type == "exhibition"] | order(startDate desc) {
-    _id, title, kind, venue, city, startDate, note
+    _id, title, kind, venue, city, startDate, endDate, link, note
   }
 `;
 
+const collectionFields = /* groq */ `
+  _id,
+  title,
+  "slug": slug.current,
+  year,
+  intro,
+  coverImage { ${imageFields} },
+  space,
+  "scenes": scenes[defined(artwork)] { _key, transition, wall, visitors, artwork-> { ${artworkFields} } }
+`;
+
+const ALL_COLLECTIONS = /* groq */ `
+  *[_type == "collection" && defined(slug.current)] | order(coalesce(orderRank, 9999) asc, _createdAt desc) { ${collectionFields} }
+`;
+
+const COLLECTION_BY_SLUG = /* groq */ `
+  *[_type == "collection" && slug.current == $slug][0] { ${collectionFields} }
+`;
+
+const ARTIST_PROFILE = /* groq */ `
+  *[_type == "artistProfile"][0] { name, statement, bio, process, instagram, portrait { ${imageFields} } }
+`;
+
 const SETTINGS = /* groq */ `
-  *[_type == "siteSettings"][0] { heroVideoUrl, heroTagline, heroPoster { ${imageFields} } }
+  *[_type == "siteSettings"][0] {
+    heroVideoUrl, heroTagline, heroPoster { ${imageFields} },
+    "featuredCollection": featuredCollection->slug.current,
+    contactEmail, mailingListHeading, mailingListText
+  }
 `;
 
 // ---------- Queries (fall back to sample data when Sanity isn't set up) ------
@@ -102,4 +133,19 @@ export async function getExhibitions(): Promise<Exhibition[]> {
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!sanity) return {};
   return (await sanity.fetch<SiteSettings | null>(SETTINGS)) ?? {};
+}
+
+export async function getCollections(): Promise<Collection[]> {
+  if (!sanity) return sampleCollections;
+  return sanity.fetch<Collection[]>(ALL_COLLECTIONS);
+}
+
+export async function getCollection(slug: string): Promise<Collection | null> {
+  if (!sanity) return sampleCollections.find((c) => c.slug === slug) ?? null;
+  return sanity.fetch<Collection | null>(COLLECTION_BY_SLUG, { slug });
+}
+
+export async function getArtistProfile(): Promise<ArtistProfile> {
+  if (!sanity) return {};
+  return (await sanity.fetch<ArtistProfile | null>(ARTIST_PROFILE)) ?? {};
 }

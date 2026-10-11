@@ -20,6 +20,5 @@ export interface OrderMetadata {
   title: string;
   variantKey?: string;
   variantLabel?: string;
-  creativehubProductId?: string;
-  creativehubPrintOptionId?: string;
+  creativehubSku?: string;
 }

@@ -91,5 +91,3 @@ function teardown() {
 
 document.addEventListener('astro:page-load', init);
 document.addEventListener('astro:before-swap', teardown);
-// Fired by the dev control panel when theme/motion changes.
-document.addEventListener('abl:design-change', init);

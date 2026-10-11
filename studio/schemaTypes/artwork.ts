@@ -1,5 +1,11 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
+const dimensionFields = [
+  defineField({ name: 'width', title: 'Width (in)', type: 'number', validation: (r) => r.min(0) }),
+  defineField({ name: 'height', title: 'Height (in)', type: 'number', validation: (r) => r.min(0) }),
+  defineField({ name: 'depth', title: 'Depth (in)', type: 'number', validation: (r) => r.min(0) }),
+];
+
 export const artwork = defineType({
   name: 'artwork',
   title: 'Artwork',
@@ -7,6 +13,7 @@ export const artwork = defineType({
   groups: [
     { name: 'details', title: 'Details', default: true },
     { name: 'sales', title: 'Sales' },
+    { name: 'prints', title: 'Prints' },
     { name: 'media', title: 'Images' },
   ],
   fields: [
@@ -20,25 +27,29 @@ export const artwork = defineType({
       options: { source: 'title', maxLength: 96 },
       validation: (r) => r.required(),
     }),
-    defineField({
-      name: 'category',
-      title: 'Category',
-      type: 'string',
-      group: 'details',
-      options: {
-        list: [
-          { title: 'Original', value: 'original' },
-          { title: 'Print', value: 'print' },
-        ],
-        layout: 'radio',
-        direction: 'horizontal',
-      },
-      initialValue: 'original',
-      validation: (r) => r.required(),
-    }),
     defineField({ name: 'year', title: 'Year', type: 'number', group: 'details' }),
     defineField({ name: 'medium', title: 'Medium', type: 'string', group: 'details', placeholder: 'Acrylic on canvas' }),
-    defineField({ name: 'dimensions', title: 'Dimensions', type: 'string', group: 'details', placeholder: '40 × 50 in' }),
+
+    // Numbers, not text: the walkthrough hangs every piece at true relative scale.
+    defineField({
+      name: 'width',
+      title: 'Width (in)',
+      type: 'number',
+      group: 'details',
+      description: 'Unframed. Used to hang the piece at true scale in the walkthrough.',
+      validation: (r) => r.required().min(0),
+    }),
+    defineField({ name: 'height', title: 'Height (in)', type: 'number', group: 'details', validation: (r) => r.required().min(0) }),
+    defineField({ name: 'depth', title: 'Depth (in)', type: 'number', group: 'details', description: 'Canvas or panel depth. Optional.' }),
+    defineField({
+      name: 'framed',
+      title: 'Framed dimensions',
+      type: 'object',
+      group: 'details',
+      description: 'Optional. Outer size including the box frame.',
+      options: { collapsible: true, collapsed: true, columns: 3 },
+      fields: dimensionFields,
+    }),
     defineField({
       name: 'description',
       title: 'Description',
@@ -53,19 +64,28 @@ export const artwork = defineType({
       title: 'Display order',
       type: 'number',
       group: 'details',
-      description: 'Optional. Lower numbers appear first on the Works page.',
+      description: 'Optional. Lower numbers appear first in the shop grid.',
     }),
 
     // ---- Sales --------------------------------------------------------------
     defineField({
-      name: 'isSold',
-      title: 'Is Sold',
-      type: 'boolean',
+      name: 'status',
+      title: 'Original',
+      type: 'string',
       group: 'sales',
       description:
-        'Shows the “Private Collection” state instead of a buy button. Set automatically when an original sells online.',
-      initialValue: false,
-      hidden: ({ document }) => document?.category === 'print',
+        'Sold shows a red dot. Set automatically when an original sells online. Not for sale shows “Private collection”.',
+      options: {
+        list: [
+          { title: 'Available', value: 'available' },
+          { title: 'Sold', value: 'sold' },
+          { title: 'Not for sale', value: 'notForSale' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'available',
+      validation: (r) => r.required(),
     }),
     defineField({
       name: 'saleMode',
@@ -80,35 +100,52 @@ export const artwork = defineType({
         layout: 'radio',
       },
       initialValue: 'buy',
-      hidden: ({ document }) => document?.category !== 'original',
+      hidden: ({ document }) => document?.status !== 'available',
     }),
     defineField({
       name: 'price',
-      title: 'Price (USD)',
+      title: 'Price of the original (USD)',
       type: 'number',
       group: 'sales',
-      description: 'Whole dollars. Required for “Buy now” originals.',
-      hidden: ({ document }) => document?.category !== 'original',
+      description: 'Whole dollars. Required for “Buy now”.',
+      hidden: ({ document }) => document?.status === 'notForSale',
       validation: (r) =>
         r.min(0).custom((price, ctx) => {
-          const doc = ctx.document as { category?: string; saleMode?: string; isSold?: boolean } | undefined;
-          if (doc?.category === 'original' && doc.saleMode === 'buy' && !doc.isSold && !price) {
+          const doc = ctx.document as { status?: string; saleMode?: string } | undefined;
+          if (doc?.status === 'available' && doc.saleMode === 'buy' && !price) {
             return 'Set a price, or switch to “Price on request”.';
           }
           return true;
         }),
     }),
     defineField({
+      name: 'soldAt',
+      title: 'Sold at',
+      type: 'datetime',
+      group: 'sales',
+      readOnly: true,
+      hidden: ({ value }) => !value,
+    }),
+
+    // ---- Prints -------------------------------------------------------------
+    defineField({
+      name: 'hasPrints',
+      title: 'Prints available',
+      type: 'boolean',
+      group: 'prints',
+      description: 'Offer archival prints of this piece, fulfilled by Creativehub.',
+      initialValue: false,
+    }),
+    defineField({
       name: 'printVariants',
       title: 'Print sizes',
       type: 'array',
-      group: 'sales',
-      hidden: ({ document }) => document?.category !== 'print',
+      group: 'prints',
+      hidden: ({ document }) => !document?.hasPrints,
       validation: (r) =>
         r.custom((variants, ctx) =>
-          (ctx.document as { category?: string } | undefined)?.category === 'print' &&
-          !(variants as unknown[] | undefined)?.length
-            ? 'Add at least one size.'
+          (ctx.document as { hasPrints?: boolean } | undefined)?.hasPrints && !(variants as unknown[] | undefined)?.length
+            ? 'Add at least one size, or turn off “Prints available”.'
             : true,
         ),
       of: [
@@ -125,32 +162,21 @@ export const artwork = defineType({
             }),
             defineField({ name: 'price', title: 'Price (USD)', type: 'number', validation: (r) => r.required().min(1) }),
             defineField({
-              name: 'creativehubProductId',
-              title: 'Creativehub product ID',
+              name: 'creativehubSku',
+              title: 'Creativehub SKU',
               type: 'string',
-              description: 'From your Creativehub product. Without it, orders are emailed to you for manual fulfilment.',
-            }),
-            defineField({
-              name: 'creativehubPrintOptionId',
-              title: 'Creativehub print option ID',
-              type: 'string',
-              description: 'The size/paper option for this product in Creativehub.',
+              description: 'From the matching Creativehub product. Without it, orders are emailed to you for manual fulfilment.',
             }),
           ],
           preview: {
-            select: { title: 'label', price: 'price' },
-            prepare: ({ title, price }) => ({ title, subtitle: price ? `$${price}` : '' }),
+            select: { title: 'label', price: 'price', sku: 'creativehubSku' },
+            prepare: ({ title, price, sku }) => ({
+              title,
+              subtitle: [price ? `$${price}` : '', sku ? `SKU ${sku}` : 'no SKU yet'].filter(Boolean).join(' · '),
+            }),
           },
         }),
       ],
-    }),
-    defineField({
-      name: 'soldAt',
-      title: 'Sold at',
-      type: 'datetime',
-      group: 'sales',
-      readOnly: true,
-      hidden: ({ value }) => !value,
     }),
 
     // ---- Images -------------------------------------------------------------
@@ -159,7 +185,7 @@ export const artwork = defineType({
       title: 'Main image',
       type: 'image',
       group: 'media',
-      description: 'Upload the highest-resolution photograph — the site resizes it automatically.',
+      description: 'Straight-on, evenly lit, colour-accurate, highest resolution. The site resizes it automatically.',
       options: { hotspot: true, metadata: ['lqip', 'palette'] },
       fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string', description: 'Describe the work for screen readers.' })],
       validation: (r) => r.required(),
@@ -184,11 +210,15 @@ export const artwork = defineType({
     { title: 'Year, newest', name: 'yearDesc', by: [{ field: 'year', direction: 'desc' }] },
   ],
   preview: {
-    select: { title: 'title', category: 'category', isSold: 'isSold', year: 'year', media: 'image' },
-    prepare: ({ title, category, isSold, year, media }) => ({
+    select: { title: 'title', status: 'status', hasPrints: 'hasPrints', year: 'year', media: 'image' },
+    prepare: ({ title, status, hasPrints, year, media }) => ({
       title,
       media,
-      subtitle: [category === 'print' ? 'Print' : isSold ? 'Original · SOLD' : 'Original · Available', year]
+      subtitle: [
+        status === 'sold' ? '● Sold' : status === 'notForSale' ? 'Not for sale' : 'Available',
+        hasPrints ? 'Prints' : null,
+        year,
+      ]
         .filter(Boolean)
         .join(' · '),
     }),

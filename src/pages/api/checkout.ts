@@ -10,6 +10,8 @@ import { STRIPE_SHIPPING_RATE_ORIGINALS, STRIPE_SHIPPING_RATE_PRINTS } from 'ast
 import { getArtwork, sanityConfigured } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 import { getStripe, type OrderMetadata } from '../../lib/stripe';
+import { originalBuyable, printsOnOffer } from '../../lib/types';
+import { formatDimensions } from '../../lib/format';
 
 export const prerender = false;
 
@@ -23,6 +25,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   const form = await request.formData();
   const slug = String(form.get('slug') ?? '');
   const variantKey = form.get('variant') ? String(form.get('variant')) : undefined;
+  // Older forms didn't send `kind`; a chosen print size implies a print.
+  const kind = form.get('kind') === 'print' || (!form.get('kind') && variantKey) ? 'print' : 'original';
   const back = (status: string) => redirect(`/artwork/${encodeURIComponent(slug)}?checkout=${status}`, 303);
 
   const stripe = getStripe();
@@ -44,16 +48,16 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   let shippingRate: string | undefined;
   let countries: typeof ORIGINAL_COUNTRIES;
 
-  if (artwork.category === 'original') {
-    if (artwork.isSold || artwork.saleMode === 'inquire' || !artwork.price) return back('unavailable');
+  if (kind === 'original') {
+    if (!originalBuyable(artwork)) return back('unavailable');
     lineItem = {
       quantity: 1,
       price_data: {
         currency: 'usd',
-        unit_amount: Math.round(artwork.price * 100),
+        unit_amount: Math.round(artwork.price! * 100),
         product_data: {
           name: artwork.title,
-          description: [artwork.medium, artwork.dimensions, 'Original painting'].filter(Boolean).join(' · '),
+          description: [artwork.medium, formatDimensions(artwork), 'Original painting'].filter(Boolean).join(' · '),
           images,
         },
       },
@@ -62,7 +66,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
     shippingRate = STRIPE_SHIPPING_RATE_ORIGINALS;
     countries = ORIGINAL_COUNTRIES;
   } else {
-    const variant = artwork.printVariants?.find((v) => v._key === variantKey);
+    const variant = printsOnOffer(artwork).find((v) => v._key === variantKey);
     if (!variant) return back('unavailable');
     lineItem = {
       quantity: 1,
@@ -79,8 +83,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       title: artwork.title,
       variantKey: variant._key,
       variantLabel: variant.label,
-      creativehubProductId: variant.creativehubProductId,
-      creativehubPrintOptionId: variant.creativehubPrintOptionId,
+      creativehubSku: variant.creativehubSku,
     };
     shippingRate = STRIPE_SHIPPING_RATE_PRINTS;
     countries = PRINT_COUNTRIES;

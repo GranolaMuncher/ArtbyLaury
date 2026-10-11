@@ -13,3 +13,14 @@ export function formatExhibitionDate(value: string): string {
 
 export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''));
+
+/** { width: 40, height: 50, depth: 1.5 } → '40 × 50 × 1.5 in (102 × 127 × 4 cm)'. Width first, gallery convention. */
+export function formatDimensions(d?: { width?: number; height?: number; depth?: number }): string | undefined {
+  if (!d?.width || !d?.height) return undefined;
+  const parts = [d.width, d.height, ...(d.depth ? [d.depth] : [])];
+  const inches = parts.map(num).join(' × ');
+  const cm = parts.map((p) => Math.round(p * 2.54)).join(' × ');
+  return `${inches} in (${cm} cm)`;
+}

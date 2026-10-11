@@ -5,20 +5,26 @@ import PurchasePanel from '../../components/PurchasePanel.astro';
 import ArtworkCard from '../../components/ArtworkCard.astro';
 import { getArtwork, getArtworks } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
+import { formatDimensions } from '../../lib/format';
 
 const { slug } = Astro.params;
 const artwork = slug ? await getArtwork(slug) : null;
 if (!artwork) return Astro.rewrite('/404');
 
-const more = (await getArtworks()).filter((a) => a.slug !== artwork.slug && a.category === artwork.category).slice(0, 3);
+// Prefer works from the same collection, then fill with the rest.
+const inSameCollection = (a: typeof artwork) =>
+  a.collections?.some((c) => artwork.collections?.some((d) => d.slug === c.slug)) ?? false;
+const others = (await getArtworks()).filter((a) => a.slug !== artwork.slug);
+const more = [...others.filter(inSameCollection), ...others.filter((a) => !inSameCollection(a))].slice(0, 3);
 const images = [artwork.image, ...(artwork.gallery ?? [])];
 const checkoutStatus = Astro.url.searchParams.get('checkout');
 
 const details = [
   ['Year', artwork.year],
   ['Medium', artwork.medium],
-  ['Dimensions', artwork.dimensions],
-  ['Edition', artwork.category === 'original' ? 'Original, one of one' : 'Archival giclée print'],
+  ['Dimensions', formatDimensions(artwork)],
+  ['Framed', formatDimensions(artwork.framed)],
+  ['Collection', artwork.collections?.map((c) => c.title).join(', ')],
 ].filter(([, v]) => v) as [string, string | number][];
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
@@ -54,7 +60,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
     <!-- Details -->
     <div class="lg:col-span-5">
       <div class="lg:sticky lg:top-32">
-        <p class="label text-muted" data-reveal>{artwork.category === 'print' ? 'Print' : 'Original painting'}</p>
+        <p class="label text-muted" data-reveal>Original painting</p>
         <h1 class="mt-4 text-5xl lg:text-7xl" data-reveal data-reveal-delay="0.1">{artwork.title}</h1>
 
         <dl class="mt-10 divide-y divide-line border-y border-line" data-reveal data-reveal-delay="0.2">
@@ -109,7 +115,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
     more.length > 0 && (
       <section class="container-gallery mt-40" aria-labelledby="more-heading">
         <div class="mb-12 flex items-end justify-between border-b border-line pb-6">
-          <h2 id="more-heading" class="text-4xl">More {artwork.category === 'print' ? 'prints' : 'works'}</h2>
+          <h2 id="more-heading" class="text-4xl">More works</h2>
           <a href="/works" class="label link-underline pb-1">View all</a>
         </div>
         <div class="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>

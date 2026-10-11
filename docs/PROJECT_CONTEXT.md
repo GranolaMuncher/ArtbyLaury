@@ -5,7 +5,15 @@ Last updated: 2026-10-10. This file records everything decided and set up so far
 To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
 
-> **2026-10-11:** a gallery walkthrough brief was added. See `docs/GALLERY_AUDIT.md` (audit, decisions, proposed schema changes) and `docs/references/` (room reference photos, for reference only).
+> **2026-10-11:** a gallery walkthrough brief was added. See `docs/GALLERY_AUDIT.md` (audit, decisions, schema changes) and `docs/references/` (room reference photos, for reference only).
+>
+> **Step 2 done.** Sanity now has:
+> - **Artwork:** `status` (available / sold / not for sale), numeric width, height and depth (inches) plus framed size, and prints on the original (`hasPrints` + sizes with a **Creativehub SKU**). Retired: `category`, `isSold` and the free-text `dimensions`.
+> - **New types:** Collection (with gallery space + ordered walkthrough stops) and Artist profile.
+> - **Exhibition:** end date, link and featured works.
+> - **Site settings:** homepage collection, contact email, mailing-list copy.
+>
+> Site changes: wall labels use a red dot for sold work. The three themes and the design switcher were replaced by one gallery look, so the `PUBLIC_SHOW_DESIGN_PANEL` build variable is unused and can be deleted in Cloudflare. **Redeploy the Studio** (`cd studio && npm install && npm run deploy`) before entering artworks.
 
 ---
 

@@ -3,7 +3,7 @@
  *
  * Stripe → (signature verified) → this Worker:
  *   - Print    → order placed with Creativehub for automatic print & ship
- *   - Original → artwork marked "Is Sold" in Sanity (shows Private Collection)
+ *   - Original → artwork status set to "sold" in Sanity (label shows a red dot)
  *   - Both     → notification email to the studio
  *
  * Returning a non-2xx makes Stripe retry, so each step is idempotent:
@@ -11,7 +11,7 @@
  */
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
-import { STRIPE_WEBHOOK_SECRET, SANITY_WRITE_TOKEN } from 'astro:env/server';
+import { STRIPE_WEBHOOK_SECRET, SANITY_WRITE_TOKEN, CREATIVEHUB_API_KEY } from 'astro:env/server';
 import { getStripe, cryptoProvider, type OrderMetadata } from '../../lib/stripe';
 import { freshClient } from '../../lib/sanity';
 import { createPrintOrder } from '../../lib/creativehub';
@@ -102,10 +102,13 @@ async function fulfilPrint(stripe: Stripe, session: Stripe.Checkout.Session, met
     if (pi.metadata?.creativehubOrderId) return;
   }
 
-  if (!meta.creativehubProductId) {
+  if (!meta.creativehubSku || !CREATIVEHUB_API_KEY) {
+    const why = !meta.creativehubSku
+      ? 'No Creativehub SKU is set for this size in Sanity'
+      : 'Automatic Creativehub fulfilment is not switched on yet';
     await notifyStudio(
       `New print order (manual fulfilment) — ${meta.title}`,
-      orderSummary(session, meta, '<p><strong>No Creativehub product ID is set for this size in Sanity — please place this order manually.</strong></p>'),
+      orderSummary(session, meta, `<p><strong>${why} — please place this order in Creativehub manually.</strong></p>`),
     );
     return;
   }
@@ -128,10 +131,8 @@ async function fulfilPrint(stripe: Stripe, session: Stripe.Checkout.Session, met
     },
     items: [
       {
-        productId: meta.creativehubProductId,
-        printOptionId: meta.creativehubPrintOptionId,
+        sku: meta.creativehubSku,
         quantity: 1,
-        reference: meta.variantKey,
       },
     ],
   });
@@ -151,19 +152,19 @@ async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetad
   let note = '<p><strong>Sanity write token not set — mark this work as sold in the Studio.</strong></p>';
 
   if (client) {
-    const current = await client.fetch<{ isSold?: boolean } | null>('*[_id == $id][0]{ isSold }', { id: meta.artworkId });
-    if (current?.isSold) {
+    const current = await client.fetch<{ status?: string } | null>('*[_id == $id][0]{ status }', { id: meta.artworkId });
+    if (current?.status === 'sold') {
       // Two buyers completed checkout for the same original. Alert the studio.
       note = '<p><strong>⚠ This original was already marked sold. Please contact this buyer and refund in Stripe.</strong></p>';
     } else {
-      await client.patch(meta.artworkId).set({ isSold: true, soldAt: new Date().toISOString() }).commit();
+      await client.patch(meta.artworkId).set({ status: 'sold', soldAt: new Date().toISOString() }).commit();
       // Keep any unpublished draft in sync, so publishing it later doesn't undo "sold".
       await client
         .patch(`drafts.${meta.artworkId}`)
-        .set({ isSold: true })
+        .set({ status: 'sold' })
         .commit()
         .catch(() => undefined);
-      note = '<p>Marked as sold on the website (now shows “Private Collection”).</p>';
+      note = '<p>Marked as sold on the website (the label now shows a red dot).</p>';
     }
   }
 

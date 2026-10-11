@@ -1,17 +1,6 @@
 /**
- * Site-wide settings. The `design` block is what visitors see in production;
- * the dev control panel only overrides it locally (or on a preview deploy
- * with PUBLIC_SHOW_DESIGN_PANEL=true).
+ * Site-wide settings.
  */
-export const THEMES = ['museum', 'earth', 'hybrid'] as const;
-export type Theme = (typeof THEMES)[number];
-
-export const THEME_LABELS: Record<Theme, string> = {
-  museum: 'Museum',
-  earth: 'California Earth',
-  hybrid: 'Hybrid',
-};
-
 export const site = {
   name: 'Laury',
   title: 'Laury — Abstract Paintings',
@@ -21,9 +10,9 @@ export const site = {
   location: 'California',
   instagram: 'https://instagram.com/',
 
-  // ▼ Production defaults. Change these once a direction is chosen.
+  // Animation on or off for everyone (visitors who ask for reduced motion
+  // always get the calm version).
   design: {
-    theme: 'hybrid' as Theme,
     motion: true,
   },
 

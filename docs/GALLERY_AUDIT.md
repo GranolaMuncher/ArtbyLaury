@@ -133,7 +133,9 @@ Each comes with a recommendation; nothing below has been implemented.
 
 ---
 
-## 4. Proposed step 2: schema changes (pending approval)
+## 4. Step 2: schema changes (done 2026-10-11)
+
+Decisions: make the schema changes now; one quiet site look (themes and switcher retired); home opens straight into the gallery (built in step 3); prints stay single buy-now for launch.
 
 All additive or safe while there are no artworks. No existing document breaks.
 

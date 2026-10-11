@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 @import './themes.css';
 
-/* Map theme variables to Tailwind utilities. `inline` keeps them live, so
-   switching data-theme on <html> restyles everything without a rebuild. */
+/* Map the palette variables (themes.css) to Tailwind utilities. */
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -12,6 +11,8 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-2: var(--accent-2);
+  --color-sold: var(--sold);
+  --color-walnut: var(--walnut);
   --font-display: var(--font-display-family);
   --font-sans: var(--font-body-family);
   --radius-theme: var(--radius);
@@ -49,16 +50,6 @@
   ::selection { background: var(--ink); color: var(--canvas); }
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
-  /* Subtle paper grain (Earth and Hybrid only). */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
 }
 
 /* Small, widely tracked uppercase label — catalogue style. */

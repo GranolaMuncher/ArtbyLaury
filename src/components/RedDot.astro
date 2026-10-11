@@ -1,0 +1,9 @@
+---
+/** The gallery convention for "sold": a small red dot beside the label. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['inline-block size-[0.55em] shrink-0 rounded-full bg-sold align-middle', className]} aria-hidden="true"></span>

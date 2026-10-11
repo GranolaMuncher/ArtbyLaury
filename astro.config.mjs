@@ -29,7 +29,6 @@ export default defineConfig({
       PUBLIC_SANITY_DATASET: envField.string({ context: 'server', access: 'public', default: 'production' }),
       PUBLIC_HERO_VIDEO_URL: envField.string({ context: 'server', access: 'public', optional: true }),
       PUBLIC_HERO_POSTER_URL: envField.string({ context: 'server', access: 'public', optional: true }),
-      PUBLIC_SHOW_DESIGN_PANEL: envField.boolean({ context: 'server', access: 'public', default: false }),
 
       SANITY_WRITE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       STRIPE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
@@ -37,7 +36,7 @@ export default defineConfig({
       STRIPE_SHIPPING_RATE_ORIGINALS: envField.string({ context: 'server', access: 'secret', optional: true }),
       STRIPE_SHIPPING_RATE_PRINTS: envField.string({ context: 'server', access: 'secret', optional: true }),
       CREATIVEHUB_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CREATIVEHUB_API_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.sandbox.tps-test.io' }),
+      CREATIVEHUB_API_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.creativehub.io' }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', default: 'Art by Laury <studio@artbylaury.com>' }),

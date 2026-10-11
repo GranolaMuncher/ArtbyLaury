@@ -44,39 +44,16 @@ Other commands:
 
 ---
 
-## 2. The design control panel ("6-in-1")
+## 2. Look and feel
 
-In `npm run dev`, a **Design** pill sits in the bottom-left corner. Click it to switch between:
+The site has **one quiet gallery look**, set in `src/styles/themes.css`: gallery white, ink, a red dot for sold work, and walnut for frames. Collections will vary their own **rooms** (Skylight hall, Grand hall, Fluorescent room, chosen per collection in Sanity); the site chrome stays the same everywhere. The earlier three-theme switcher was retired on 2026-10-11.
 
-- **Theme:** Museum · California Earth · Hybrid
-- **Animation:** On (parallax, slow reveals, cross-fading page transitions) · Off (static, immediate)
-
-That gives 3 themes × 2 animation states = 6 combinations. Your choice is saved in this browser and survives navigation and reloads. **Reset to production defaults** clears it.
-
-**The panel never ships to visitors.** It is only rendered by `astro dev`. With the build variable `PUBLIC_SHOW_DESIGN_PANEL=true`, it also appears on the `*.workers.dev` preview address (so Laury can compare on her phone), but never on artbylaury.com.
-
-While the site runs on sample data, or is viewed on a `workers.dev` address, pages carry `noindex` so search engines don't index placeholder content.
-
-### Choosing the final look
-
-Edit `src/config/site.ts`:
-
-```ts
-design: {
-  theme: 'hybrid',   // 'museum' | 'earth' | 'hybrid'
-  motion: true,
-},
-```
-
-### Changing fonts and colours (after Laury's design research)
-
-- **Colours:** all colours live in `src/styles/themes.css`, as one block of CSS variables per theme. Change the hex values there; nothing else needs to change.
-- **Fonts:**
-  1. Install the new font: `npm i @fontsource/<font-name>`.
-  2. Change the imports at the top of `src/layouts/BaseLayout.astro`.
-  3. Change `--font-display-family` and `--font-body-family` in `themes.css`.
-
-Tailwind exposes the variables as utilities (`bg-canvas`, `text-ink`, `text-muted`, `border-line`, `bg-accent`, `font-display`…). Components only ever use these, never raw colours.
+- **Colours:** edit the variables in `src/styles/themes.css`.
+- **Fonts** (pending Laury's design research):
+  1. `npm i @fontsource/<font-name>`.
+  2. Update the imports in `src/layouts/BaseLayout.astro`.
+  3. Update `--font-display-family` and `--font-body-family`.
+- **Animation:** `design.motion` in `src/config/site.ts` turns it on or off for everyone. Visitors who ask for reduced motion always get the calm version.
 
 ### Animation hooks
 
@@ -194,7 +171,7 @@ Pay with test card `4242 4242 4242 4242`, any future expiry date and any CVC.
 1. In Creativehub, upload the print files and create products for each size and paper.
 2. **Account settings → API Keys:** create a key and put it in `CREATIVEHUB_API_KEY`.
 3. For each print size in Sanity, enter that product's **Creativehub product ID** and **print option ID**. Any size without an ID is emailed to Laury to order by hand instead.
-4. Keep `CREATIVEHUB_API_URL=https://api.sandbox.tps-test.io` while testing. Switch it to the production API URL from your Creativehub account to go live.
+4. `CREATIVEHUB_API_URL` defaults to `https://api.creativehub.io`. Ask Creativehub whether a test environment exists.
 
 > ⚠ **Check this before launch.** Creativehub's API reference is only available inside your account. Request field names and the auth header are all in **`src/lib/creativehub.ts`**. Place one sandbox order end to end and adjust that file if anything differs.
 
@@ -231,7 +208,6 @@ The form (`/contact`) offers *Acquiring a work*, *Private commission*, *Gallery 
 | `PUBLIC_SANITY_DATASET` | Build variable | Defaults to `production` |
 | `PUBLIC_HERO_VIDEO_URL` | Build variable | Hero video (or set it in Sanity) |
 | `PUBLIC_HERO_POSTER_URL` | Build variable | Hero poster (or set it in Sanity) |
-| `PUBLIC_SHOW_DESIGN_PANEL` | Build variable | `true` shows the panel on the workers.dev address only |
 | `SANITY_WRITE_TOKEN` | Runtime secret | Marking originals sold |
 | `STRIPE_SECRET_KEY` | Runtime secret | Checkout |
 | `STRIPE_WEBHOOK_SECRET` | Runtime secret | Fulfilment webhook |

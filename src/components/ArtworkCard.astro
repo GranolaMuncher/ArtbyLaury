@@ -1,8 +1,9 @@
 ---
 import type { Artwork } from '../lib/types';
 import { filterKeysFor } from '../lib/types';
-import { formatPrice } from '../lib/format';
+import { availabilityLabel } from '../lib/availability';
 import ArtImage from './ArtImage.astro';
+import RedDot from './RedDot.astro';
 
 interface Props {
   artwork: Artwork;
@@ -13,17 +14,7 @@ interface Props {
 const { artwork, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', priority } = Astro.props;
 const a = artwork;
 
-let status: string;
-if (a.category === 'print') {
-  const from = a.printVariants?.length ? Math.min(...a.printVariants.map((v) => v.price)) : undefined;
-  status = from ? `Prints from ${formatPrice(from)}` : 'Print';
-} else if (a.isSold) {
-  status = 'Private Collection';
-} else if (a.saleMode === 'inquire' || !a.price) {
-  status = 'Available — Price on request';
-} else {
-  status = `Available — ${formatPrice(a.price)}`;
-}
+const status = availabilityLabel(a);
 ---
 
 <article class="group" data-artwork-card data-filters={filterKeysFor(a).join(' ')}>
@@ -35,14 +26,14 @@ if (a.category === 'print') {
         priority={priority}
         class="h-auto w-full transition-transform duration-[1600ms] ease-gallery group-hover:scale-[1.03]"
       />
-      {a.isSold && a.category === 'original' && (
-        <span class="absolute top-4 right-4 size-2.5 rounded-full bg-accent" title="Sold" aria-hidden="true" />
-      )}
     </div>
     <div class="mt-5 flex items-baseline justify-between gap-6">
       <h3 class="text-xl lg:text-2xl">{a.title}</h3>
       {a.year && <span class="label shrink-0 text-muted">{a.year}</span>}
     </div>
-    <p class="label mt-2 text-muted">{status}</p>
+    <p class="label mt-2 flex items-center gap-2 text-muted">
+      {status.soldDot && <RedDot />}
+      <span>{status.text}</span>
+    </p>
   </a>
 </article>

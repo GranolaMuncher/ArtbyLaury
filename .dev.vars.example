@@ -13,9 +13,6 @@ SANITY_WRITE_TOKEN=
 PUBLIC_HERO_VIDEO_URL=
 PUBLIC_HERO_POSTER_URL=
 
-# Show the theme/motion panel outside `npm run dev` (e.g. on a preview deploy)
-PUBLIC_SHOW_DESIGN_PANEL=false
-
 # --- Stripe ---------------------------------------------------------------
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
@@ -25,8 +22,8 @@ STRIPE_SHIPPING_RATE_PRINTS=
 
 # --- Creativehub (print fulfilment) ---------------------------------------
 CREATIVEHUB_API_KEY=
-# Sandbox while testing; switch to the production URL to go live.
-CREATIVEHUB_API_URL=https://api.sandbox.tps-test.io
+# Leave CREATIVEHUB_API_KEY empty until src/lib/creativehub.ts is checked against their docs.
+CREATIVEHUB_API_URL=https://api.creativehub.io
 
 # --- Resend (contact form + order notifications) --------------------------
 RESEND_API_KEY=re_...

@@ -1,59 +1,31 @@
 /*
- * Design themes.
+ * Site palette and type: one quiet "gallery" look.
  *
- * Every colour and font on the site comes from the variables below, so a new
+ * Every colour and font on the site comes from these variables, so a new
  * palette or typeface is a change to this file only. Tailwind maps them to
- * utilities in global.css (bg-canvas, text-ink, border-line, font-display…).
+ * utilities in global.css (bg-canvas, text-ink, border-line, bg-sold,
+ * font-display…). Collection rooms vary their own walls and light; the
+ * site chrome stays the same everywhere.
  */
-
-/* ---------- Typography (shared) ---------------------------------------- */
 :root {
+  /* Typography: pending Laury's design research. */
   --font-display-family: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
   --font-body-family: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --display-weight: 400;
   --display-tracking: -0.02em;
   --label-tracking: 0.22em;
   --radius: 0px;
-  --grain-opacity: 0;
-}
 
-/* ---------- Museum: stark white cube, high contrast -------------------- */
-[data-theme='museum'] {
-  --canvas: #ffffff;
-  --surface: #f5f5f4;
-  --ink: #0b0b0b;
-  --muted: #6b6b6b;
-  --line: #e4e4e4;
-  --accent: #0b0b0b;
-  --accent-ink: #ffffff;
-  --accent-2: #9a9a9a;
-  --overlay: 11 11 11;
-}
-
-/* ---------- California Earth: sage, desert sand, terracotta ------------ */
-[data-theme='earth'] {
-  --canvas: #ece3d3;
-  --surface: #e2d6c1;
-  --ink: #2a2a22;
-  --muted: #6d6a5a;
-  --line: #d2c4ab;
-  --accent: #a9553a;
-  --accent-ink: #f6efe4;
-  --accent-2: #7f8f74;
-  --overlay: 42 42 34;
-  --grain-opacity: 0.06;
-}
-
-/* ---------- Hybrid: museum structure, warm natural creams -------------- */
-[data-theme='hybrid'] {
-  --canvas: #f8f4ec;
-  --surface: #efe8db;
-  --ink: #1d1b18;
-  --muted: #766f66;
-  --line: #e2dacb;
-  --accent: #1d1b18;
-  --accent-ink: #f8f4ec;
-  --accent-2: #a08463;
-  --overlay: 29 27 24;
-  --grain-opacity: 0.025;
+  /* Colour: taken from the reference galleries (docs/references/). */
+  --canvas: #fbfbfa; /* gallery white, faintly cool */
+  --surface: #f1f1ef; /* pale concrete */
+  --ink: #171716;
+  --muted: #6b6b67;
+  --line: #e3e3df;
+  --accent: #171716; /* primary buttons are ink */
+  --accent-ink: #fbfbfa;
+  --accent-2: #8b8b86;
+  --sold: #c8102e; /* the gallery red dot, used for nothing else */
+  --walnut: #3d2b1f; /* box frames */
+  --overlay: 23 23 22;
 }
