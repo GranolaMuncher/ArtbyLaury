@@ -1,6 +1,6 @@
 # Art by Laury — artbylaury.com
 
-> **Project status, accounts and next steps:** see [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
+> **Project documents** (requirements, app flow, design brief, data & access, build plan): see [docs/README.md](docs/README.md). Accounts and runbooks: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
 
 Portfolio and store for Laury, an expressive abstract painter working intuitively from feeling and the landscapes of California.
 

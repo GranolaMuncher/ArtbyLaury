@@ -17,6 +17,9 @@ To resume in a new Claude session: open a session with the **GranolaMuncher/Artb
 >
 > **Step 3 done:** the gallery walkthrough prototype is live on the home page and at `/collections/<slug>`. See `docs/GALLERY_AUDIT.md` §5.
 
+
+> **Start here for planning:** the six living project documents are indexed in [`docs/README.md`](README.md) (product, technical, app flow, design brief, backend schema, implementation plan). This file keeps setup history, accounts and runbooks.
+
 ---
 
 ## 1. What this is
