@@ -207,6 +207,26 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 6. Place one small real purchase and refund it, to confirm the live flow.
 7. Take down the art page on laurymonk.com and point people to artbylaury.com.
 
+### Selling elsewhere (in person, Etsy)
+The website's catalogue is Sanity only; nothing syncs with in-person or Etsy sales. Each original exists once, so **you** keep the channels in step.
+
+**Taking payment in person**
+- Stripe Dashboard phone app → **Tap to Pay** (no reader needed). Enter a custom amount, or save Stripe Products for repeat items (prints, cards) to pick quickly.
+- Or a **Payment Link** with a QR code (needs a Stripe Product). The website webhook ignores these (no website metadata), so no site emails are sent and nothing changes in Sanity.
+- Sales tax: in-person California sales are taxable under the CDTFA permit. Tap to Pay does not add tax; include it in the price or add it. Payment Links can use Stripe Tax if turned on for the link.
+
+**After an original sells off the website**
+1. Studio → the artwork → set status to **Sold** and publish (red dot appears on the site).
+2. End or mark sold any Etsy listing for it.
+
+**After an original sells on the website**
+- The site marks it sold automatically. End its Etsy listing, and take it off any show table.
+
+**Etsy**
+- A separate catalogue with its own fees and checkout; not connected to Stripe or Sanity.
+- Etsy collects and remits sales tax on its orders; leave Etsy sales out of Stripe tax totals.
+- Prints suit Etsy best (made to order, no double-sale risk). If listing originals there, mark them sold in both places by hand.
+
 ### Changing fonts or colours
 Edit `src/styles/themes.css` (colour tokens per theme and font families). For new fonts, `npm i @fontsource/<font>` and update the imports in `src/layouts/BaseLayout.astro`.
 

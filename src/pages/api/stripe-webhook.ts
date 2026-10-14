@@ -50,6 +50,13 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response('Awaiting payment', { status: 200 });
   }
 
+  // Payment Links and other sales made in the Stripe Dashboard also send these
+  // events, but carry no website order metadata: leave them alone.
+  const kind = session.metadata?.kind;
+  if (kind !== 'original' && kind !== 'print') {
+    return new Response('Not a website order', { status: 200 });
+  }
+
   try {
     const meta = session.metadata as unknown as OrderMetadata;
     let confirmBuyer = true;

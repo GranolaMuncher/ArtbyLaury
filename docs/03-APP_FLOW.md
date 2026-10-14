@@ -110,6 +110,7 @@ flowchart LR
 - **Print otherwise:** email studio@ the full order for manual placement.
 - **Then, buyer confirmation:** a branded order email to the buyer via Resend (`src/lib/order-email.ts`), reply-to studio@. Skipped for a double-sold original. A Resend idempotency key (`buyer-confirmation/<session id>`) stops retries sending it twice.
 - **Any failure:** email studio@; Stripe retries automatically.
+- **Not a website order** (no `kind` of `original`/`print` in the metadata, e.g. a Payment Link or a Dashboard sale): acknowledged and ignored. No emails, no Sanity change.
 
 ### About `/about`
 - **Content:**

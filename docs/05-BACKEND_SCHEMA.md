@@ -115,7 +115,7 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 | `creativehubSku` | print only, when set in Sanity |
 
 - **PaymentIntent metadata:** `slug`, `kind`, plus `creativehubOrderId` after automatic fulfilment (idempotency).
-- **Webhook events:** `checkout.session.completed`, `checkout.session.async_payment_succeeded` (snapshot payload).
+- **Webhook events:** `checkout.session.completed`, `checkout.session.async_payment_succeeded` (snapshot payload). Sessions without `kind` = `original` or `print` (Payment Links, Dashboard sales) get a 200 and are ignored.
 
 **Endpoints:**
 
