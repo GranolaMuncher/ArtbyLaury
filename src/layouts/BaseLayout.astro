@@ -15,9 +15,11 @@ interface Props {
   image?: string;
   /** Header floats over the page (used by the full-screen hero). */
   overlayHeader?: boolean | 'light' | 'dark';
+  /** Leave the footer out (the home splash page is one screen). */
+  footer?: boolean;
 }
 
-const { title, description = site.description, image, overlayHeader = false } = Astro.props;
+const { title, description = site.description, image, overlayHeader = false, footer = true } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -68,7 +70,7 @@ const noindex = isPreviewHost || !sanityConfigured;
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {footer && <Footer />}
 
     <script>
       import '../scripts/motion';

@@ -82,7 +82,7 @@ Every piece as a catalogue card, with underlined dropdown filters: **Availabilit
 **Status:** **Live.**
 
 ### F9. Collections
-`/collections`: each collection with cover, title, *subtitle*, year and number of works. Each collection has its own page (`/collections/<slug>`), presented like an exhibition: full-bleed hero, intro, every work in curated order with details and Step closer, "View as grid", other collections. The homepage opens with a wall-to-wall hero image (changeable in Site settings) naming one collection as "Now showing".
+`/collections`: each collection with cover, title, *subtitle*, year and number of works. Each collection has its own page (`/collections/<slug>`), presented like an exhibition: full-bleed hero, intro, every work in curated order with details and Step closer, "View as grid", other collections. The homepage is a splash page: a wall-to-wall image (changeable in Site settings) with the artist's name and the menu, opened from a blurred "Welcome · Enter" screen once per visit.
 **Status:** **Live.**
 
 ### F10. About: artist profile

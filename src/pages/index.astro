@@ -1,152 +1,140 @@
 ---
+/**
+ * Home is a splash page: one wall-to-wall image with the artist's name and
+ * the menu, nothing below. On a visitor's first visit in a session it opens
+ * behind a blurred "Welcome" screen; "Enter" clears the blur.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FeatureHero from '../components/FeatureHero.astro';
-import ArtworkFeature from '../components/ArtworkFeature.astro';
-import ArtworkCard from '../components/ArtworkCard.astro';
-import StepCloser from '../components/StepCloser.astro';
-import { getArtworks, getCollection, getCollections, getExhibitions, getSiteSettings } from '../lib/sanity';
-import { printsOnOffer } from '../lib/types';
-import { formatExhibitionDate } from '../lib/format';
+import { getSiteSettings } from '../lib/sanity';
+import { site } from '../config/site';
 
-const [settings, artworks, exhibitions] = await Promise.all([getSiteSettings(), getArtworks(), getExhibitions()]);
+const settings = await getSiteSettings();
 
-// "Now showing": the collection chosen in Site settings, else the first one.
-const now = settings.featuredCollection
-  ? await getCollection(settings.featuredCollection)
-  : (await getCollections())[0];
-
-const highlights = (now?.artworks.length ? now.artworks : artworks.filter((a) => a.featured)).slice(0, 3);
-// Wall-to-wall hero: "Home hero image" in Site settings, else the placeholder
-// in public/hero.jpg (replace that file to change it without Sanity).
+// "Home hero image" in Site settings, else the placeholder in public/hero.jpg
+// (replace that file to change it without Sanity).
 const heroImage = settings.heroImage?.asset ? settings.heroImage : { asset: {}, localSrc: '/hero.jpg', alt: '' };
 const heroText = settings.heroShowText !== false;
-const prints = artworks.filter((a) => printsOnOffer(a).length > 0).slice(0, 4);
-
-// Next or most recent show (not education or awards).
-const shows = exhibitions.filter((e) => ['solo', 'group', 'fair'].includes(e.kind));
-const show = shows[0];
+const tagline = settings.heroTagline ?? 'Abstract paintings · California';
+const welcome = settings.welcomeText ?? `Abstract paintings by ${site.name}`;
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
-<BaseLayout overlayHeader="light">
+<BaseLayout overlayHeader="light" footer={false}>
   {
-    heroText && now ? (
-      <FeatureHero
-        image={heroImage}
-        full
-        eyebrow="Now showing"
-        title={now.title}
-        subtitle={now.subtitle}
-        meta={[now.year ? String(now.year) : undefined]}
-        link={{ href: `/collections/${now.slug}`, label: 'Enter the collection' }}
-      />
+    heroText ? (
+      <FeatureHero image={heroImage} full title={site.name} meta={[tagline]} />
     ) : (
-      <FeatureHero image={heroImage} full label="Laury, abstract paintings" />
+      <FeatureHero image={heroImage} full label={`${site.name}, ${tagline}`} />
     )
   }
 
-  <!-- Intro -->
-  <section class="container-gallery py-24 lg:py-36">
-    <div class="grid gap-8 lg:grid-cols-12">
-      <p class="label text-muted lg:col-span-3" data-reveal>The practice</p>
-      <div class="lg:col-span-8">
-        <p class="text-[clamp(1.6rem,3vw,2.6rem)] font-light leading-[1.25]" data-reveal>
-          {now?.intro ??
-            'Intuitive abstract paintings shaped by forests, deserts and coastline, and by the quiet attention of a mindful practice.'}
-        </p>
-        <a href="/about" class="arrow-link mt-8" data-reveal>About the artist</a>
-      </div>
+  <div class="welcome" data-welcome hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title" tabindex="-1">
+    <div class="welcome-inner">
+      <h2 id="welcome-title" class="text-5xl sm:text-6xl lg:text-7xl">Welcome</h2>
+      <p class="mt-4 text-lg font-light sm:text-xl">{welcome}</p>
+      <button type="button" class="welcome-enter" data-welcome-enter>Enter</button>
     </div>
-  </section>
+  </div>
 
-  <!-- Works from the collection -->
-  {
-    highlights.length > 0 && (
-      <section class="container-gallery space-y-24 lg:space-y-36" aria-label={now ? `Works from ${now.title}` : 'Selected works'}>
-        {highlights.map((a, i) => (
-          <ArtworkFeature artwork={a} flip={i % 2 === 1} eyebrow={i === 0 ? (now ? now.title : 'Selected works') : undefined} closerId={`home-${a.slug}`} />
-        ))}
-        {now && (
-          <div class="border-t border-line pt-8">
-            <a href={`/collections/${now.slug}`} class="arrow-link">See the whole collection</a>
-          </div>
-        )}
-      </section>
-    )
-  }
+  <!-- Runs before first paint, so the page never flashes unblurred. -->
+  <script is:inline>
+    (() => {
+      const el = document.querySelector('[data-welcome]');
+      if (!el) return;
+      const KEY = 'abl-welcomed';
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(KEY) === '1';
+      } catch {}
+      if (new URLSearchParams(location.search).has('welcome')) seen = false;
+      if (seen) return;
 
-  <!-- Exhibition -->
-  {
-    show && (
-      <section class="container-gallery mt-32 lg:mt-44" aria-labelledby="show-heading">
-        <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12" data-reveal>
-          <p class="label text-muted lg:col-span-3">Exhibition</p>
-          <div class="lg:col-span-6">
-            <h2 id="show-heading" class="text-4xl font-light italic lg:text-5xl">{show.title}</h2>
-            <div class="mt-4 text-lg font-light leading-snug">
-              <p>{[show.venue, show.city].filter(Boolean).join(', ')}</p>
-              <p class="text-muted">
-                {formatExhibitionDate(show.startDate)}
-                {show.endDate && ` – ${formatExhibitionDate(show.endDate)}`}
-              </p>
-            </div>
-          </div>
-          <div class="flex items-end lg:col-span-3 lg:justify-end">
-            <a href={show.link ?? '/about#cv'} class="arrow-link">{show.link ? 'View exhibition' : 'Exhibition history'}</a>
-          </div>
-        </div>
-      </section>
-    )
-  }
+      const behind = [document.querySelector('body > header'), document.querySelector('#main > section')].filter(Boolean);
+      el.hidden = false;
+      el.dataset.open = '';
+      behind.forEach((b) => (b.inert = true));
+      const button = el.querySelector('[data-welcome-enter]');
+      requestAnimationFrame(() => el.focus({ preventScroll: true }));
 
-  <!-- Prints -->
-  {
-    prints.length > 0 && (
-      <section class="mt-32 bg-surface py-20 lg:mt-44 lg:py-28" aria-labelledby="prints-heading">
-        <div class="container-gallery">
-          <div class="mb-12 flex items-end justify-between gap-6">
-            <div>
-              <p class="label text-muted">Shop</p>
-              <h2 id="prints-heading" class="mt-3 text-4xl lg:text-5xl">Archival prints</h2>
-            </div>
-            <a href="/works?availability=prints" class="arrow-link shrink-0">All prints</a>
-          </div>
-          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 [&_[data-artwork-card]>a]:bg-canvas" data-reveal-stagger>
-            {prints.map((a) => <ArtworkCard artwork={a} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw" />)}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  <!-- Commissions: the one black band -->
-  <section class:list={['bg-ink text-canvas', prints.length === 0 && 'mt-32 lg:mt-44']} aria-labelledby="commission-heading">
-    <div class="container-gallery grid gap-10 py-24 lg:grid-cols-12 lg:py-32">
-      <p class="label opacity-70 lg:col-span-3">Commissions</p>
-      <div class="lg:col-span-8">
-        <h2 id="commission-heading" class="text-4xl lg:text-6xl">A painting made for a particular room, or a particular feeling.</h2>
-        <p class="mt-6 max-w-xl text-lg font-light opacity-80">For collectors, designers and galleries. Tell Laury about the space and what you'd like it to hold.</p>
-        <a href="/contact?type=commission" class="arrow-link mt-8">Begin a conversation</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Newsletter -->
-  <section class="bg-surface" aria-labelledby="news-heading">
-    <div class="container-gallery grid gap-8 py-20 lg:grid-cols-12 lg:py-24">
-      <p class="label text-muted lg:col-span-3">Newsletter</p>
-      <div class="lg:col-span-6">
-        <h2 id="news-heading" class="text-3xl lg:text-4xl">{settings.mailingListHeading ?? 'New work, first'}</h2>
-        <p class="mt-4 text-muted">
-          {settings.mailingListText ?? 'Hear about new paintings, collections and exhibitions before anyone else. A few emails a year.'}
-        </p>
-      </div>
-      <div class="flex items-end lg:col-span-3 lg:justify-end">
-        <a href="/contact?type=other" class="arrow-link">Subscribe</a>
-      </div>
-    </div>
-  </section>
-
-  {highlights.map((a) => <StepCloser artwork={a} id={`home-${a.slug}`} />)}
+      const enter = () => {
+        try {
+          sessionStorage.setItem(KEY, '1');
+        } catch {}
+        behind.forEach((b) => (b.inert = false));
+        delete el.dataset.open;
+        const done = () => (el.hidden = true);
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) done();
+        else {
+          el.addEventListener('transitionend', done, { once: true });
+          setTimeout(done, 1600);
+        }
+        document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') enter();
+      };
+      button.addEventListener('click', enter);
+      document.addEventListener('keydown', onKey);
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  .welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    text-align: center;
+    color: #fff;
+    background: rgb(0 0 0 / 0.28);
+    -webkit-backdrop-filter: blur(28px) saturate(0.9);
+    backdrop-filter: blur(28px) saturate(0.9);
+    opacity: 0;
+    transition:
+      opacity 1.1s ease,
+      backdrop-filter 1.1s ease,
+      -webkit-backdrop-filter 1.1s ease;
+  }
+  .welcome[data-open] {
+    opacity: 1;
+  }
+  .welcome:focus {
+    outline: none;
+  }
+  .welcome:not([data-open]) {
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+    pointer-events: none;
+  }
+  .welcome-enter {
+    margin-top: 2.5rem;
+    padding: 0.85rem 2.75rem;
+    border: 1px solid currentColor;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .welcome-enter:hover {
+    background: #fff;
+    color: #000;
+  }
+  .welcome-enter:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .welcome {
+      transition: none;
+    }
+  }
+</style>

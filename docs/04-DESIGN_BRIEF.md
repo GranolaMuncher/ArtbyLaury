@@ -52,7 +52,7 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 | `--sold` | `#c8102e` | **Only** the sold red dot. Never used for anything else |
 
 - **Colour comes from the paintings.** No accent colours in the interface.
-- **One black band per page at most** (on home: Commissions). Everything else is white or pale grey.
+- **One black band per page at most.** Everything else is white or pale grey. (Home is now a splash page with no bands.)
 - On a grey panel, card grounds switch to white so the work still sits on its own ground.
 
 ## 4. Typography
@@ -78,7 +78,8 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 | Component | Rule |
 |---|---|
 | **Header** | Nav split either side of the centred wordmark (Works · Collections — LAURY — About · Contact). White text floating over full-bleed heroes, otherwise sticky on white. Phone: wordmark + "Menu" |
-| **Feature hero** | Full-bleed image, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link. Home: full screen (100svh) with its own hero image, text optional; collection pages: 86svh from the cover |
+| **Feature hero** | Full-bleed image, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link. Home: full screen (100svh), its own hero image, artist name + tagline only (optional), no footer; collection pages: 86svh from the cover |
+| **Welcome screen** | Home only, once per session: the splash seen through a 28 px backdrop blur with a light dark tint; centred white "Welcome" (light, 5–7xl), welcome line, outlined ENTER button (tracked caps, fills white on hover). Enter or Esc fades the blur away over 1.1 s (instant with reduced motion) |
 | **Arrow link** | "→ Label", sentence case, underline on hover. The default way to move on |
 | **Button** | Sentence case, 14 px medium, 1 px ink outline; solid ink for the main purchase action; disabled state greyed |
 | **Artwork card** | Square pale-grey ground with the work centred and lightly shadowed; below: *italic title*, year, availability (red dot when sold); small outlined action on the right |

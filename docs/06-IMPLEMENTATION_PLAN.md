@@ -23,8 +23,9 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 
 ### Phase 5: Review the redesign 🔄
 - ✅ Home hero replaced with a wall-to-wall image set in **Site settings → Home hero image** (placeholder `public/hero.jpg` until Sanity is switched on) (2026-10-14).
-- ⬜ Pick the real hero photo (Laury / Nicholas).
-- **Nicholas:** redeploy the Studio (collection schema changed): `cd ~/artbylaury && git pull && cd studio && npm install && npm run deploy`.
+- ✅ Home became a splash page: hero image, artist name and menu only, no footer; a blurred "Welcome · Enter" screen once per session (2026-10-14). The intro, featured works, exhibition, prints, commissions band and newsletter panel were removed from home.
+- ⬜ Pick the real hero photo (Laury / Nicholas); review the Homepage tagline in Site settings (the current one is long).
+- **Nicholas:** redeploy the Studio (collection and site settings schema changed): `cd ~/artbylaury && git pull && cd studio && npm install && npm run deploy`.
 - Nicholas and Laury review artbylaury.com on desktop and phone; more inspiration sites may follow (blend, don't rebuild).
 - **Done when:** both approve the look.
 

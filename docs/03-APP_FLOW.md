@@ -53,17 +53,11 @@ flowchart LR
 
 ## 3. Pages
 
-### Home `/`
-- **Purpose:** a gallery front page: what's on now, and a way into everything else.
-- **Sections, in order:**
-  1. **Hero:** a wall-to-wall image filling the first screen, from Sanity **Site settings → Home hero image** (until one is set: the placeholder `public/hero.jpg`). Over it, bottom left (switch off with **Show text over the hero image**): "NOW SHOWING", the **Homepage collection**'s title, *subtitle*, year, "→ Enter the collection".
-  2. **Intro:** the collection's intro (or a studio line) + "→ About the artist".
-  3. **Featured works:** up to three works from that collection as alternating editorial blocks, each with "→ Step closer" and "→ View work"; then "→ See the whole collection".
-  4. **Exhibition:** the latest show (*Child's Play*, Mountain View, September 2026) with "→ View exhibition" (its link) or "→ Exhibition history" (About CV).
-  5. **Archival prints:** pale grey panel with up to four catalogue cards; "→ All prints" → `/works?availability=prints`.
-  6. **Commissions:** the black band; "→ Begin a conversation" → `/contact?type=commission`.
-  7. **Newsletter:** grey panel; "→ Subscribe" (→ `/contact?type=other` until the mailing list exists).
-- **No collection yet:** the hero shows the image only.
+### Home `/` (splash page)
+- **Purpose:** a calm front door. One screen, nothing below it, no footer, no scrolling. Visitors move on with the menu.
+- **Shows:** a wall-to-wall image from Sanity **Site settings → Home hero image** (until one is set: the placeholder `public/hero.jpg`), the header (Works · Collections — LAURY — About · Contact), and bottom left the artist's name and the **Homepage tagline** (switch off with **Show text over the hero image**).
+- **Welcome:** on the first visit in a browser session, the page opens blurred behind a clear "Welcome" screen: "Welcome", the **Welcome message** (default "Abstract paintings by Laury") and an **Enter** button. Enter (or Esc) clears the blur and brings the image, name and menu into focus. It isn't shown again in that session (returning via the wordmark goes straight to the clear splash). `/?welcome` forces it, for checking.
+- **Without JS:** no welcome screen; the clear splash shows.
 
 ### Collections hub `/collections`
 - **Shows:** every collection with works: cover on a grey ground, title, *subtitle*, year · number of works, "→ Enter the collection".

@@ -66,6 +66,7 @@ export interface Exhibition {
 export interface SiteSettings {
   heroImage?: SanityImage;
   heroShowText?: boolean;
+  welcomeText?: string;
   heroVideoUrl?: string;
   heroPoster?: SanityImage;
   heroTagline?: string;

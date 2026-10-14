@@ -43,7 +43,7 @@ const { image, eyebrow, title, subtitle, meta = [], link, full = false, label } 
       <h1 class="mt-4 text-5xl sm:text-6xl lg:text-7xl">{title}</h1>
       {subtitle && <p class="mt-2 text-3xl font-light italic sm:text-4xl">{subtitle}</p>}
       {meta.filter(Boolean).length > 0 && (
-        <div class="mt-6 text-lg font-light leading-snug">
+        <div class="mt-6 max-w-xl text-lg font-light leading-snug">
           {meta.filter(Boolean).map((m) => <p>{m}</p>)}
         </div>
       )}
