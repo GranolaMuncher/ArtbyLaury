@@ -1,0 +1,115 @@
+---
+/**
+ * /in-person — Laury turns in-person sales on or off for her own phone.
+ * Not linked from the site; needs the IN_PERSON_CODE secret. See
+ * docs/PROJECT_CONTEXT.md → Runbooks → Selling elsewhere.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { inPersonAvailable, codeMatches, readInPerson, turnOnInPerson, turnOffInPerson, venueLabel } from '../lib/in-person';
+
+export const prerender = false;
+
+let error = '';
+let justChanged = false;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string, max: number) => String(form.get(k) ?? '').trim().slice(0, max);
+  if (form.get('action') === 'off') {
+    turnOffInPerson(Astro.cookies);
+    justChanged = true;
+  } else if (!codeMatches(field('code', 200))) {
+    error = 'That code isn’t right.';
+  } else {
+    const venue = {
+      name: field('name', 120),
+      line1: field('line1', 200),
+      city: field('city', 100),
+      state: field('state', 2).toUpperCase(),
+      postal_code: field('postal_code', 10),
+    };
+    if (!venue.line1 || !venue.city || !/^[A-Z]{2}$/.test(venue.state) || !/^\d{5}(-\d{4})?$/.test(venue.postal_code)) {
+      error = 'Please enter the venue’s street, city, two-letter state and ZIP code.';
+    } else {
+      turnOnInPerson(Astro.cookies, field('code', 200), venue);
+      justChanged = true;
+    }
+  }
+  // Redirect after a successful change so a refresh doesn't resubmit.
+  if (justChanged) return Astro.redirect('/in-person', 303);
+}
+
+const active = readInPerson(Astro.cookies);
+const until = active
+  ? new Date(active.until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' })
+  : '';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<BaseLayout title="In-person sales" noindex>
+  <section class="container-gallery max-w-xl pb-32 pt-20 lg:pt-28">
+    <p class="label text-muted">Studio</p>
+    <h1 class="mt-4 text-5xl lg:text-7xl">In-person sales</h1>
+
+    {
+      !inPersonAvailable() ? (
+        <p class="mt-10 text-muted">In-person sales aren’t set up on this site yet.</p>
+      ) : active ? (
+        <div class="mt-10 space-y-6">
+          <p class="border-l-2 border-ink pl-4" role="status">
+            On for this device until {until}.<br />
+            <span class="text-muted">{venueLabel(active)}</span>
+          </p>
+          <p class="text-muted">
+            Open any original and tap <strong>Buy original</strong>, then hand the buyer this phone. Checkout has no shipping,
+            sales tax is worked out at the venue, and the piece is marked sold as soon as they pay.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="/works" class="btn btn-solid">Go to works</a>
+            <form method="post">
+              <button type="submit" name="action" value="off" class="btn btn-ghost">Turn off</button>
+            </form>
+          </div>
+        </div>
+      ) : (
+        <form method="post" class="mt-10 space-y-10">
+          <p class="text-muted">
+            Turns on in-person checkout for this device only, for 12 hours. Enter where you’re selling today: sales tax is
+            worked out at this address.
+          </p>
+          <label class="block">
+            <span class="label text-muted">Code</span>
+            <input name="code" type="password" required autocomplete="current-password" maxlength="200" class="field" />
+          </label>
+          <label class="block">
+            <span class="label text-muted">Venue name (optional)</span>
+            <input name="name" maxlength="120" class="field" />
+          </label>
+          <label class="block">
+            <span class="label text-muted">Street address</span>
+            <input name="line1" required maxlength="200" class="field" />
+          </label>
+          <div class="grid grid-cols-[1fr_5rem_7rem] gap-6">
+            <label class="block">
+              <span class="label text-muted">City</span>
+              <input name="city" required maxlength="100" class="field" />
+            </label>
+            <label class="block">
+              <span class="label text-muted">State</span>
+              <input name="state" required value="CA" maxlength="2" class="field uppercase" />
+            </label>
+            <label class="block">
+              <span class="label text-muted">ZIP</span>
+              <input name="postal_code" required inputmode="numeric" maxlength="10" class="field" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-6">
+            <button type="submit" name="action" value="on" class="btn btn-solid">Turn on</button>
+            {error && <p class="text-sm text-accent" role="alert">{error}</p>}
+          </div>
+        </form>
+      )
+    }
+  </section>
+</BaseLayout>

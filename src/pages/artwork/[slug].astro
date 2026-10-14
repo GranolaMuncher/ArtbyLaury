@@ -93,6 +93,14 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
           )
         }
         {
+          checkoutStatus === 'reserved' && (
+            <p class="mt-10 border-l-2 border-accent pl-4 text-sm" role="alert">
+              Someone is checking out this work right now. If they don’t complete their purchase, it will be available again
+              within 30 minutes.
+            </p>
+          )
+        }
+        {
           checkoutStatus === 'error' && (
             <p class="mt-10 border-l-2 border-accent pl-4 text-sm" role="alert">
               Checkout couldn’t be opened just now. Please try again, or contact the studio.

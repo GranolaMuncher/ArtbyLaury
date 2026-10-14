@@ -3,13 +3,19 @@
  *
  * The price is always read from Sanity on the server (never trusted from the
  * browser), and sold originals are refused.
+ *
+ * Originals are held for one buyer at a time: while someone has an open
+ * checkout for a piece, others are told to try again shortly. On a device
+ * with in-person sales turned on (/in-person), the in-person buyer takes
+ * priority and any online checkout for the piece is ended.
  */
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
 import { STRIPE_SHIPPING_RATE_ORIGINALS, STRIPE_SHIPPING_RATE_PRINTS, STRIPE_AUTOMATIC_TAX } from 'astro:env/server';
 import { getArtwork, sanityConfigured } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
-import { getStripe, type OrderMetadata } from '../../lib/stripe';
+import { getStripe, openCheckoutsFor, expireCheckout, CHECKOUT_MINUTES, type OrderMetadata } from '../../lib/stripe';
+import { readInPerson, venueLabel } from '../../lib/in-person';
 import { originalBuyable, printsOnOffer } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
 
@@ -25,7 +31,7 @@ const PRINT_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollec
 // errors without it) and a registration is Collecting (otherwise tax is $0).
 const automaticTax = STRIPE_AUTOMATIC_TAX === 'on';
 
-export const POST: APIRoute = async ({ request, url, redirect }) => {
+export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const form = await request.formData();
   const slug = String(form.get('slug') ?? '');
   const variantKey = form.get('variant') ? String(form.get('variant')) : undefined;
@@ -51,9 +57,20 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   let metadata: OrderMetadata;
   let shippingRate: string | undefined;
   let countries: typeof ORIGINAL_COUNTRIES;
+  const venue = kind === 'original' ? readInPerson(cookies) : null;
+  const ref = crypto.randomUUID();
 
   if (kind === 'original') {
     if (!originalBuyable(artwork)) return back('unavailable');
+    try {
+      const open = await openCheckoutsFor(stripe, artwork._id);
+      if (open.length && !venue) return back('reserved');
+      // In person, the buyer standing there wins over an online checkout.
+      await Promise.all(open.map((s) => expireCheckout(stripe, s.id)));
+    } catch (err) {
+      console.error('[checkout] Could not check open checkouts', err);
+      return back('error');
+    }
     lineItem = {
       quantity: 1,
       price_data: {
@@ -62,12 +79,15 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
         unit_amount: Math.round(artwork.price! * 100),
         product_data: {
           name: artwork.title,
-          description: [artwork.medium, formatDimensions(artwork), 'Original painting'].filter(Boolean).join(' · '),
+          description: [artwork.medium, formatDimensions(artwork), 'Original painting', venue && 'Collected in person']
+            .filter(Boolean)
+            .join(' · '),
           images,
         },
       },
     };
-    metadata = { kind: 'original', artworkId: artwork._id, slug, title: artwork.title };
+    metadata = { kind: 'original', artworkId: artwork._id, slug, title: artwork.title, ref };
+    if (venue) Object.assign(metadata, { pickup: 'yes', venue: venueLabel(venue).slice(0, 500) });
     shippingRate = STRIPE_SHIPPING_RATE_ORIGINALS;
     countries = ORIGINAL_COUNTRIES;
   } else {
@@ -90,33 +110,63 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       variantKey: variant._key,
       variantLabel: variant.label,
       creativehubSku: variant.creativehubSku,
+      ref,
     };
     shippingRate = STRIPE_SHIPPING_RATE_PRINTS;
     countries = PRINT_COUNTRIES;
   }
 
   try {
+    // In person, tax is worked out at the venue: Stripe Tax uses the address of
+    // a one-off customer record (a fresh one each time, so no buyer details carry over).
+    const customer =
+      venue && automaticTax
+        ? await stripe.customers.create({
+            description: `In-person sale · ${venueLabel(venue)}`.slice(0, 350),
+            address: { line1: venue.line1, city: venue.city, state: venue.state, postal_code: venue.postal_code, country: 'US' },
+            shipping: {
+              name: venue.name || 'In-person sale',
+              address: { line1: venue.line1, city: venue.city, state: venue.state, postal_code: venue.postal_code, country: 'US' },
+            },
+          })
+        : undefined;
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: [lineItem],
       metadata: Object.fromEntries(Object.entries(metadata).filter(([, v]) => v !== undefined)) as Record<string, string>,
       payment_intent_data: { metadata: { slug, kind: metadata.kind } },
-      shipping_address_collection: { allowed_countries: countries },
-      shipping_options: shippingRate ? [{ shipping_rate: shippingRate }] : undefined,
+      customer: customer?.id,
+      shipping_address_collection: venue ? undefined : { allowed_countries: countries },
+      shipping_options: !venue && shippingRate ? [{ shipping_rate: shippingRate }] : undefined,
       phone_number_collection: { enabled: true },
       automatic_tax: { enabled: automaticTax },
       billing_address_collection: 'auto',
       // Short expiry limits the window in which two buyers race for an original.
-      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
       success_url: `${url.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       custom_text: {
         submit: {
           message: `By completing your purchase you agree to the [Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy.`,
         },
       },
-      cancel_url: `${url.origin}/artwork/${encodeURIComponent(slug)}?checkout=cancelled`,
+      // Goes through /api/checkout-cancel so backing out releases the hold straight away.
+      cancel_url: `${url.origin}/api/checkout-cancel?slug=${encodeURIComponent(slug)}&ref=${ref}`,
     });
     if (!session.url) return back('error');
+
+    // Two buyers can click at the same instant. Re-check: the earlier checkout
+    // keeps the piece (or the in-person one, which ends any other).
+    if (kind === 'original') {
+      const rivals = (await openCheckoutsFor(stripe, artwork._id)).filter((s) => s.id !== session.id);
+      if (venue) {
+        await Promise.all(rivals.map((s) => expireCheckout(stripe, s.id)));
+      } else if (rivals.some((s) => s.metadata?.pickup === 'yes' || s.created < session.created || (s.created === session.created && s.id < session.id))) {
+        await expireCheckout(stripe, session.id);
+        return back('reserved');
+      }
+    }
+
     return redirect(session.url, 303);
   } catch (err) {
     console.error('[checkout] Stripe error', err);

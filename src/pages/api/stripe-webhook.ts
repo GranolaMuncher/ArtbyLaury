@@ -101,7 +101,11 @@ function orderSummary(session: Stripe.Checkout.Session, meta: OrderMetadata, ext
     <h2>${escapeHtml(meta.title)}${meta.variantLabel ? ` — ${escapeHtml(meta.variantLabel)}` : ''}</h2>
     <p><strong>Total:</strong> ${formatPrice((session.amount_total ?? 0) / 100)}</p>
     <p><strong>Buyer:</strong> ${escapeHtml(s.name)} &lt;${escapeHtml(s.email)}&gt;${s.phone ? ` · ${escapeHtml(s.phone)}` : ''}</p>
-    <p><strong>Ship to:</strong><br>${lines.join('<br>')}</p>
+    ${
+      meta.pickup === 'yes'
+        ? `<p><strong>Collected in person</strong>${meta.venue ? ` at ${escapeHtml(meta.venue)}` : ''}. Nothing to ship.</p>`
+        : `<p><strong>Ship to:</strong><br>${lines.join('<br>')}</p>`
+    }
     ${extra}
     <p style="color:#888">Stripe session ${session.id}</p>`;
 }

@@ -22,7 +22,7 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
 | Mailing list (email, consent time) | **Resend audience** (planned) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
-| Browser storage | **None** in production. Stripe sets its own cookies on its checkout page only | n/a | n/a | n/a | n/a |
+| Browser storage | **None** for visitors. Only Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 12 hours | Turn off at `/in-person` |
 
 **Not collected:** analytics, tracking pixels, ad cookies, accounts or passwords.
 
@@ -113,6 +113,12 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 | `title` | artwork title |
 | `variantKey`, `variantLabel` | print only |
 | `creativehubSku` | print only, when set in Sanity |
+| `ref` | random per-checkout ID; the cancel link uses it to end that checkout |
+| `pickup` | `yes` for an in-person sale (original only) |
+| `venue` | in-person venue name and address (original only; no buyer data) |
+
+- **Open-checkout lookup:** `/api/checkout` lists open Checkout Sessions from the last 31 minutes and matches `metadata.artworkId` + `kind=original` to hold an original for one buyer.
+- **In-person customers:** each in-person checkout (with Stripe Tax on) creates a new Stripe Customer holding only the venue address, so tax is charged at the venue. Never reused, so no buyer's details carry over to the next.
 
 - **PaymentIntent metadata:** `slug`, `kind`, plus `creativehubOrderId` after automatic fulfilment (idempotency).
 - **Webhook events:** `checkout.session.completed`, `checkout.session.async_payment_succeeded` (snapshot payload). Sessions without `kind` = `original` or `print` (Payment Links, Dashboard sales) get a 200 and are ignored.

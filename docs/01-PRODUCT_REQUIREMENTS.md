@@ -67,7 +67,9 @@ A piece flips to sold automatically after a Stripe purchase, so nobody can buy i
 
 ### F5. Buy an original
 A single, direct moment ("Buy original"), never "add to cart". Stripe Checkout (hosted). The price is read from Sanity on the server. US shipping online; other countries by inquiry.
-**Status:** **Live in Stripe test mode.** Live mode switches on at launch.
+- **One buyer at a time:** while someone has an open checkout for an original (up to 30 minutes), others see "Someone is checking out this work right now". Backing out of Stripe releases the piece at once. A double sale can only happen if this check fails; the webhook's double-sale alert stays as a backstop.
+- **In person:** originals sold at shows also go through the website. Laury turns on in-person sales for her phone at `/in-person` (secret code + venue address, 12 hours). Checkout on that phone has no shipping, tax is worked out at the venue, and the in-person buyer takes priority over any online checkout for the piece. Originals are not sold on Etsy.
+**Status:** **Live in Stripe test mode.** Live mode switches on at launch. Hold and in-person mode built 2026-10-14, not yet tested against Stripe.
 
 ### F6. Order a print
 Choose a size (each with its own price and Creativehub SKU), then Stripe Checkout, one print per order. Fulfilment is automatic via the Creativehub API once access is granted; until then, the order is emailed to studio@ to place by hand.

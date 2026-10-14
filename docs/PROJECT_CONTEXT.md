@@ -207,25 +207,26 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 6. Place one small real purchase and refund it, to confirm the live flow.
 7. Take down the art page on laurymonk.com and point people to artbylaury.com.
 
-### Selling elsewhere (in person, Etsy)
-The website's catalogue is Sanity only; nothing syncs with in-person or Etsy sales. Each original exists once, so **you** keep the channels in step.
+### Selling in person and elsewhere
+**Originals are sold only through the website**, including at shows, so every sale marks the piece sold and no original can sell twice. Not on Etsy.
 
-**Taking payment in person**
-- Stripe Dashboard phone app → **Tap to Pay** (no reader needed). Enter a custom amount, or save Stripe Products for repeat items (prints, cards) to pick quickly.
+**Selling an original in person (shows, studio visits)**
+1. Once, at setup: `npx wrangler secret put IN_PERSON_CODE` with a long passphrase (e.g. four random words), and give it to Laury.
+2. At each show, on Laury's phone: open `artbylaury.com/in-person`, enter the code and the venue's address (sales tax is charged at that address). It stays on for 12 hours on that phone only.
+3. Open the artwork, tap **Buy original**, hand the buyer the phone. Checkout has no shipping; they pay by card or Apple/Google Pay. The piece is marked sold and the buyer gets a "collected in person" receipt.
+4. If someone online is mid-checkout for that piece, the in-person buyer wins and the online checkout is ended.
+5. Afterwards: **Turn off** at `/in-person` (or let it lapse).
+
+**Other in-person payments (prints, cards, small items)**
+- Stripe Dashboard phone app → **Tap to Pay** (no reader needed). Enter a custom amount, or save Stripe Products for repeat items to pick quickly.
 - Or a **Payment Link** with a QR code (needs a Stripe Product). The website webhook ignores these (no website metadata), so no site emails are sent and nothing changes in Sanity.
 - Sales tax: in-person California sales are taxable under the CDTFA permit. Tap to Pay does not add tax; include it in the price or add it. Payment Links can use Stripe Tax if turned on for the link.
+- **Never sell an original this way.** If one does sell outside the website: Studio → the artwork → status **Sold** → publish.
 
-**After an original sells off the website**
-1. Studio → the artwork → set status to **Sold** and publish (red dot appears on the site).
-2. End or mark sold any Etsy listing for it.
-
-**After an original sells on the website**
-- The site marks it sold automatically. End its Etsy listing, and take it off any show table.
-
-**Etsy**
+**Etsy (prints only)**
 - A separate catalogue with its own fees and checkout; not connected to Stripe or Sanity.
 - Etsy collects and remits sales tax on its orders; leave Etsy sales out of Stripe tax totals.
-- Prints suit Etsy best (made to order, no double-sale risk). If listing originals there, mark them sold in both places by hand.
+- Prints are made to order, so there's no double-sale risk.
 
 ### Changing fonts or colours
 Edit `src/styles/themes.css` (colour tokens per theme and font families). For new fonts, `npm i @fontsource/<font>` and update the imports in `src/layouts/BaseLayout.astro`.
@@ -247,7 +248,9 @@ src/styles/themes.css         all colours and fonts (Museum / California Earth /
 src/layouts/BaseLayout.astro  head, fonts, page transitions, design panel, noindex
 src/components/               HeroVideo, ArtworkCard, PurchasePanel, ExhibitionCV, LegalPage, DevControlPanel
 src/lib/                      sanity.ts (queries + sample fallback), image.ts, stripe.ts, email.ts, creativehub.ts
-src/pages/api/checkout.ts     creates the Stripe Checkout Session
+src/pages/api/checkout.ts     creates the Stripe Checkout Session (one buyer per original; in-person mode)
+src/pages/api/checkout-cancel.ts  Stripe back link: ends the checkout, frees the original
+src/pages/in-person.astro     turn in-person sales on/off (src/lib/in-person.ts)
 src/pages/api/stripe-webhook.ts  prints → Creativehub; originals → mark sold; emails studio@
 src/pages/api/contact.ts      contact form → Resend
 studio/                       Sanity Studio (schemas in studio/schemaTypes)

@@ -40,11 +40,14 @@ export function buyerEmail({ session, meta, name, address, image }: BuyerEmailIn
   const tax = session.total_details?.amount_tax ?? 0;
   const total = session.amount_total ?? 0;
 
-  const next = isPrint
+  const pickup = meta.pickup === 'yes';
+  const next = pickup
+    ? 'Thank you for collecting your painting in person. Please keep this email as your record of purchase.'
+    : isPrint
     ? 'Your print is made to order on museum-grade archival paper and is usually dispatched within 3–5 business days. Tracking details will be emailed once it ships.'
     : 'Your painting will be carefully packed and shipped insured and tracked, with a signature on delivery. Please allow 5–10 business days for it to leave the studio; tracking details will be emailed when it does.';
 
-  const shipTo = [
+  const shipTo = pickup ? [] : [
     name,
     address?.line1,
     address?.line2,

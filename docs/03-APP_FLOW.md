@@ -22,7 +22,9 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `/contact` | Inquiry form (`?type=acquisition\|commission\|gallery\|similar\|press\|other&artwork=…`) | Live |
 | `/checkout/success` | Thank-you after Stripe | Live |
 | `/shipping-returns`, `/terms`, `/privacy` | Policies | Live |
+| `/in-person` | Turn in-person sales on or off for this device (code + venue). Not linked, noindex | Live |
 | `/api/checkout` | POST → creates a Stripe Checkout Session → 303 to Stripe | Live |
+| `/api/checkout-cancel` | Stripe's back link: ends that checkout (releases an original's hold) → artwork page | Live |
 | `/api/stripe-webhook` | Stripe → fulfilment (background) | Live |
 | `/api/contact` | POST → Resend email | Live |
 | `/api/subscribe` | POST → Resend audience (mailing list) | Planned |
@@ -101,8 +103,11 @@ flowchart LR
 ### Checkout (Stripe, hosted)
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).
 2. The server re-reads the piece from Sanity, uncached. It refuses if the piece is sold, not for sale, or the size doesn't exist.
-3. A 303 redirect to Stripe Checkout: card, shipping address, phone, terms line. The session expires after 30 minutes.
-4. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** back to the artwork page.
+3. **Originals, one buyer at a time:** if another checkout for the piece is open, back to the artwork page with `?checkout=reserved` ("Someone is checking out this work right now"). After creating the session it checks again; of two simultaneous checkouts, the later one is ended.
+4. A 303 redirect to Stripe Checkout: card, shipping address, phone, terms line. The session expires after 30 minutes.
+5. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** `/api/checkout-cancel` ends the session (freeing the piece), then back to the artwork page.
+
+**In person** (originals, on a device with `/in-person` turned on): no shipping address or rate; a fresh Stripe customer holding only the venue address so Stripe Tax charges the venue's rate; any other open checkout for the piece is ended. The success page and buyer email say "collected in person"; the studio email shows the venue instead of a shipping address.
 
 ### Fulfilment (background, webhook)
 - **Original:** set the status to **sold** in Sanity (red dot everywhere), then email studio@. If it was already sold: email a double-sale alert to refund.
@@ -138,7 +143,8 @@ Shipping & Returns, Terms of Sale and Privacy, all in the same layout, each endi
 | **Add an artwork** | Sanity Studio → Artworks | 1. Title, year, medium, **width / height / depth** (inches), framed size, description. 2. Availability; price or "Price on request". 3. Prints (sizes, prices, Creativehub SKU). 4. Main image (straight-on, colour-accurate) + alt text. 5. Publish. |
 | **Build a collection** | Studio → Collections | Title, *subtitle*, year, intro, cover image (used full-bleed), then **Works**: add artworks in the order to show them. Publish. |
 | **Feature on home** | Studio → Site settings | Pick **Homepage collection**. |
-| **Mark sold offline** | Studio → artwork | Set Original → **Sold**. Online sales do this automatically. |
+| **Sell in person** | Phone → `/in-person` | Enter the code and venue address once per show (lasts 12 hours). Open the artwork, **Buy original**, hand the buyer the phone. Marked sold automatically. |
+| **Mark sold offline** | Studio → artwork | Set Original → **Sold**. Online and in-person website sales do this automatically. |
 | **Exhibitions** | Studio → Exhibition CV | Add an entry: title, section, venue, city, dates, link, featured works. |
 | **Answer inquiries** | Gmail (studio@) | Reply; it goes straight to the sender. |
 | **Orders** | Stripe dashboard + studio@ alerts | Ship originals; for prints without automation, place the order in Creativehub. |

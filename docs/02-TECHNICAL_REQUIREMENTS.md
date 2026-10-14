@@ -49,6 +49,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `STRIPE_SHIPPING_RATE_ORIGINALS` | Secret | Shipping rate for originals (tax behavior must be Exclusive while Stripe Tax is on) | ✅ sandbox test rate |
 | `STRIPE_SHIPPING_RATE_PRINTS` | Secret | Optional shipping rate for prints | No |
 | `STRIPE_AUTOMATIC_TAX` | Secret | `on` turns on Stripe Tax at checkout (prices are tax-exclusive). Needs a head office address in Stripe → Tax → Settings first, or Checkout errors; collects $0 until a registration is Collecting | ✅ `on` (sandbox) |
+| `IN_PERSON_CODE` | Secret | Code Laury enters at `/in-person` to turn on in-person sales on her phone. Use a long passphrase (the page has no rate limit). Unset = in-person sales off | No |
 | `CREATIVEHUB_API_KEY` | Secret | Automatic print orders. **Leave unset until `creativehub.ts` is verified** | No |
 | `CREATIVEHUB_API_URL` | Secret | Defaults to `https://api.creativehub.io` | Default |
 | `RESEND_API_KEY` | Secret | Contact form and notifications | ✅ |
