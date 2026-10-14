@@ -32,7 +32,8 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 ### Phase 6: Shop and buying polish ⬜
 1. ✅ Shop grid filters: availability, collection, sort by price / newest (2026-10-14). Size filter only if wanted.
 2. Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt.
-3. Stripe test purchase for each availability state (original, print, sold refusal).
+3. Stripe test purchase for each availability state (original, print, sold refusal). Original ✅ with shipping and tax (2026-10-14).
+5. Shipping for originals: sandbox test rate connected ($300 placeholder, 2026-10-14). ⬜ Decide real pricing (flat, or tiers by size); live rate at launch.
 4. ✅ Stripe Tax: checkout adds tax when `STRIPE_AUTOMATIC_TAX=on` (set), prices tax-exclusive. Sandbox has a placeholder California registration; a test order to San Francisco charged 8.625% (2026-10-14).
 
 ### Phase 7: Pages and content features ⬜

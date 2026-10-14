@@ -46,7 +46,8 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `SANITY_WRITE_TOKEN` | Secret | Webhook marks originals sold | ✅ |
 | `STRIPE_SECRET_KEY` | Secret | Checkout (currently `sk_test_`) | ✅ test |
 | `STRIPE_WEBHOOK_SECRET` | Secret | Verify webhook signature | ✅ test |
-| `STRIPE_SHIPPING_RATE_ORIGINALS`, `_PRINTS` | Secret | Optional shipping rates | No |
+| `STRIPE_SHIPPING_RATE_ORIGINALS` | Secret | Shipping rate for originals (tax behavior must be Exclusive while Stripe Tax is on) | ✅ sandbox test rate |
+| `STRIPE_SHIPPING_RATE_PRINTS` | Secret | Optional shipping rate for prints | No |
 | `STRIPE_AUTOMATIC_TAX` | Secret | `on` turns on Stripe Tax at checkout (prices are tax-exclusive). Needs a head office address in Stripe → Tax → Settings first, or Checkout errors; collects $0 until a registration is Collecting | ✅ `on` (sandbox) |
 | `CREATIVEHUB_API_KEY` | Secret | Automatic print orders. **Leave unset until `creativehub.ts` is verified** | No |
 | `CREATIVEHUB_API_URL` | Secret | Defaults to `https://api.creativehub.io` | Default |

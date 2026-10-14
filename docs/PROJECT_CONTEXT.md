@@ -90,8 +90,9 @@ Pages:
   - `STRIPE_WEBHOOK_SECRET` (for the test-mode webhook)
   - `RESEND_API_KEY`
   - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
+  - `STRIPE_SHIPPING_RATE_ORIGINALS` = sandbox test rate `shr_1UQVJX6YK2isL6zbOW8dNL4T` ("Ground Shipping (5-7 business days)", $300, placeholder amount; 2026-10-14)
   - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). **Before switching to live keys**, live Stripe needs a head office address in Tax → Settings (or Checkout errors) and a real California registration (or tax is $0); otherwise set it to `off`.
-- Not set yet: `CREATIVEHUB_API_KEY`, `CREATIVEHUB_API_URL`, `STRIPE_SHIPPING_RATE_ORIGINALS`, `STRIPE_SHIPPING_RATE_PRINTS`, `PUBLIC_HERO_VIDEO_URL`, `PUBLIC_HERO_POSTER_URL`, `PUBLIC_SANITY_PROJECT_ID`.
+- Not set yet: `CREATIVEHUB_API_KEY`, `CREATIVEHUB_API_URL`, `STRIPE_SHIPPING_RATE_PRINTS`, `PUBLIC_HERO_VIDEO_URL`, `PUBLIC_HERO_POSTER_URL`, `PUBLIC_SANITY_PROJECT_ID`.
 - DNS also holds **Google Workspace** mail records (MX `smtp.google.com` and a Google SPF record). **Never change these.**
 
 ### Stripe
@@ -200,6 +201,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
    - copy the live secret key, then `npx wrangler secret put STRIPE_SECRET_KEY`
    - create a live webhook to `https://artbylaury.com/api/stripe-webhook` with the same two events, then `npx wrangler secret put STRIPE_WEBHOOK_SECRET`
 3. Turn on Stripe **Customer emails → Successful payments**.
+   Re-create the originals shipping rate in **live** mode (real amount, tax behavior Exclusive), then `npx wrangler secret put STRIPE_SHIPPING_RATE_ORIGINALS` with its live `shr_` ID.
 4. Sales tax (if the accountant confirms the permit): live Stripe → **Tax → Settings** (head office address, General – Tangible Goods, tax behavior Exclusive) → **Tax → Locations → Add registration** (California, permit number) → `npx wrangler secret put STRIPE_AUTOMATIC_TAX` = `on`. If shipping rates are used, set their tax behavior too.
 5. Remove the build variable `PUBLIC_SHOW_DESIGN_PANEL`, or keep it: it only affects workers.dev.
 6. Place one small real purchase and refund it, to confirm the live flow.
