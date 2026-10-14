@@ -5,7 +5,7 @@
  * docs/PROJECT_CONTEXT.md → Runbooks → Selling elsewhere.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { inPersonAvailable, codeMatches, readInPerson, turnOnInPerson, turnOffInPerson, venueLabel } from '../lib/in-person';
+import { inPersonAvailable, codeMatches, readInPerson, turnOnInPerson, turnOffInPerson, venueLabel, taxWarning } from '../lib/in-person';
 
 export const prerender = false;
 
@@ -43,6 +43,7 @@ const active = readInPerson(Astro.cookies);
 const until = active
   ? new Date(active.until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' })
   : '';
+const warning = active ? await taxWarning(active.state) : null;
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
@@ -61,6 +62,11 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
             On for this device until {until}.<br />
             <span class="text-muted">{venueLabel(active)}</span>
           </p>
+          {warning && (
+            <p class="border-l-2 border-accent pl-4 text-sm" role="alert">
+              {warning}
+            </p>
+          )}
           <p class="text-muted">
             Open any original and tap <strong>Buy original</strong>, then hand the buyer this phone. Checkout has no shipping,
             sales tax is worked out at the venue, and the piece is marked sold as soon as they pay.

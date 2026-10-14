@@ -217,6 +217,14 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 4. If someone online is mid-checkout for that piece, the in-person buyer wins and the online checkout is ended.
 5. Afterwards: **Turn off** at `/in-person` (or let it lapse).
 
+**Shows outside California**
+In person, tax is due where the sale happens, and Stripe only charges it in states registered in Stripe. Before an out-of-state show:
+1. Ask the organizer whether they collect sales tax for vendors. If not, register with that state (many offer a temporary or event permit). Oregon, Montana, New Hampshire and Delaware have no sales tax; Alaska has some local taxes.
+2. Add the registration in Stripe → **Tax → Registrations** (live mode).
+3. Turn on `/in-person` with the venue address. If it shows a red "aren't registered… $0 tax" warning, step 2 isn't done; don't sell until it is.
+4. Being present at a show can create tax obligations for online sales into that state too; check with an accountant before the first one. File and pay the state's return after the event (with a temporary permit, usually one return).
+5. In California, check whether CDTFA wants the event reported or a temporary sub-permit; fairs often ask to see the seller's permit.
+
 **Other in-person payments (prints, cards, small items)**
 - Stripe Dashboard phone app → **Tap to Pay** (no reader needed). Enter a custom amount, or save Stripe Products for repeat items to pick quickly.
 - Or a **Payment Link** with a QR code (needs a Stripe Product). The website webhook ignores these (no website metadata), so no site emails are sent and nothing changes in Sanity.

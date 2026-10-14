@@ -107,7 +107,7 @@ flowchart LR
 4. A 303 redirect to Stripe Checkout: card, shipping address, phone, terms line. The session expires after 30 minutes.
 5. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** `/api/checkout-cancel` ends the session (freeing the piece), then back to the artwork page.
 
-**In person** (originals, on a device with `/in-person` turned on): no shipping address or rate; a fresh Stripe customer holding only the venue address so Stripe Tax charges the venue's rate; any other open checkout for the piece is ended. The success page and buyer email say "collected in person"; the studio email shows the venue instead of a shipping address.
+**In person** (originals, on a device with `/in-person` turned on): no shipping address or rate; a fresh Stripe customer holding only the venue address so Stripe Tax charges the venue's rate; any other open checkout for the piece is ended. `/in-person` warns when the venue's state has sales tax but no active registration in Stripe → Tax → Registrations (checkout would charge $0). The success page and buyer email say "collected in person"; the studio email shows the venue instead of a shipping address.
 
 ### Fulfilment (background, webhook)
 - **Original:** set the status to **sold** in Sanity (red dot everywhere), then email studio@. If it was already sold: email a double-sale alert to refund.
