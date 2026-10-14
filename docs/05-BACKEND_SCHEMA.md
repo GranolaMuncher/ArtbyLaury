@@ -19,6 +19,7 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Print orders: name, shipping address, phone, email | **Creativehub** (once the API is live; today, entered manually) | Yes | Creativehub account users | Creativehub's retention | Ask Creativehub |
 | Contact and inquiry messages: name, email, message | **Resend** (delivery log) → **Google Workspace** inbox studio@ | Yes | Resend account users; the Workspace user (Laury's account + studio@ alias) | Gmail: until deleted. Resend: their log retention | Delete the email; Resend logs expire |
 | Order alerts (buyer, address, items) | Resend → studio@ inbox | Yes | Same as above | Same | Same |
+| Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
 | Mailing list (email, consent time) | **Resend audience** (planned) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
 | Browser storage | **None** in production. Stripe sets its own cookies on its checkout page only | n/a | n/a | n/a | n/a |
@@ -129,5 +130,6 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
   - **Original:** Sanity `status: sold` + `soldAt`.
   - **Print:** Creativehub order (or manual email).
   - **Always:** Resend alert → studio@.
+  - **Then:** Resend order confirmation → buyer (not for a double-sold original).
 - **Inquiry:** browser → `/api/contact` → Resend → studio@ (reply-to = sender). Nothing is stored by the site.
 - **Mailing list (planned):** browser → `/api/subscribe` → Resend audience. Double opt-in is recommended.

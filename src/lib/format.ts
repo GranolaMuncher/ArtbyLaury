@@ -2,6 +2,11 @@ const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
 
 export const formatPrice = (dollars: number) => usd.format(dollars);
 
+const usdCents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+/** Stripe amounts (cents) with cents shown, for receipts: 15208 → '$152.08'. */
+export const formatCents = (cents: number) => usdCents.format(cents / 100);
+
 const monthYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** '2026-09' → 'September 2026', '2026' → '2026'. */

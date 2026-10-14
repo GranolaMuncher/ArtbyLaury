@@ -108,6 +108,7 @@ flowchart LR
 - **Original:** set the status to **sold** in Sanity (red dot everywhere), then email studio@. If it was already sold: email a double-sale alert to refund.
 - **Print with SKU and the Creativehub API on:** create the Creativehub order, store its ID on the payment, email studio@.
 - **Print otherwise:** email studio@ the full order for manual placement.
+- **Then, buyer confirmation:** a branded order email to the buyer via Resend (`src/lib/order-email.ts`), reply-to studio@. Skipped for a double-sold original. A Resend idempotency key (`buyer-confirmation/<session id>`) stops retries sending it twice.
 - **Any failure:** email studio@; Stripe retries automatically.
 
 ### About `/about`

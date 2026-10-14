@@ -111,9 +111,9 @@ Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase
 
 ### F16. Order emails
 - **Studio alerts** for every order and inquiry.
-- **Buyer:** Stripe receipt, plus a branded confirmation via Resend (planned).
+- **Buyer:** Stripe receipt (live mode, once turned on), plus a branded order confirmation via Resend: thank-you, what happens next (originals 5–10 business days, prints 3–5), artwork image, subtotal / shipping / sales tax / total, shipping address. Replies go to studio@. Not sent for a double-sold original (the studio contacts that buyer).
 
-**Status:** **Partial.** Studio alerts are live; the branded confirmation is planned.
+**Status:** **Live** (2026-10-14). Studio alerts and the branded buyer confirmation.
 
 ### F17. Findability
 A page per piece with title, description, alt text and share image; a sitemap; structured data (VisualArtwork / Product). `noindex` while the site shows sample data or on preview addresses.

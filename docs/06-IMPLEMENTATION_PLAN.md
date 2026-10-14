@@ -31,7 +31,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 
 ### Phase 6: Shop and buying polish ⬜
 1. ✅ Shop grid filters: availability, collection, sort by price / newest (2026-10-14). Size filter only if wanted.
-2. Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt.
+2. ✅ Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt (2026-10-14).
 3. ✅ Stripe test purchase for each availability state (2026-10-14): original (with shipping and tax), print (manual-fulfilment email; Creativehub not contacted), sold original refused with "no longer available". Prints have no shipping rate yet.
 4. ✅ Stripe Tax: checkout adds tax when `STRIPE_AUTOMATIC_TAX=on` (set), prices tax-exclusive. Sandbox has a placeholder California registration; a test order to San Francisco charged 8.625% (2026-10-14).
 5. Shipping for originals: sandbox test rate connected ($300 placeholder, 2026-10-14). ⏳ Real pricing waits on packing and quotes: pack and weigh a small, medium and large original; quote on Pirate Ship / UPS / FedEx from the studio ZIP to a far ZIP (insured for full value, signature required); use the highest quote, rounded up, as a flat rate, or tiers by size if they differ a lot. Then update the rate in Stripe (live rate at launch).

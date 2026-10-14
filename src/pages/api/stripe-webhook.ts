@@ -15,7 +15,10 @@ import { STRIPE_WEBHOOK_SECRET, SANITY_WRITE_TOKEN, CREATIVEHUB_API_KEY } from '
 import { getStripe, cryptoProvider, type OrderMetadata } from '../../lib/stripe';
 import { freshClient } from '../../lib/sanity';
 import { createPrintOrder } from '../../lib/creativehub';
-import { notifyStudio } from '../../lib/email';
+import { notifyStudio, emailBuyer } from '../../lib/email';
+import { buyerEmail, absoluteImage } from '../../lib/order-email';
+import { getArtwork } from '../../lib/sanity';
+import { imageUrl } from '../../lib/image';
 import { escapeHtml, formatPrice } from '../../lib/format';
 
 export const prerender = false;
@@ -49,8 +52,11 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     const meta = session.metadata as unknown as OrderMetadata;
+    let confirmBuyer = true;
     if (meta.kind === 'print') await fulfilPrint(stripe, session, meta);
-    else if (meta.kind === 'original') await fulfilOriginal(session, meta);
+    else if (meta.kind === 'original') confirmBuyer = await fulfilOriginal(session, meta);
+    // A double-sold original gets a personal message from the studio instead.
+    if (confirmBuyer) await confirmToBuyer(session, meta);
     return new Response('OK', { status: 200 });
   } catch (err) {
     console.error('[webhook] Fulfilment failed', err);
@@ -147,15 +153,18 @@ async function fulfilPrint(stripe: Stripe, session: Stripe.Checkout.Session, met
   );
 }
 
-async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetadata) {
+/** Marks the original sold. Returns false if it had already sold (a double sale). */
+async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetadata): Promise<boolean> {
   const client = SANITY_WRITE_TOKEN ? freshClient(SANITY_WRITE_TOKEN) : null;
   let note = '<p><strong>Sanity write token not set — mark this work as sold in the Studio.</strong></p>';
+  let firstSale = true;
 
   if (client) {
     const current = await client.fetch<{ status?: string } | null>('*[_id == $id][0]{ status }', { id: meta.artworkId });
     if (current?.status === 'sold') {
       // Two buyers completed checkout for the same original. Alert the studio.
-      note = '<p><strong>⚠ This original was already marked sold. Please contact this buyer and refund in Stripe.</strong></p>';
+      note = '<p><strong>⚠ This original was already marked sold. Please contact this buyer and refund in Stripe. They have not been sent an order confirmation.</strong></p>';
+      firstSale = false;
     } else {
       await client.patch(meta.artworkId).set({ status: 'sold', soldAt: new Date().toISOString() }).commit();
       // Keep any unpublished draft in sync, so publishing it later doesn't undo "sold".
@@ -169,4 +178,21 @@ async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetad
   }
 
   await notifyStudio(`Original sold — ${meta.title}`, orderSummary(session, meta, note));
+  return firstSale;
+}
+
+/** The buyer's branded order confirmation (Stripe's receipt is separate). Never throws. */
+async function confirmToBuyer(session: Stripe.Checkout.Session, meta: OrderMetadata) {
+  try {
+    const s = shippingOf(session);
+    const artwork = await getArtwork(meta.slug).catch(() => null);
+    const image = absoluteImage(imageUrl(artwork?.image, 600));
+    await emailBuyer(
+      s.email,
+      buyerEmail({ session, meta, name: s.name, address: s.address, image }),
+      `buyer-confirmation/${session.id}`,
+    );
+  } catch (err) {
+    console.error('[webhook] Buyer confirmation failed', err);
+  }
 }
