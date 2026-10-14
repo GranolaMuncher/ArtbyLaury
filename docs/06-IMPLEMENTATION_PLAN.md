@@ -33,7 +33,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 1. ✅ Shop grid filters: availability, collection, sort by price / newest (2026-10-14). Size filter only if wanted.
 2. Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt.
 3. Stripe test purchase for each availability state (original, print, sold refusal).
-4. 🔄 Stripe Tax: checkout code ready behind `STRIPE_AUTOMATIC_TAX=on`, prices tax-exclusive (2026-10-14). To test: sandbox Tax → Settings head office + a California registration, set the flag, buy with a California address.
+4. ✅ Stripe Tax: checkout adds tax when `STRIPE_AUTOMATIC_TAX=on` (set), prices tax-exclusive. Sandbox has a placeholder California registration; a test order to San Francisco charged 8.625% (2026-10-14).
 
 ### Phase 7: Pages and content features ⬜
 1. ✅ Collections hub `/collections`; Collections in the nav (2026-10-14).

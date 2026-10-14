@@ -90,6 +90,7 @@ Pages:
   - `STRIPE_WEBHOOK_SECRET` (for the test-mode webhook)
   - `RESEND_API_KEY`
   - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
+  - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). **Before switching to live keys**, live Stripe needs a head office address in Tax → Settings (or Checkout errors) and a real California registration (or tax is $0); otherwise set it to `off`.
 - Not set yet: `CREATIVEHUB_API_KEY`, `CREATIVEHUB_API_URL`, `STRIPE_SHIPPING_RATE_ORIGINALS`, `STRIPE_SHIPPING_RATE_PRINTS`, `PUBLIC_HERO_VIDEO_URL`, `PUBLIC_HERO_POSTER_URL`, `PUBLIC_SANITY_PROJECT_ID`.
 - DNS also holds **Google Workspace** mail records (MX `smtp.google.com` and a Google SPF record). **Never change these.**
 
@@ -165,7 +166,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | **Commissions** | Deposit, non-refundable once work starts |
 | **Copyright** | Stays with Laury |
 | **Governing law** | California |
-| **Sales tax** | Not collected yet (see §9). Checkout supports Stripe Tax behind `STRIPE_AUTOMATIC_TAX=on` (2026-10-14) |
+| **Sales tax** | Not collected yet (see §9). Stripe Tax is on (`STRIPE_AUTOMATIC_TAX=on`, 2026-10-14) and tested in the sandbox: a San Francisco order showed 8.625% sales tax. Live needs the real registration |
 
 ## 9. Open items
 
