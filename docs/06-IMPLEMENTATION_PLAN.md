@@ -67,7 +67,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 
 ### Phase 11: Launch ⬜
 1. Laury approves: design, About copy, policies, prices.
-2. Stripe **live** key + **live** webhook (`https://artbylaury.com/api/stripe-webhook`); receipts on; sales tax decision applied (live California registration + `STRIPE_AUTOMATIC_TAX=on`).
+2. Stripe **live** key + **live** webhook (`https://artbylaury.com/api/stripe-webhook`); receipts on; sales tax: live California registration added (2026-10-14) and `STRIPE_AUTOMATIC_TAX=on`; confirm live Tax → Settings (head office, tax behavior Exclusive) and that California shows Collecting.
 3. One small real purchase and refund.
 4. Remove the art page from laurymonk.com.
 5. Update `PROJECT_CONTEXT.md` and this plan.
@@ -81,5 +81,4 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 | Fonts and palette (Inter Tight / black and white for now) | Laury | Final look (Phase 5) |
 | About copy, degree and school, *Child's Play* venue, portrait | Laury | Phase 7.2 |
 | Policy review, prices, which originals get prints | Laury | Phase 11 |
-| Seller's permit / sales tax | Accountant | Phase 11 |
 | Pack, weigh and get shipping quotes for originals | Nicholas / Laury | Phase 6.5, Phase 11 |

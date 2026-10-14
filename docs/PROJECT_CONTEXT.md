@@ -91,7 +91,7 @@ Pages:
   - `RESEND_API_KEY`
   - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
   - `STRIPE_SHIPPING_RATE_ORIGINALS` = sandbox test rate `shr_1UQVJX6YK2isL6zbOW8dNL4T` ("Ground Shipping (5-7 business days)", $300, placeholder amount; 2026-10-14)
-  - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). **Before switching to live keys**, live Stripe needs a head office address in Tax → Settings (or Checkout errors) and a real California registration (or tax is $0); otherwise set it to `off`.
+  - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). The real CDTFA permit is registered for California in live Stripe (and the sandbox) since 2026-10-14. **Before switching to live keys**, confirm live Tax → Settings has the head office address (or Checkout errors) and California shows Collecting.
 - Not set yet: `CREATIVEHUB_API_KEY`, `CREATIVEHUB_API_URL`, `STRIPE_SHIPPING_RATE_PRINTS`, `PUBLIC_HERO_VIDEO_URL`, `PUBLIC_HERO_POSTER_URL`, `PUBLIC_SANITY_PROJECT_ID`.
 - DNS also holds **Google Workspace** mail records (MX `smtp.google.com` and a Google SPF record). **Never change these.**
 
@@ -167,7 +167,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | **Commissions** | Deposit, non-refundable once work starts |
 | **Copyright** | Stays with Laury |
 | **Governing law** | California |
-| **Sales tax** | Not collected yet (see §9). Stripe Tax is on (`STRIPE_AUTOMATIC_TAX=on`, 2026-10-14) and tested in the sandbox: a San Francisco order showed 8.625% sales tax. Live needs the real registration |
+| **Sales tax** | California sales tax added at checkout. Stripe Tax is on (`STRIPE_AUTOMATIC_TAX=on`, 2026-10-14) and tested in the sandbox: a San Francisco order showed 8.625% sales tax. The real CDTFA permit is registered in live Stripe (2026-10-14) |
 
 ## 9. Open items
 
@@ -178,7 +178,6 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | Laury's design choice (theme and animation) | Set `design` in `src/config/site.ts` |
 | Laury's About text, degree/school, *Child's Play* venue, portrait | Update `src/pages/about.astro` and Sanity CV entries |
 | Process video | Compress with the `ffmpeg` command in the README, upload to R2, paste the URL into Sanity Site settings |
-| Accountant on a California seller's permit | Laury applies to the CDTFA; add the registration in Stripe → Tax → Locations (live); set `STRIPE_AUTOMATIC_TAX=on` (code is ready) |
 | Shipping quotes for originals (pack, weigh, quote; see plan Phase 6.5) | Replace the $300 placeholder rate in Stripe; tiers by size if quotes differ a lot |
 | Real print prices | Must cover Creativehub cost, shipping and margin (current prices are placeholders) |
 | Optional | Stripe branding colours (`#1d1b18` / `#f8f4ec`); Stripe receipt emails; Stripe Climate (skipped) |
@@ -203,7 +202,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
    - create a live webhook to `https://artbylaury.com/api/stripe-webhook` with the same two events, then `npx wrangler secret put STRIPE_WEBHOOK_SECRET`
 3. Turn on Stripe **Customer emails → Successful payments**.
    Re-create the originals shipping rate in **live** mode (real amount, tax behavior Exclusive), then `npx wrangler secret put STRIPE_SHIPPING_RATE_ORIGINALS` with its live `shr_` ID.
-4. Sales tax (if the accountant confirms the permit): live Stripe → **Tax → Settings** (head office address, General – Tangible Goods, tax behavior Exclusive) → **Tax → Locations → Add registration** (California, permit number) → `npx wrangler secret put STRIPE_AUTOMATIC_TAX` = `on`. If shipping rates are used, set their tax behavior too.
+4. Sales tax: the California registration (real CDTFA permit) is already in live Stripe and `STRIPE_AUTOMATIC_TAX` is `on`. Confirm live **Tax → Settings** (head office address, General – Tangible Goods, tax behavior Exclusive) and that California shows **Collecting**. The live shipping rate needs tax behavior Exclusive too. After launch, watch **Tax → Locations → Needs attention** for other states.
 5. Remove the build variable `PUBLIC_SHOW_DESIGN_PANEL`, or keep it: it only affects workers.dev.
 6. Place one small real purchase and refund it, to confirm the live flow.
 7. Take down the art page on laurymonk.com and point people to artbylaury.com.

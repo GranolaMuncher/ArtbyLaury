@@ -154,5 +154,5 @@ Link at launch; a live feed later, if wanted (needs a Meta app).
 | Which originals get prints, and print prices | Laury | Open |
 | First collections: grouping and names | Laury / Nicholas | Open |
 | Will she take commissions? | Laury | Assumed yes (form exists) |
-| California seller's permit / sales tax | Accountant | Open. Checkout can add tax via Stripe Tax once registered |
+| California seller's permit / sales tax | Accountant | Done (2026-10-14): CDTFA permit obtained; California registration added in Stripe (live and sandbox); checkout adds tax via Stripe Tax |
 | Policy defaults (return windows etc.) | Laury | Drafted, awaiting review |
