@@ -21,7 +21,9 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 
 ## Next, in order
 
-### Phase 5: Review the redesign ⬜
+### Phase 5: Review the redesign 🔄
+- ✅ Home hero replaced with a wall-to-wall image set in **Site settings → Home hero image** (placeholder `public/hero.jpg` until Sanity is switched on) (2026-10-14).
+- ⬜ Pick the real hero photo (Laury / Nicholas).
 - **Nicholas:** redeploy the Studio (collection schema changed): `cd ~/artbylaury && git pull && cd studio && npm install && npm run deploy`.
 - Nicholas and Laury review artbylaury.com on desktop and phone; more inspiration sites may follow (blend, don't rebuild).
 - **Done when:** both approve the look.

@@ -73,7 +73,7 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 `name` · `portrait` · `statement` · `bio` · `process` · `processImages[]` (+ alt, caption) · `press[]` {title, publication, date, url} · `instagram`.
 
 ### `siteSettings` (single document)
-`featuredCollection` → collection (home "Now showing" hero) · `contactEmail` · `mailingListHeading` · `mailingListText` (home newsletter panel) · `heroVideoUrl` (studio video, R2) · `heroPoster` · `heroTagline`. The hero video fields are not shown on home since 2026-10-14; kept for the studio video on About (`HeroVideo` component).
+`heroImage` (image + hotspot + alt; home hero, wall to wall) · `heroShowText` (boolean, default on) · `featuredCollection` → collection (named over the hero, featured below) · `contactEmail` · `mailingListHeading` · `mailingListText` (home newsletter panel) · `heroVideoUrl` (studio video, R2) · `heroPoster` · `heroTagline`. The hero video fields are not shown on home since 2026-10-14; kept for the studio video on About (`HeroVideo` component).
 
 ## 3. Who can see what (access)
 

@@ -16,7 +16,10 @@ const now = settings.featuredCollection
   : (await getCollections())[0];
 
 const highlights = (now?.artworks.length ? now.artworks : artworks.filter((a) => a.featured)).slice(0, 3);
-const heroImage = now?.coverImage ?? highlights[0]?.image ?? artworks[0]?.image;
+// Wall-to-wall hero: "Home hero image" in Site settings, else the placeholder
+// in public/hero.jpg (replace that file to change it without Sanity).
+const heroImage = settings.heroImage?.asset ? settings.heroImage : { asset: {}, localSrc: '/hero.jpg', alt: '' };
+const heroText = settings.heroShowText !== false;
 const prints = artworks.filter((a) => printsOnOffer(a).length > 0).slice(0, 4);
 
 // Next or most recent show (not education or awards).
@@ -26,11 +29,12 @@ const show = shows[0];
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
-<BaseLayout overlayHeader={heroImage ? 'light' : false}>
+<BaseLayout overlayHeader="light">
   {
-    now ? (
+    heroText && now ? (
       <FeatureHero
         image={heroImage}
+        full
         eyebrow="Now showing"
         title={now.title}
         subtitle={now.subtitle}
@@ -38,13 +42,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
         link={{ href: `/collections/${now.slug}`, label: 'Enter the collection' }}
       />
     ) : (
-      <FeatureHero
-        image={heroImage}
-        eyebrow="Abstract paintings · California"
-        title="Laury"
-        subtitle="Painted from feeling, not plan."
-        link={{ href: '/works', label: 'View works' }}
-      />
+      <FeatureHero image={heroImage} full label="Laury, abstract paintings" />
     )
   }
 

@@ -6,11 +6,27 @@ export const siteSettings = defineType({
   type: 'document',
   fields: [
     defineField({
+      name: 'heroImage',
+      title: 'Home hero image',
+      type: 'image',
+      options: { hotspot: true },
+      description:
+        'Fills the top of the home page, edge to edge. Use a wide (landscape) photo, at least 2400 px across. Set the hotspot to keep the important part in view on phones.',
+      fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string', description: 'Describe the image for screen readers.' })],
+    }),
+    defineField({
+      name: 'heroShowText',
+      title: 'Show text over the hero image',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Shows the homepage collection’s title and an “Enter the collection” link at the bottom left.',
+    }),
+    defineField({
       name: 'featuredCollection',
       title: 'Homepage collection',
       type: 'reference',
       to: [{ type: 'collection' }],
-      description: 'Shown full-bleed at the top of the home page (“Now showing”).',
+      description: 'Named over the hero image (“Now showing”) and featured below it.',
     }),
     defineField({ name: 'contactEmail', title: 'Contact email', type: 'string', initialValue: 'studio@artbylaury.com' }),
     defineField({ name: 'mailingListHeading', title: 'Mailing list heading', type: 'string', placeholder: 'New work, first' }),

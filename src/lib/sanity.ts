@@ -99,6 +99,7 @@ const ARTIST_PROFILE = /* groq */ `
 
 const SETTINGS = /* groq */ `
   *[_type == "siteSettings"][0] {
+    heroImage { ${imageFields} }, heroShowText,
     heroVideoUrl, heroTagline, heroPoster { ${imageFields} },
     "featuredCollection": featuredCollection->slug.current,
     contactEmail, mailingListHeading, mailingListText

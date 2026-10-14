@@ -9,18 +9,34 @@ import ArtImage from './ArtImage.astro';
 interface Props {
   image?: SanityImage;
   eyebrow?: string;
-  title: string;
+  /** Leave out for an image-only hero. */
+  title?: string;
+  /** Fill the whole first screen (home) instead of 86% of it. */
+  full?: boolean;
+  label?: string;
   subtitle?: string;
   meta?: (string | undefined)[];
   link?: { href: string; label: string };
 }
 
-const { image, eyebrow, title, subtitle, meta = [], link } = Astro.props;
+const { image, eyebrow, title, subtitle, meta = [], link, full = false, label } = Astro.props;
 ---
 
-<section class="relative h-[86svh] min-h-[520px] w-full overflow-hidden bg-black text-white" aria-label={title}>
+<section
+  class:list={['relative w-full overflow-hidden bg-black text-white', full ? 'h-svh min-h-[560px]' : 'h-[86svh] min-h-[520px]']}
+  aria-label={title ?? label}
+>
   {image && <ArtImage image={image} sizes="100vw" priority class="absolute inset-0 h-full w-full object-cover" />}
-  <div class="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.55),rgb(0_0_0/0.15)_45%,rgb(0_0_0/0.25))]"></div>
+  <div
+    class:list={[
+      'absolute inset-0',
+      title
+        ? 'bg-[linear-gradient(to_top,rgb(0_0_0/0.55),rgb(0_0_0/0.15)_45%,rgb(0_0_0/0.25))]'
+        : 'bg-[linear-gradient(to_bottom,rgb(0_0_0/0.3),transparent_25%)]',
+    ]}
+  >
+  </div>
+  {title && (
   <div class="container-gallery relative flex h-full flex-col justify-end pb-14 lg:pb-20">
     <div class="max-w-2xl">
       {eyebrow && <p class="label">{eyebrow}</p>}
@@ -34,4 +50,5 @@ const { image, eyebrow, title, subtitle, meta = [], link } = Astro.props;
       {link && <a href={link.href} class="arrow-link mt-7">{link.label}</a>}
     </div>
   </div>
+  )}
 </section>

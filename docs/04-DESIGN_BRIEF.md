@@ -78,7 +78,7 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 | Component | Rule |
 |---|---|
 | **Header** | Nav split either side of the centred wordmark (Works · Collections — LAURY — About · Contact). White text floating over full-bleed heroes, otherwise sticky on white. Phone: wordmark + "Menu" |
-| **Feature hero** | Full-bleed image, 86svh, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link |
+| **Feature hero** | Full-bleed image, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link. Home: full screen (100svh) with its own hero image, text optional; collection pages: 86svh from the cover |
 | **Arrow link** | "→ Label", sentence case, underline on hover. The default way to move on |
 | **Button** | Sentence case, 14 px medium, 1 px ink outline; solid ink for the main purchase action; disabled state greyed |
 | **Artwork card** | Square pale-grey ground with the work centred and lightly shadowed; below: *italic title*, year, availability (red dot when sold); small outlined action on the right |
@@ -101,6 +101,7 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 
 - **Artwork photography:** straight-on, evenly lit, colour-accurate (the Scale Up Art photos), at the highest resolution available, cropped to the canvas edge (the grey ground supplies the "wall").
 - **Every image has alt text** describing the work (colour, mark-making, mood).
+- **Home hero image:** a wide landscape photo (studio, installation or a detail), at least 2400 px across, darker towards the bottom left so white text reads. Set the hotspot so phones (portrait crop) keep the subject.
 - **Collection cover images:** may be an installation or detail shot; used full-bleed in the hero, so they need to work with white text at the bottom left.
 - **Never use `docs/references/` photos** (third-party) on the site.
 
