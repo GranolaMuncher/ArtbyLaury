@@ -179,6 +179,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | Laury's About text, degree/school, *Child's Play* venue, portrait | Update `src/pages/about.astro` and Sanity CV entries |
 | Process video | Compress with the `ffmpeg` command in the README, upload to R2, paste the URL into Sanity Site settings |
 | Accountant on a California seller's permit | Laury applies to the CDTFA; add the registration in Stripe → Tax → Locations (live); set `STRIPE_AUTOMATIC_TAX=on` (code is ready) |
+| Shipping quotes for originals (pack, weigh, quote; see plan Phase 6.5) | Replace the $300 placeholder rate in Stripe; tiers by size if quotes differ a lot |
 | Real print prices | Must cover Creativehub cost, shipping and margin (current prices are placeholders) |
 | Optional | Stripe branding colours (`#1d1b18` / `#f8f4ec`); Stripe receipt emails; Stripe Climate (skipped) |
 
