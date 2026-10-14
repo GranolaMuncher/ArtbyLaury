@@ -16,8 +16,12 @@ export const site = {
     motion: true,
   },
 
-  nav: [
+  // Header: left and right of the centred wordmark (White Cube layout).
+  navLeft: [
     { href: '/works', label: 'Works' },
+    { href: '/collections', label: 'Collections' },
+  ],
+  navRight: [
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
   ],

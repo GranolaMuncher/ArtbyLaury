@@ -46,25 +46,23 @@ Other commands:
 
 ## 2. Look and feel
 
-The site has **one quiet gallery look**, set in `src/styles/themes.css`: gallery white, ink, a red dot for sold work, and walnut for frames. Collections will vary their own **rooms** (Skylight hall, Grand hall, Fluorescent room, chosen per collection in Sanity); the site chrome stays the same everywhere. The earlier three-theme switcher was retired on 2026-10-11.
+The site has **one look**, inspired by White Cube's site and set in `src/styles/themes.css`: white pages, black text, pale grey grounds behind the work, one black band, and a red dot for sold work. One sans typeface (Inter Tight). The full rules are in [`docs/04-DESIGN_BRIEF.md`](docs/04-DESIGN_BRIEF.md). The gallery walkthrough was removed on 2026-10-14.
 
 - **Colours:** edit the variables in `src/styles/themes.css`.
-- **Fonts** (pending Laury's design research):
-  1. `npm i @fontsource/<font-name>`.
+- **Fonts** (Inter Tight for now; Laury may change it):
+  1. `npm i @fontsource-variable/<font-name>`.
   2. Update the imports in `src/layouts/BaseLayout.astro`.
   3. Update `--font-display-family` and `--font-body-family`.
 - **Animation:** `design.motion` in `src/config/site.ts` turns it on or off for everyone. Visitors who ask for reduced motion always get the calm version.
 
 ### Animation hooks
 
-GSAP is wired in `src/scripts/motion.ts`. Add these attributes to any element:
+GSAP is wired in `src/scripts/motion.ts` (kept quiet: short fades, no parallax). Add these attributes to any element:
 
 | Attribute | Effect |
 |---|---|
 | `data-reveal` (+ optional `data-reveal-delay="0.2"`) | fade and rise into view |
 | `data-reveal-stagger` | reveal its children one after another |
-| `data-reveal-image` | slow upward wipe unveil |
-| `data-parallax="0.15"` | drift while scrolling |
 
 All motion is skipped when Animation is Off, or when the visitor's OS has *reduce motion* turned on.
 

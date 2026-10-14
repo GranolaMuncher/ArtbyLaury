@@ -1,23 +1,65 @@
 ---
 import { site } from '../config/site';
 const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: 'Explore',
+    links: [
+      { href: '/works', label: 'Works' },
+      { href: '/collections', label: 'Collections' },
+      { href: '/about', label: 'About' },
+      { href: '/about#cv', label: 'Exhibitions' },
+    ],
+  },
+  {
+    title: 'Collect',
+    links: [
+      { href: '/works?availability=available', label: 'Available originals' },
+      { href: '/works?availability=prints', label: 'Prints' },
+      { href: '/contact?type=commission', label: 'Commissions' },
+      { href: '/shipping-returns', label: 'Shipping & returns' },
+    ],
+  },
+  {
+    title: 'Studio',
+    links: [
+      { href: '/contact', label: 'Contact' },
+      { href: `mailto:${site.email}`, label: site.email },
+      { href: site.instagram, label: 'Instagram' },
+    ],
+  },
+];
 ---
 
 <footer class="mt-32 border-t border-line">
-  <div class="container-gallery grid gap-12 py-16 md:grid-cols-3 md:items-end">
+  <div class="container-gallery grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.4fr]">
     <div>
-      <p class="display text-3xl">{site.name}</p>
-      <p class="mt-3 max-w-xs text-sm text-muted">Abstract paintings, made from feeling. {site.location}.</p>
+      <p class="text-[1.05rem] tracking-[0.55em]">{site.name.toUpperCase()}</p>
+      <p class="mt-4 max-w-xs text-sm text-muted">Abstract paintings, made from feeling. {site.location}.</p>
     </div>
-    <nav aria-label="Footer" class="flex flex-wrap gap-x-10 gap-y-3 md:justify-center">
-      {site.nav.map((item) => <a href={item.href} class="label link-underline pb-1">{item.label}</a>)}
-      <a href={site.instagram} class="label link-underline pb-1" rel="noopener">Instagram</a>
-    </nav>
-    <p class="label text-muted md:text-right">© {year} {site.name}. All works protected.</p>
+    {
+      columns.map((col) => (
+        <div>
+          <p class="text-[0.95rem]">{col.title}</p>
+          <ul class="mt-5 space-y-2.5 text-sm text-muted">
+            {col.links.map((l) => (
+              <li><a href={l.href} class="hover:text-ink hover:underline underline-offset-4">{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+    <div>
+      <p class="text-[0.95rem]">Newsletter</p>
+      <p class="mt-5 max-w-xs text-sm text-muted">Be the first to know about new work and exhibitions.</p>
+      <a href="/contact?type=other" class="arrow-link mt-5">Subscribe</a>
+    </div>
   </div>
-  <div class="container-gallery flex flex-wrap gap-x-8 gap-y-2 border-t border-line/60 py-6">
-    <a href="/shipping-returns" class="label link-underline pb-1 text-muted">Shipping & Returns</a>
-    <a href="/terms" class="label link-underline pb-1 text-muted">Terms of Sale</a>
-    <a href="/privacy" class="label link-underline pb-1 text-muted">Privacy</a>
+  <div class="container-gallery flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line py-6 text-xs text-muted">
+    <a href="/shipping-returns" class="hover:text-ink">Shipping & Returns</a>
+    <a href="/terms" class="hover:text-ink">Terms of Sale</a>
+    <a href="/privacy" class="hover:text-ink">Privacy</a>
+    <span class="sm:ml-auto">Artworks © the artist · © {year} {site.name}</span>
   </div>
 </footer>

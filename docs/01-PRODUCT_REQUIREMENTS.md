@@ -1,7 +1,7 @@
 # 01 · Product requirements
 
 **artbylaury.com**: portfolio and shop for Laury's paintings.
-Last updated: 2026-10-12 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-14 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
 
 > Update this document whenever a feature is added, changed, cut or changes status.
 
@@ -9,7 +9,7 @@ Last updated: 2026-10-12 · Owner: Nicholas · Related: [02 Technical](02-TECHNI
 
 ## 1. Vision
 
-Visitors walk a quiet, photo-real gallery of Laury's work, and every piece on the wall is one tap away from buying it. The walk is the hook; the purchase is the point. The site should feel like a high-end gallery, never like a template shop.
+The site reads like a contemporary gallery's own website (structure inspired by White Cube): collections presented like exhibitions, every piece one tap away from a full-screen view and from buying it. The presentation is the hook; the purchase is the point. It should feel like a high-end gallery, never like a template shop.
 
 **What's sold:**
 - **Originals:** one of one, sold once, then gone.
@@ -28,7 +28,7 @@ Laury also practises as a therapist. The art site never connects to that practic
 
 | User | Goal | Primary features |
 |---|---|---|
-| **Collector** | Discover work, judge scale and quality, buy an original | Walkthrough, Step closer, Buy original |
+| **Collector** | Discover work, judge scale and quality, buy an original | Collection pages, Step closer, Buy original |
 | **Print buyer** | Own a reproduction at an accessible price | Order a print, shop grid |
 | **Gallery / curator** | Assess the practice for a show | About, Exhibition CV, contact |
 | **Commission client** | Ask for a custom piece | Commission inquiry |
@@ -40,33 +40,17 @@ Laury also practises as a therapist. The art site never connects to that practic
 
 Status: **Live** (working on artbylaury.com) · **Partial** · **Prototype** · **Planned** · **Blocked** (waiting on someone outside the build) · **Later** (after launch).
 
-### F1. Gallery walkthrough (showpiece)
-Each collection is a scroll-driven walk through a **photo-real** gallery. Scrolling is walking.
-- **Rooms** are photo-real images of empty contemporary galleries, from the reference set in `docs/references/`: Skylight hall (default), Grand hall, Fluorescent room. Laury's paintings are placed onto the walls in correct perspective, at true relative scale, in dark walnut box frames.
-- **The flow per stop**, modelled on the reference reel:
-  1. Arrive in a room with the painting on the wall.
-  2. Walk in (the camera pushes toward the painting).
-  3. The painting fills the screen at full resolution, down to the brushwork.
-  4. The painting dissolves (mist or paint) into the next piece.
-  5. Pull back to reveal that piece in its room.
-- **The route** (turns, partitions, doorways) is set per collection in Sanity. One piece is in focus at a time. Two or three visitors at most, seen from behind, never blocking the art.
-- Each collection can use a different room style. Labels, Step closer and buying work identically in every room.
-- **Always an exit:** "View as grid" on every walk.
+### F1. Gallery walkthrough: removed
+The scroll-driven walkthrough (CSS-drawn rooms, then a planned photo-real engine) was **removed on 2026-10-14**. The CSS prototype wasn't realistic enough and AI room images (Nano Banana, Higgsfield) weren't usable. Collections are now editorial pages (F9). Revisit only with real installation photography.
+**Status:** **Removed.**
 
-**Acceptance:**
-- Works at 60 fps on a mid-range phone.
-- With reduced motion, it becomes a calm scroll.
-- Paintings, sold states and order come live from Sanity, with no re-render needed when a piece is added or sold.
-
-**Status:** **Prototype superseded.** The CSS-drawn rooms (step 3) were rejected as not realistic enough; the photo-real engine (option 2) is in progress and waiting on room images.
-
-### F2. Wall label
-A placard per stop: artist, title, year, medium, dimensions, and price or availability. Small, quiet type.
-**Status:** **Live** in the prototype; carries over to F1.
+### F2. Work details beside each piece
+Where a work is featured (home, collection pages): *title*, year, medium, dimensions, and price or availability, in a narrow column beside the image. Replaces the wall label.
+**Status:** **Live.**
 
 ### F3. Step closer
-Tap the piece or the "Step closer" button: it fills the screen, with a zoomable high-res image, the full description, framed and unframed dimensions, and the purchase actions. Closing it returns to the same spot in the walk.
-**Status:** **Live** in the prototype; carries over to F1.
+"→ Step closer" opens the piece full screen, with a zoomable high-res image, the full description, framed and unframed dimensions, and the purchase actions. Closing it returns to the same spot on the page.
+**Status:** **Live** (home and collection pages).
 
 ### F4. Availability and sold states
 Availability is one of **available / sold / not for sale**, plus optional prints.
@@ -90,16 +74,16 @@ Choose a size (each with its own price and Creativehub SKU), then Stripe Checkou
 **Status:** **Live in test mode with manual fulfilment.** Creativehub API is **Blocked**: access requested 2026-10-06.
 
 ### F7. Shop grid
-Every piece, with filters: **All / Available originals / Archive · Sold / Prints**, plus **collection**, **size** and **price**.
-**Status:** **Partial.** The first four filters are live; collection, size and price are planned.
+Every piece as a catalogue card, with underlined dropdown filters: **Availability** (All, Available originals, Prints, Sold), **Collection**, and **Sort by** (Featured, Newest, Price low→high, high→low). Works without JS (form GET). Size filter: later, if wanted.
+**Status:** **Live.**
 
 ### F8. Artwork page (one per piece)
 `/artwork/<slug>`: images, details, description, purchase actions, more works (same collection first), share preview.
 **Status:** **Live.**
 
-### F9. Collections hub
-`/collections`: each collection with cover, title, year and intro; enter its walk or view it as a grid.
-**Status:** **Planned.**
+### F9. Collections
+`/collections`: each collection with cover, title, *subtitle*, year and number of works. Each collection has its own page (`/collections/<slug>`), presented like an exhibition: full-bleed hero, intro, every work in curated order with details and Step closer, "View as grid", other collections. The homepage features one collection as "Now showing".
+**Status:** **Live.**
 
 ### F10. About: artist profile
 Statement, biography (psychology background, mindfulness, intuitive process, California landscapes), process text and images, studio video, portrait, press. Content comes from Sanity's Artist profile.
@@ -145,7 +129,7 @@ A page per piece with title, description, alt text and share image; a sitemap; s
 **Status:** **Ongoing.**
 
 ### F19. Content management
-Nicholas edits everything in Sanity Studio (artbylaury.sanity.studio): artworks, collections (route, room, stops), exhibitions, artist profile, site settings. **No content lives in code**, except legal pages and fallback sample data.
+Nicholas edits everything in Sanity Studio (artbylaury.sanity.studio): artworks, collections (works in order, subtitle, cover), exhibitions, artist profile, site settings. **No content lives in code**, except legal pages and fallback sample data.
 **Status:** **Live.**
 
 ### F20. Instagram
@@ -165,11 +149,10 @@ Link at launch; a live feed later, if wanted (needs a Meta app).
 
 | Decision | Owner | Status |
 |---|---|---|
-| Final fonts and palette | Laury (design research) | Open |
+| Final fonts and palette | Laury (design research) | Inter Tight, black and white (2026-10-14); Laury may still change it |
 | Show prices openly, or "Price on request" per piece | Laury | Per piece in Sanity |
 | Which originals get prints, and print prices | Laury | Open |
 | First collections: grouping and names | Laury / Nicholas | Open |
 | Will she take commissions? | Laury | Assumed yes (form exists) |
-| Visitor figures: realistic people seen from behind (AI) vs silhouettes | Nicholas | Leaning realistic, from behind |
 | California seller's permit / sales tax | Accountant | Open |
 | Policy defaults (return windows etc.) | Laury | Drafted, awaiting review |

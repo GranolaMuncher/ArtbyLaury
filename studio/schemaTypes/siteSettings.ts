@@ -10,7 +10,7 @@ export const siteSettings = defineType({
       title: 'Homepage collection',
       type: 'reference',
       to: [{ type: 'collection' }],
-      description: 'The homepage opens straight into this collection’s gallery.',
+      description: 'Shown full-bleed at the top of the home page (“Now showing”).',
     }),
     defineField({ name: 'contactEmail', title: 'Contact email', type: 'string', initialValue: 'studio@artbylaury.com' }),
     defineField({ name: 'mailingListHeading', title: 'Mailing list heading', type: 'string', placeholder: 'New work, first' }),

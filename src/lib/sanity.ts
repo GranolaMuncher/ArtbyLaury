@@ -78,11 +78,11 @@ const collectionFields = /* groq */ `
   _id,
   title,
   "slug": slug.current,
+  subtitle,
   year,
   intro,
   coverImage { ${imageFields} },
-  space,
-  "scenes": scenes[defined(artwork)] { _key, transition, wall, visitors, artwork-> { ${artworkFields} } }
+  "artworks": coalesce(artworks[]-> { ${artworkFields} }, [])
 `;
 
 const ALL_COLLECTIONS = /* groq */ `

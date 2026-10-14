@@ -1,14 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import GalleryWalk from '../../components/walk/GalleryWalk.astro';
-import { getCollection } from '../../lib/sanity';
+import FeatureHero from '../../components/FeatureHero.astro';
+import ArtworkFeature from '../../components/ArtworkFeature.astro';
+import StepCloser from '../../components/StepCloser.astro';
+import { getCollection, getCollections } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 
 const { slug } = Astro.params;
 const collection = slug ? await getCollection(slug) : null;
-if (!collection || !collection.scenes?.length) return Astro.rewrite('/404');
+if (!collection || !collection.artworks.length) return Astro.rewrite('/404');
 
-const cover = collection.coverImage ?? collection.scenes[0]?.artwork.image;
+const others = (await getCollections()).filter((c) => c.slug !== collection.slug && c.artworks.length);
+const cover = collection.coverImage ?? collection.artworks[0].image;
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
@@ -16,7 +19,61 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
   title={collection.title}
   description={collection.intro ?? `${collection.title}, a collection of paintings by Laury.`}
   image={imageUrl(cover, 1200)}
-  overlayHeader="dark"
+  overlayHeader="light"
 >
-  <GalleryWalk collection={collection} />
+  <FeatureHero
+    image={cover}
+    eyebrow="Collection"
+    title={collection.title}
+    subtitle={collection.subtitle}
+    meta={[collection.year ? String(collection.year) : undefined, `${collection.artworks.length} works`]}
+  />
+
+  {
+    collection.intro && (
+      <section class="container-gallery py-24 lg:py-32">
+        <div class="grid gap-8 lg:grid-cols-12">
+          <p class="label text-muted lg:col-span-3" data-reveal>About the collection</p>
+          <div class="space-y-5 text-[clamp(1.3rem,2.2vw,1.9rem)] font-light leading-[1.35] lg:col-span-8" data-reveal>
+            {collection.intro.split(/\n{2,}/).map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['container-gallery space-y-24 lg:space-y-36', !collection.intro && 'pt-24 lg:pt-32']} aria-label="Works">
+    {collection.artworks.map((a, i) => <ArtworkFeature artwork={a} flip={i % 2 === 1} closerId={a.slug} />)}
+  </section>
+
+  <div class="container-gallery mt-24 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-8 lg:mt-32">
+    <a href={`/works?collection=${collection.slug}`} class="arrow-link">View as grid</a>
+    <a href="/collections" class="arrow-link">All collections</a>
+  </div>
+
+  {
+    others.length > 0 && (
+      <section class="container-gallery mt-32" aria-labelledby="others-heading">
+        <h2 id="others-heading" class="label text-muted">More collections</h2>
+        <div class="mt-8 grid gap-10 sm:grid-cols-2">
+          {others.map((c) => (
+            <a href={`/collections/${c.slug}`} class="group block" data-reveal>
+              <div class="flex aspect-[4/3] items-center justify-center bg-surface p-[8%]">
+                <img
+                  src={imageUrl(c.coverImage ?? c.artworks[0].image, 1200)}
+                  alt=""
+                  loading="lazy"
+                  class="max-h-full w-auto max-w-full object-contain shadow-[0_8px_18px_rgb(0_0_0/0.12)]"
+                />
+              </div>
+              <h3 class="mt-4 text-2xl">{c.title}</h3>
+              {c.subtitle && <p class="text-xl font-light italic text-muted">{c.subtitle}</p>}
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {collection.artworks.map((a) => <StepCloser artwork={a} id={a.slug} />)}
 </BaseLayout>

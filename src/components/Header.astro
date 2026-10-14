@@ -1,14 +1,20 @@
 ---
+/**
+ * Centred, widely spaced wordmark with navigation split left and right
+ * (White Cube layout). Floats in white over full-bleed heroes.
+ */
 import { site } from '../config/site';
 
 interface Props {
   overlay?: boolean;
-  /** Text colour when floating over content: light over video, dark over gallery walls. */
+  /** Text colour when floating over content: light over images, dark over white. */
   tone?: 'light' | 'dark';
 }
 const { overlay = false, tone = 'light' } = Astro.props;
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(href + '/') || (href === '/works' && path.startsWith('/artwork'));
+const isCurrent = (href: string) =>
+  path === href || path.startsWith(href + '/') || (href === '/works' && path.startsWith('/artwork'));
+const all = [...site.navLeft, ...site.navRight];
 ---
 
 <header
@@ -16,31 +22,48 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     'z-40 w-full',
     overlay
       ? ['absolute inset-x-0 top-0', tone === 'dark' ? 'text-ink' : 'text-white']
-      : 'sticky top-0 border-b border-line/70 bg-canvas/85 text-ink backdrop-blur-md',
+      : 'sticky top-0 bg-canvas/95 text-ink backdrop-blur-sm',
   ]}
 >
-  <div class="container-gallery flex h-20 items-center justify-between lg:h-24">
-    <a href="/" class="display text-2xl tracking-tight lg:text-[1.7rem]" aria-label={`${site.name} — home`}>
-      {site.name}
-    </a>
-
-    <nav aria-label="Main" class="hidden gap-12 md:flex">
-      {
-        site.nav.map((item) => (
-          <a href={item.href} class="label link-underline pb-1" aria-current={isCurrent(item.href) ? 'page' : undefined}>
-            {item.label}
-          </a>
-        ))
-      }
+  <div class="container-gallery grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-20">
+    <nav aria-label="Main" class="hidden gap-10 text-[0.95rem] md:flex">
+      {site.navLeft.map((item) => (
+        <a href={item.href} class="nav-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
     </nav>
+    <span class="md:hidden"></span>
 
-    <details class="group relative md:hidden">
-      <summary class="label cursor-pointer list-none py-2 [&::-webkit-details-marker]:hidden">
-        <span class="group-open:hidden">Menu</span><span class="hidden group-open:inline">Close</span>
-      </summary>
-      <nav aria-label="Mobile" class="absolute top-full right-0 mt-4 flex min-w-48 flex-col gap-5 border border-line bg-canvas p-8 text-ink">
-        {site.nav.map((item) => <a href={item.href} class="label">{item.label}</a>)}
+    <a href="/" class="wordmark" aria-label={`${site.name} — home`}>{site.name.toUpperCase()}</a>
+
+    <div class="flex justify-end">
+      <nav aria-label="Main, continued" class="hidden gap-10 text-[0.95rem] md:flex">
+        {site.navRight.map((item) => (
+          <a href={item.href} class="nav-link" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+        ))}
       </nav>
-    </details>
+
+      <details class="group relative md:hidden">
+        <summary class="cursor-pointer list-none py-2 text-[0.95rem] [&::-webkit-details-marker]:hidden">
+          <span class="group-open:hidden">Menu</span><span class="hidden group-open:inline">Close</span>
+        </summary>
+        <nav aria-label="Mobile" class="absolute top-full right-0 mt-3 flex min-w-52 flex-col gap-4 border border-line bg-canvas p-7 text-ink">
+          {all.map((item) => <a href={item.href} class="text-lg font-light">{item.label}</a>)}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
+
+<style>
+  .wordmark {
+    font-weight: 400;
+    font-size: 1.05rem;
+    letter-spacing: 0.55em;
+    margin-right: -0.55em; /* optically centre the spaced letters */
+  }
+  @media (min-width: 1024px) {
+    .wordmark { font-size: 1.2rem; }
+  }
+  .nav-link { text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .nav-link:hover, .nav-link[aria-current='page'] { text-decoration-line: underline; }
+</style>

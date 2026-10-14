@@ -2,12 +2,14 @@
 /**
  * "Step closer": the piece fills the screen with its full description,
  * a zoomable high-resolution image and the same purchase actions as its
- * artwork page. Closing it returns to the same spot in the walk.
+ * artwork page. Closing it returns to the same spot on the page.
+ * Open it with any element carrying data-step-closer={id}.
  */
-import type { Artwork } from '../../lib/types';
-import { imageSet } from '../../lib/image';
-import { formatDimensions } from '../../lib/format';
-import PurchasePanel from '../PurchasePanel.astro';
+import '../styles/step-closer.css';
+import type { Artwork } from '../lib/types';
+import { imageSet } from '../lib/image';
+import { formatDimensions } from '../lib/format';
+import PurchasePanel from './PurchasePanel.astro';
 
 interface Props {
   artwork: Artwork;
@@ -27,8 +29,8 @@ const details = [
 
 <dialog class="step-closer" id={`closer-${id}`} aria-labelledby={`closer-title-${id}`}>
   <div class="step-closer-bar">
-    <button type="button" class="label link-underline pb-1" data-close>← Back to the gallery</button>
-    <a href={`/artwork/${a.slug}`} class="label link-underline pb-1 text-muted">Page for this work</a>
+    <button type="button" class="text-sm hover:underline underline-offset-4" data-close>← Back</button>
+    <a href={`/artwork/${a.slug}`} class="arrow-link text-muted">Page for this work</a>
   </div>
 
   <div class="step-closer-body">
@@ -51,7 +53,7 @@ const details = [
 
     <div class="step-closer-text">
       <p class="label text-muted">Laury</p>
-      <h2 id={`closer-title-${id}`} class="mt-3 text-4xl lg:text-6xl">{a.title}</h2>
+      <h2 id={`closer-title-${id}`} class="mt-3 text-4xl italic lg:text-5xl">{a.title}</h2>
       <dl class="mt-8 divide-y divide-line border-y border-line">
         {
           details.map(([term, value]) => (
@@ -69,3 +71,7 @@ const details = [
     </div>
   </div>
 </dialog>
+
+<script>
+  import '../scripts/step-closer';
+</script>

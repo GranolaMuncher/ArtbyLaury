@@ -1,7 +1,7 @@
 # 02 · Technical requirements
 
 The tools, versions and rules for building artbylaury.com, so nobody guesses mid-build.
-Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
 
 > **Adding, removing or upgrading a dependency, service or environment variable means updating this file in the same change.**
 
@@ -14,19 +14,18 @@ Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | Framework | **Astro** | 7.3.x | Server-rendered on demand (`output: 'server'`) |
 | Hosting adapter | **@astrojs/cloudflare** | 14.3.x | Cloudflare **Workers**, not Pages: the adapter dropped Pages support |
 | Styling | **Tailwind CSS** | 4.3.x (via `@tailwindcss/vite`) | Design tokens in `src/styles/themes.css` |
-| Animation | **GSAP** + ScrollTrigger + Flip | 3.15.x | All plugins are free; no other animation library |
-| Walkthrough rendering | **Photo-real room images + CSS 3D perspective + WebGL2 dissolve** | none | No Three.js or other 3D engine (see §5) |
+| Animation | **GSAP** + ScrollTrigger | 3.15.x | Quiet reveals and the Step closer opening only; no other animation library |
 | CMS | **Sanity** (hosted Studio) | sanity 6.17.x, @sanity/client 8.9.x | Project `kzaaolu7`, dataset `production` (public) |
 | Images | **Sanity image CDN** via @sanity/image-url | 2.1.x | AVIF/WebP, responsive `srcset`, LQIP blur |
 | Payments | **Stripe Checkout** (hosted) | stripe-node 23.x | Webhook API version `2026-09-30.endive` |
 | Print fulfilment | **Creativehub API** | `POST /v1/orders` | Bearer key, SKUs, Idempotency-Key; **not live until verified** |
 | Email | **Resend** | resend 6.x | Domain `artbylaury.com` verified |
-| Fonts | Fontsource: Bodoni Moda, Inter Variable | 5.3.x | Self-hosted; pending Laury's research |
+| Fonts | Fontsource: **Inter Tight Variable** (`@fontsource-variable/inter-tight`, roman + italic) | 5.x | Self-hosted; the only family (Bodoni Moda and Inter removed 2026-10-14) |
 | Runtime | Node | ≥ 22.12 | Dev machine: Chromebook Linux, Node via nvm |
 | Deploy CLI | Wrangler | 4.x | `npx wrangler secret put` for runtime secrets |
-| Media hosting | **Cloudflare R2** (planned) | none | Studio video and large room images |
+| Media hosting | **Cloudflare R2** (planned) | none | Studio video |
 
-**Banned:** Shopify or any platform with a monthly fee; analytics or tracking scripts; Three.js or other heavy 3D engines unless F1 fails with the chosen approach and this document is updated first; any service shared with the therapy practice.
+**Banned:** Shopify or any platform with a monthly fee; analytics or tracking scripts; Three.js or other heavy 3D engines; any service shared with the therapy practice.
 
 ## 2. Hosting and deployment
 
@@ -68,33 +67,21 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 
 | Tier | Widths (px) | Used for |
 |---|---|---|
-| Wall | 480–1200 | On the wall in the walk |
+| Card | 480–1200 | Catalogue cards, editorial features, hero |
 | Detail | 720–1920 | Step closer, artwork page |
 | Zoom | 2400–3200 | Loaded only when zoomed |
 
-## 5. Gallery walkthrough engine (F1)
+## 5. Page rendering and motion
 
-Chosen approach: **option 2, the photo-real hybrid** (decided 2026-10-11).
-
-| Part | Technique |
-|---|---|
-| **Rooms** | Photo-real images of **empty** galleries, generated with Nano Banana / Gemini using the prompts in `docs/ROOM_PROMPTS.md`. Two crops each: 16:9 (desktop) and 9:16 (phone). Served as AVIF/WebP at ≤ 2560 px wide. Stored in Sanity (as image assets of a new "Room shot" document) so they can be swapped without code. |
-| **Painting placement** | Each room shot stores the four corner points (in % of the image) of the wall area where a piece hangs. Code computes a CSS `matrix3d` homography so the painting sits on the wall in correct perspective, scaled by its real inches against the wall's known width. Walnut frame, contact shadow and a light-matching filter are applied in CSS. |
-| **Walk in / pull back** | A GSAP ScrollTrigger timeline scales and translates the room image toward the painting (the "dolly"), then hands over to the full-resolution painting. |
-| **Dissolve between paintings** | A WebGL2 fragment shader (noise-driven mist/paint dissolve, about 2 KB, no library). Falls back to a cross-fade without WebGL2 or with reduced motion. |
-| **Visitors** | PNG cut-outs (people seen from behind) composited on a layer in front of the wall, with slow drift. |
-| **Labels, Step closer** | Ordinary HTML (accessible, not drawn in 3D). |
+- **No walkthrough engine.** The scroll-driven gallery walk (CSS-drawn prototype, then the planned photo-real engine) was removed on 2026-10-14; its code (`src/lib/walk.ts`, `src/components/walk/*`, `src/scripts/walk.ts`, `src/styles/walk.css`) is deleted.
+- **Components:** `FeatureHero`, `ArtworkFeature`, `ArtworkCard`, `StepCloser` (`src/components/`). Step closer logic: `src/scripts/step-closer.ts` (dialog, lazy image load, GSAP grow-from-page, tap to zoom); styles in `src/styles/step-closer.css`.
+- **Motion:** `src/scripts/motion.ts` (`data-reveal`, `data-reveal-stagger`), off with reduced motion or `design.motion: false`.
+- **Works filters:** server-side filter and sort from the query string (works without JS), with a small inline script that applies them in place and updates the URL.
 
 **Performance budgets** (mid-range phone, 4G):
 - LCP < 2.5 s.
-- Walkthrough JavaScript < 120 KB gzipped (GSAP included).
-- 60 fps scroll.
-- Only the current stop ±2 loaded.
-- Room images ≤ 350 KB each on phones.
-
-**Fallback:** with `prefers-reduced-motion`, `design.motion: false`, or no JS → a vertical scroll of room images with the painting placed, labels and Step closer.
-
-The superseded CSS-drawn prototype (`src/lib/walk.ts`, `src/components/walk/*`, `src/styles/walk.css`) stays until the photo engine replaces it.
+- Page JavaScript < 80 KB gzipped (GSAP included).
+- Images lazy-loaded below the fold; Step closer images load only when opened, zoom images only when zoomed.
 
 ## 6. Security rules
 
@@ -108,8 +95,7 @@ The superseded CSS-drawn prototype (`src/lib/walk.ts`, `src/components/walk/*`, 
 ## 7. Browser and device support
 
 - **Supported:** latest two versions of Safari (iOS and macOS), Chrome (Android and desktop), Firefox and Edge.
-- **Phones first:** test the walkthrough on a real mid-range phone before calling a step done.
-- **WebGL2 is optional**, with a cross-fade fallback.
+- **Phones first:** check every page at 390 px and on a real phone before calling a step done.
 
 ## 8. Accessibility
 

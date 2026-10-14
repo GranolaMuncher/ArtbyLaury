@@ -1,5 +1,7 @@
 # Room images: Nano Banana (Gemini) prompts
 
+> **Obsolete (2026-10-14).** The walkthrough was removed: the AI room images weren't usable. Kept for the record only. See [04 Design brief](04-DESIGN_BRIEF.md) for the current direction.
+
 For the gallery walkthrough (option 2: photo-real empty rooms, with Laury's paintings placed into them in code).
 
 ## Rules for every shot

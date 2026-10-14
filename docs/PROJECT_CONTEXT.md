@@ -1,6 +1,6 @@
 # Art by Laury: project context and handoff
 
-Last updated: 2026-10-10. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
+Last updated: 2026-10-14. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
 
 To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
@@ -16,6 +16,8 @@ To resume in a new Claude session: open a session with the **GranolaMuncher/Artb
 > Site changes: wall labels use a red dot for sold work. The three themes and the design switcher were replaced by one gallery look, so the `PUBLIC_SHOW_DESIGN_PANEL` build variable is unused and can be deleted in Cloudflare. **Redeploy the Studio** (`cd studio && npm install && npm run deploy`) before entering artworks. *(Done 2026-10-11.)*
 >
 > **Step 3 done:** the gallery walkthrough prototype is live on the home page and at `/collections/<slug>`. See `docs/GALLERY_AUDIT.md` §5.
+>
+> **2026-10-14:** the walkthrough was **removed** (the CSS rooms weren't realistic and AI room images didn't work). The site was redesigned after White Cube's site: Inter Tight, black and white, editorial collection pages, `/collections` hub, Works dropdown filters. Collections now hold an ordered `artworks[]` list and a `subtitle` (gallery space and scenes removed). **Redeploy the Studio** after pulling. Details: `docs/06-IMPLEMENTATION_PLAN.md`.
 
 
 > **Start here for planning:** the six living project documents are indexed in [`docs/README.md`](README.md) (product, technical, app flow, design brief, backend schema, implementation plan). This file keeps setup history, accounts and runbooks.

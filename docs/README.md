@@ -13,8 +13,8 @@ The six living documents for artbylaury.com. **They describe the site as it is, 
 
 **Supporting material:**
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): setup history, accounts and runbooks.
-- [GALLERY_AUDIT.md](GALLERY_AUDIT.md): the 2026-10-11 audit against the walkthrough brief (historical).
-- [ROOM_PROMPTS.md](ROOM_PROMPTS.md): Nano Banana prompts for room images.
+- [GALLERY_AUDIT.md](GALLERY_AUDIT.md): the 2026-10-11 audit against the walkthrough brief (historical; the walkthrough was removed 2026-10-14).
+- [ROOM_PROMPTS.md](ROOM_PROMPTS.md): Nano Banana prompts for room images (obsolete; kept for the record).
 - `references/`: room reference photos. **Third-party: for reference only, never on the site.**
 
 ## Updating rule
@@ -24,7 +24,7 @@ The six living documents for artbylaury.com. **They describe the site as it is, 
 | A feature, its behaviour or status | 01 (and 06 status) |
 | A dependency, service, version, env var or security rule | 02 |
 | A page, route or step in a flow | 03 |
-| Colours, fonts, components, motion or room art direction | 04 (and `src/styles/themes.css`) |
+| Colours, fonts, components or motion | 04 (and `src/styles/themes.css`) |
 | A Sanity schema, Stripe metadata, stored data or who has access | 05 (and `/privacy` if client data changes) |
 | Build order, a finished task, or a new blocker | 06 |
 

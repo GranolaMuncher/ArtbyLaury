@@ -73,35 +73,15 @@ export interface SiteSettings {
   mailingListText?: string;
 }
 
-export type RoomPreset = 'skylight' | 'grand' | 'fluorescent';
-
-export interface GallerySpace {
-  preset: RoomPreset;
-  wallColor?: string;
-  floor?: 'pale' | 'raw' | 'oak';
-  light?: 'neutral' | 'cool' | 'warm';
-}
-
-export type SceneTransition = 'straight' | 'turnLeft' | 'turnRight' | 'aroundWall' | 'newRoom';
-export type SceneWall = 'ahead' | 'left' | 'right' | 'freestanding' | 'backOfWall';
-
-export interface WalkthroughScene {
-  _key: string;
-  transition: SceneTransition;
-  wall?: SceneWall;
-  visitors?: boolean;
-  artwork: Artwork;
-}
-
 export interface Collection {
   _id: string;
   title: string;
   slug: string;
+  subtitle?: string;
   year?: string;
   intro?: string;
   coverImage?: SanityImage;
-  space?: GallerySpace;
-  scenes: WalkthroughScene[];
+  artworks: Artwork[];
 }
 
 export interface ArtistProfile {

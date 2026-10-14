@@ -1,97 +1,154 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroVideo from '../components/HeroVideo.astro';
+import FeatureHero from '../components/FeatureHero.astro';
+import ArtworkFeature from '../components/ArtworkFeature.astro';
 import ArtworkCard from '../components/ArtworkCard.astro';
-import ArtImage from '../components/ArtImage.astro';
-import GalleryWalk from '../components/walk/GalleryWalk.astro';
-import { getCollection, getCollections, getFeaturedArtworks, getSiteSettings } from '../lib/sanity';
-import { imageUrl } from '../lib/image';
-import { PUBLIC_HERO_VIDEO_URL, PUBLIC_HERO_POSTER_URL } from 'astro:env/server';
+import StepCloser from '../components/StepCloser.astro';
+import { getArtworks, getCollection, getCollections, getExhibitions, getSiteSettings } from '../lib/sanity';
+import { printsOnOffer } from '../lib/types';
+import { formatExhibitionDate } from '../lib/format';
 
-const [featured, settings] = await Promise.all([getFeaturedArtworks(4), getSiteSettings()]);
+const [settings, artworks, exhibitions] = await Promise.all([getSiteSettings(), getArtworks(), getExhibitions()]);
 
-// Home opens straight into the gallery: the chosen collection, else the first one.
-const walkCollection = settings.featuredCollection
+// "Now showing": the collection chosen in Site settings, else the first one.
+const now = settings.featuredCollection
   ? await getCollection(settings.featuredCollection)
   : (await getCollections())[0];
-const showWalk = !!walkCollection?.scenes?.length;
 
-// Sanity "Site settings" wins; env vars are the fallback.
-const heroVideo = settings.heroVideoUrl || PUBLIC_HERO_VIDEO_URL;
-const heroPoster = imageUrl(settings.heroPoster, 2000) || PUBLIC_HERO_POSTER_URL;
-const [lead, ...rest] = featured;
+const highlights = (now?.artworks.length ? now.artworks : artworks.filter((a) => a.featured)).slice(0, 3);
+const heroImage = now?.coverImage ?? highlights[0]?.image ?? artworks[0]?.image;
+const prints = artworks.filter((a) => printsOnOffer(a).length > 0).slice(0, 4);
+
+// Next or most recent show (not education or awards).
+const shows = exhibitions.filter((e) => ['solo', 'group', 'fair'].includes(e.kind));
+const show = shows[0];
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
-<BaseLayout overlayHeader={showWalk ? 'dark' : 'light'}>
+<BaseLayout overlayHeader={heroImage ? 'light' : false}>
   {
-    showWalk ? (
-      <GalleryWalk collection={walkCollection!} />
+    now ? (
+      <FeatureHero
+        image={heroImage}
+        eyebrow="Now showing"
+        title={now.title}
+        subtitle={now.subtitle}
+        meta={[now.year ? String(now.year) : undefined]}
+        link={{ href: `/collections/${now.slug}`, label: 'Enter the collection' }}
+      />
     ) : (
-      <HeroVideo
-        src={heroVideo}
-        poster={heroPoster}
+      <FeatureHero
+        image={heroImage}
         eyebrow="Abstract paintings · California"
-        title="Painted from<br /><em>feeling</em>, not plan."
-        subtitle={settings.heroTagline ?? 'Intuitive works shaped by forests, deserts and the quiet attention of a mindful practice.'}
+        title="Laury"
+        subtitle="Painted from feeling, not plan."
+        link={{ href: '/works', label: 'View works' }}
       />
     )
   }
 
-  <!-- Statement -->
-  <section class="container-gallery py-32 lg:py-48">
-    <div class="grid gap-10 lg:grid-cols-12">
+  <!-- Intro -->
+  <section class="container-gallery py-24 lg:py-36">
+    <div class="grid gap-8 lg:grid-cols-12">
       <p class="label text-muted lg:col-span-3" data-reveal>The practice</p>
-      <blockquote class="lg:col-span-9">
-        <p class="display text-[clamp(2rem,4.4vw,4.25rem)] leading-[1.12]" data-reveal>
-          “I don’t begin with an image. I begin with a feeling — and follow it until the canvas tells me it’s finished.”
+      <div class="lg:col-span-8">
+        <p class="text-[clamp(1.6rem,3vw,2.6rem)] font-light leading-[1.25]" data-reveal>
+          {now?.intro ??
+            'Intuitive abstract paintings shaped by forests, deserts and coastline, and by the quiet attention of a mindful practice.'}
         </p>
-        <a href="/about" class="label link-underline mt-12 inline-block pb-1" data-reveal data-reveal-delay="0.2">
-          About the artist
-        </a>
-      </blockquote>
+        <a href="/about" class="arrow-link mt-8" data-reveal>About the artist</a>
+      </div>
     </div>
   </section>
 
-  <!-- Selected works -->
+  <!-- Works from the collection -->
   {
-    lead && !showWalk && (
-      <section class="container-gallery" aria-labelledby="selected-heading">
-        <div class="mb-14 flex items-end justify-between border-b border-line pb-6" data-reveal>
-          <h2 id="selected-heading" class="text-4xl lg:text-6xl">Selected Works</h2>
-          <a href="/works" class="label link-underline pb-1">View all</a>
-        </div>
+    highlights.length > 0 && (
+      <section class="container-gallery space-y-24 lg:space-y-36" aria-label={now ? `Works from ${now.title}` : 'Selected works'}>
+        {highlights.map((a, i) => (
+          <ArtworkFeature artwork={a} flip={i % 2 === 1} eyebrow={i === 0 ? (now ? now.title : 'Selected works') : undefined} closerId={`home-${a.slug}`} />
+        ))}
+        {now && (
+          <div class="border-t border-line pt-8">
+            <a href={`/collections/${now.slug}`} class="arrow-link">See the whole collection</a>
+          </div>
+        )}
+      </section>
+    )
+  }
 
-        <div class="grid gap-16 lg:grid-cols-12 lg:gap-10">
-          <a href={`/artwork/${lead.slug}`} class="group block lg:col-span-7" data-reveal>
-            <div class="overflow-hidden bg-surface" data-reveal-image transition:name={`art-${lead.slug}`}>
-              <ArtImage
-                image={lead.image}
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                class="h-auto w-full transition-transform duration-[1600ms] ease-gallery group-hover:scale-[1.03]"
-              />
+  <!-- Exhibition -->
+  {
+    show && (
+      <section class="container-gallery mt-32 lg:mt-44" aria-labelledby="show-heading">
+        <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12" data-reveal>
+          <p class="label text-muted lg:col-span-3">Exhibition</p>
+          <div class="lg:col-span-6">
+            <h2 id="show-heading" class="text-4xl font-light italic lg:text-5xl">{show.title}</h2>
+            <div class="mt-4 text-lg font-light leading-snug">
+              <p>{[show.venue, show.city].filter(Boolean).join(', ')}</p>
+              <p class="text-muted">
+                {formatExhibitionDate(show.startDate)}
+                {show.endDate && ` – ${formatExhibitionDate(show.endDate)}`}
+              </p>
             </div>
-            <div class="mt-5 flex items-baseline justify-between">
-              <h3 class="text-2xl lg:text-3xl">{lead.title}</h3>
-              <span class="label text-muted">{lead.year}</span>
-            </div>
-          </a>
-
-          <div class="grid gap-16 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:pt-40" data-reveal-stagger>
-            {rest.slice(0, 2).map((a) => <ArtworkCard artwork={a} sizes="(min-width: 1024px) 40vw, 50vw" />)}
+          </div>
+          <div class="flex items-end lg:col-span-3 lg:justify-end">
+            <a href={show.link ?? '/about#cv'} class="arrow-link">{show.link ? 'View exhibition' : 'Exhibition history'}</a>
           </div>
         </div>
       </section>
     )
   }
 
-  <!-- Commissions -->
-  <section class="container-gallery mt-40">
-    <div class="grid items-center gap-12 border border-line bg-surface/50 px-8 py-20 text-center lg:px-24" data-reveal>
-      <p class="label text-muted">Collectors · Galleries · Commissions</p>
-      <h2 class="mx-auto max-w-3xl text-4xl lg:text-6xl">A painting made for a particular room, or a particular feeling.</h2>
-      <div><a href="/contact?type=commission" class="btn btn-solid">Begin a conversation</a></div>
+  <!-- Prints -->
+  {
+    prints.length > 0 && (
+      <section class="mt-32 bg-surface py-20 lg:mt-44 lg:py-28" aria-labelledby="prints-heading">
+        <div class="container-gallery">
+          <div class="mb-12 flex items-end justify-between gap-6">
+            <div>
+              <p class="label text-muted">Shop</p>
+              <h2 id="prints-heading" class="mt-3 text-4xl lg:text-5xl">Archival prints</h2>
+            </div>
+            <a href="/works?availability=prints" class="arrow-link shrink-0">All prints</a>
+          </div>
+          <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 [&_[data-artwork-card]>a]:bg-canvas" data-reveal-stagger>
+            {prints.map((a) => <ArtworkCard artwork={a} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw" />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Commissions: the one black band -->
+  <section class:list={['bg-ink text-canvas', prints.length === 0 && 'mt-32 lg:mt-44']} aria-labelledby="commission-heading">
+    <div class="container-gallery grid gap-10 py-24 lg:grid-cols-12 lg:py-32">
+      <p class="label opacity-70 lg:col-span-3">Commissions</p>
+      <div class="lg:col-span-8">
+        <h2 id="commission-heading" class="text-4xl lg:text-6xl">A painting made for a particular room, or a particular feeling.</h2>
+        <p class="mt-6 max-w-xl text-lg font-light opacity-80">For collectors, designers and galleries. Tell Laury about the space and what you'd like it to hold.</p>
+        <a href="/contact?type=commission" class="arrow-link mt-8">Begin a conversation</a>
+      </div>
     </div>
   </section>
+
+  <!-- Newsletter -->
+  <section class="bg-surface" aria-labelledby="news-heading">
+    <div class="container-gallery grid gap-8 py-20 lg:grid-cols-12 lg:py-24">
+      <p class="label text-muted lg:col-span-3">Newsletter</p>
+      <div class="lg:col-span-6">
+        <h2 id="news-heading" class="text-3xl lg:text-4xl">{settings.mailingListHeading ?? 'New work, first'}</h2>
+        <p class="mt-4 text-muted">
+          {settings.mailingListText ?? 'Hear about new paintings, collections and exhibitions before anyone else. A few emails a year.'}
+        </p>
+      </div>
+      <div class="flex items-end lg:col-span-3 lg:justify-end">
+        <a href="/contact?type=other" class="arrow-link">Subscribe</a>
+      </div>
+    </div>
+  </section>
+
+  {highlights.map((a) => <StepCloser artwork={a} id={`home-${a.slug}`} />)}
 </BaseLayout>

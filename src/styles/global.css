@@ -12,7 +12,6 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-2: var(--accent-2);
   --color-sold: var(--sold);
-  --color-walnut: var(--walnut);
   --font-display: var(--font-display-family);
   --font-sans: var(--font-body-family);
   --radius-theme: var(--radius);
@@ -36,29 +35,42 @@
   }
   body {
     @apply bg-canvas font-sans text-ink;
-    font-size: 1.0625rem;
-    line-height: 1.7;
+    font-size: 1rem;
+    line-height: 1.6;
   }
   h1, h2, h3, .display {
     font-family: var(--font-display-family);
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
-    line-height: 1.04;
+    line-height: 1.08;
     text-wrap: balance;
   }
+  em, i { font-style: italic; }
   p { text-wrap: pretty; }
   ::selection { background: var(--ink); color: var(--canvas); }
   :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
 }
 
-/* Small, widely tracked uppercase label — catalogue style. */
+/* Small tracked uppercase eyebrow: "NOW SHOWING", "SOLO EXHIBITION". */
 @utility label {
   font-family: var(--font-body-family);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
+}
+
+/* Arrow text link: "→ View exhibition". */
+@utility arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 450;
+  &::before { content: '→'; transition: transform 0.4s var(--ease-gallery); }
+  &:hover::before { transform: translateX(4px); }
+  &:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 }
 
 @utility container-gallery {
@@ -66,10 +78,12 @@
 }
 
 @layer components {
+  /* Small outlined buttons, sentence case (White Cube's "Purchase"). */
   .btn {
-    @apply label inline-flex items-center justify-center gap-3 border border-ink px-8 py-4 transition-colors duration-500;
+    @apply inline-flex items-center justify-center gap-2 border border-ink px-5 py-2.5 text-sm font-medium transition-colors duration-300;
     border-radius: var(--radius);
   }
+  .btn:disabled, .btn[aria-disabled='true'] { @apply cursor-default border-line text-muted hover:bg-transparent hover:text-muted; }
   .btn-solid { @apply border-accent bg-accent text-accent-ink hover:bg-transparent hover:text-accent; }
   .btn-ghost { @apply text-ink hover:bg-ink hover:text-canvas; }
   .link-underline {

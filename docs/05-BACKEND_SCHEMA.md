@@ -1,7 +1,7 @@
 # 05 · Backend schema and data access
 
 Where every kind of data lives, its shape, and who can see it.
-Last updated: 2026-10-12 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
+Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
 
 > **Any change to a Sanity schema, Stripe metadata, a stored field, a third-party service, or who has access updates this file in the same change.** Keep `/privacy` consistent with §1.
 
@@ -38,7 +38,7 @@ Schemas: `studio/schemaTypes/`. Queries: `src/lib/sanity.ts`. Types: `src/lib/ty
 | `slug` | slug | required; URL `/artwork/<slug>` |
 | `year` | number | |
 | `medium` | string | |
-| `width`, `height` | number (in) | required; drives true scale in the walk |
+| `width`, `height` | number (in) | required; shown as real size |
 | `depth` | number (in) | optional |
 | `framed` | object {width, height, depth} | optional, outer size |
 | `description` | text | paragraphs separated by blank lines |
@@ -57,18 +57,14 @@ Schemas: `studio/schemaTypes/`. Queries: `src/lib/sanity.ts`. Types: `src/lib/ty
 | Field | Type | Notes |
 |---|---|---|
 | `title`, `slug` | string, slug | URL `/collections/<slug>` |
+| `subtitle` | string | shown in italic under the title |
 | `year` | string | e.g. "2024–2026" |
-| `intro` | text | entrance text |
-| `coverImage` | image | hub and share preview |
-| `space` | `gallerySpace` | room style |
-| `scenes[]` | `walkthroughScene` | the walk, in order (10–20 stops recommended, warning above 24) |
+| `intro` | text | "About the collection" |
+| `coverImage` | image | full-bleed hero, hub and share preview; falls back to the first work |
+| `artworks[]` | references → artwork (unique) | the works, in the order shown |
 | `orderRank` | number | |
 
-**`gallerySpace`** (object): `preset` (`skylight` \| `grand` \| `fluorescent`), `wallColor` (hex), `floor` (`pale` \| `raw` \| `oak`), `light` (`neutral` \| `cool` \| `warm`).
-
-**`walkthroughScene`** (object): `artwork` → reference, `transition` (`straight` \| `turnLeft` \| `turnRight` \| `aroundWall` \| `newRoom`), `wall` (`ahead` \| `left` \| `right` \| `freestanding` \| `backOfWall`), `visitors` (boolean).
-
-**Planned for the photo-real engine:** a `roomShot` document with the image (16:9 + 9:16), its room preset, its kind (axis / partition / side wall / doorway / back of wall), the **four corner points** of the hanging area, and the wall's real width in inches. Scenes will pick a room shot (or be matched automatically by kind and preset).
+Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`) were removed with the walkthrough, replaced by `artworks[]` and `subtitle`. No migration was needed (no collections existed yet). An artwork's collections are found by reverse reference.
 
 ### `exhibition` (document)
 `title` · `kind` (solo / group / fair / residency / award / education) · `venue` · `city` · `startDate` (YYYY[-MM[-DD]]) · `endDate` · `link` · `featuredArtworks[]` → artwork · `note`.
@@ -77,7 +73,7 @@ Schemas: `studio/schemaTypes/`. Queries: `src/lib/sanity.ts`. Types: `src/lib/ty
 `name` · `portrait` · `statement` · `bio` · `process` · `processImages[]` (+ alt, caption) · `press[]` {title, publication, date, url} · `instagram`.
 
 ### `siteSettings` (single document)
-`featuredCollection` → collection · `contactEmail` · `mailingListHeading` · `mailingListText` · `heroVideoUrl` (studio video, R2) · `heroPoster` · `heroTagline`.
+`featuredCollection` → collection (home "Now showing" hero) · `contactEmail` · `mailingListHeading` · `mailingListText` (home newsletter panel) · `heroVideoUrl` (studio video, R2) · `heroPoster` · `heroTagline`. The hero video fields are not shown on home since 2026-10-14; kept for the studio video on About (`HeroVideo` component).
 
 ## 3. Who can see what (access)
 

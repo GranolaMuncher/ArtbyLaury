@@ -1,7 +1,7 @@
 # 03 · App flow
 
 Every page and how visitors (and admins) move between them.
-Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
+Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
 
 > **Adding, removing or changing a page, route or step means updating this file in the same change.**
 
@@ -11,11 +11,11 @@ Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 
 | Route | Page | Status |
 |---|---|---|
-| `/` | **Home**: opens straight into the featured collection's walkthrough | Live (prototype walk) |
-| `/collections` | Collections hub | Planned |
-| `/collections/[slug]` | **Collection walkthrough** | Live (prototype walk) |
-| *(overlay)* | **Step closer** on any walk stop | Live |
-| `/works` | **Shop grid** with filters (`?filter=available\|archive\|prints`, `?collection=` planned) | Live (partial filters) |
+| `/` | **Home**: full-bleed "Now showing" hero for the featured collection, then editorial sections | Live |
+| `/collections` | **Collections hub** | Live |
+| `/collections/[slug]` | **Collection page** (editorial, like an exhibition page) | Live |
+| *(overlay)* | **Step closer** from any "→ Step closer" link | Live |
+| `/works` | **Shop grid** with filters (`?availability=available\|prints\|archive`, `?collection=<slug>`, `?sort=newest\|price-asc\|price-desc`; old `?filter=` still works) | Live |
 | `/artwork/[slug]` | **Artwork page** | Live |
 | `/about` | About: statement, bio, process, studio video, Exhibition CV, press | Live (draft copy) |
 | `/exhibitions` | Exhibitions page | Planned (CV currently on About) |
@@ -29,68 +29,76 @@ Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `*` | 404: "This wall is empty." | Live |
 
 **Navigation:**
-- **Header:** Laury (home) · Works · About · Contact. *Collections joins when the hub exists.*
-- **Footer:** nav, Instagram, policies, ©.
+- **Header:** Works · Collections — **LAURY** (home, centred) — About · Contact. Phone: wordmark + Menu.
+- **Footer:** wordmark and line; columns Explore, Collect, Studio, Newsletter; policies and ©.
 
 ## 2. Main journey
 
 ```mermaid
 flowchart LR
-  A[Home: walk opens] --> B{Scroll}
-  B --> C[Stop: painting on the wall + wall label]
-  C -->|Step closer| D[Full view: zoom, description, actions]
-  D -->|Back to the gallery| C
-  C -->|keep scrolling| E[Dissolve → next piece → its room]
-  E --> C
-  C -->|View as grid| F[/works shop grid/]
+  A[Home: Now showing hero] -->|Enter the collection| B[/collections/slug/]
+  A -->|Step closer on a featured work| D
+  B -->|Step closer| D[Full view: zoom, description, actions]
+  D -->|Back| B
+  B -->|View as grid| F[/works?collection=slug/]
+  A -->|All prints| F
+  F --> K[/artwork/slug/]
+  B -->|View work| K
   D -->|Buy original / Order a print| G[Stripe Checkout]
+  K --> G
   G -->|paid| H[/checkout/success/]
   G -->|cancel| I[/artwork/slug?checkout=cancelled/]
   D -->|Inquire| J[/contact?type=…/]
-  F --> K[/artwork/slug/] --> G
 ```
 
 ## 3. Pages
 
 ### Home `/`
-- **Purpose:** the first impression is the gallery itself.
-- **Shows:** the walkthrough of the collection set in Sanity **Site settings → Homepage collection** (or the first collection). The entrance overlay shows the collection title, year, intro and "Scroll to walk in".
-- **After the walk:** a short statement, a link to the shop, and a commissions invitation.
-- **No collection yet:** falls back to the studio video hero, statement and selected works.
+- **Purpose:** a gallery front page: what's on now, and a way into everything else.
+- **Sections, in order:**
+  1. **Feature hero:** cover of the collection set in Sanity **Site settings → Homepage collection** (or the first collection). "NOW SHOWING", title, *subtitle*, year, "→ Enter the collection".
+  2. **Intro:** the collection's intro (or a studio line) + "→ About the artist".
+  3. **Featured works:** up to three works from that collection as alternating editorial blocks, each with "→ Step closer" and "→ View work"; then "→ See the whole collection".
+  4. **Exhibition:** the latest show (*Child's Play*, Mountain View, September 2026) with "→ View exhibition" (its link) or "→ Exhibition history" (About CV).
+  5. **Archival prints:** pale grey panel with up to four catalogue cards; "→ All prints" → `/works?availability=prints`.
+  6. **Commissions:** the black band; "→ Begin a conversation" → `/contact?type=commission`.
+  7. **Newsletter:** grey panel; "→ Subscribe" (→ `/contact?type=other` until the mailing list exists).
+- **No collection yet:** the hero uses a featured work and links to Works.
 
-### Collection walkthrough `/collections/[slug]`
-- **Purpose:** walk one collection; the hook toward buying.
-- **Each stop:**
-  - The room image with the painting placed on the wall.
-  - A **wall label** (artist, title, year, medium, size, availability).
-  - A **Step closer** button and a counter ("02 / 05").
-- **Between stops:** walk in → full painting → dissolve → pull back into the next room (photo-real engine), or the prototype's turns.
-- **Exits:** "View as grid" (top right) → `/works?collection=<slug>`; header nav.
-- **States:**
-  - **Reduced motion or no JS:** a vertical scroll of stops.
-  - **Collection not found or empty:** 404.
+### Collections hub `/collections`
+- **Shows:** every collection with works: cover on a grey ground, title, *subtitle*, year · number of works, "→ Enter the collection".
+- **Empty:** "The first collection is on its way."
+
+### Collection page `/collections/[slug]`
+- **Purpose:** one collection presented like an exhibition page; the hook toward buying.
+- **Shows:**
+  - Feature hero: COLLECTION, title, *subtitle*, year, number of works.
+  - "About the collection": the intro.
+  - Every work in the curated order, as alternating editorial blocks (image on grey; *title*, year, medium, size, availability, → Step closer, → View work).
+  - "→ View as grid" (`/works?collection=<slug>`), "→ All collections", then other collections.
+- **States:** collection not found or with no works: 404.
 
 ### Step closer (overlay)
-- **Opens from:** the painting or the "Step closer" button. The image grows from the wall.
+- **Opens from:** "→ Step closer" on a featured work (home or collection page). The image grows from its place on the page.
 - **Shows:**
   - High-res image (tap to zoom 260% and pan).
   - Title, year, medium, dimensions, framed size.
   - Description.
   - **Purchase panel** (see F4 in [01](01-PRODUCT_REQUIREMENTS.md)).
   - "Page for this work" link.
-- **Closes with:** "← Back to the gallery" or Esc. The walk stays at the same scroll position.
+- **Closes with:** "← Back" or Esc. The page stays at the same scroll position.
 
 ### Shop grid `/works`
-- **Purpose:** browse and buy without the walk.
-- **Shows:** a card per piece (image, title, year, availability with red dot).
-- **Filters:** All / Available originals / Archive · Sold / Prints. Planned: collection, size, price.
-- **Behaviour:** filtering animates in place and updates the URL. Empty state: "New works are on their way — please check back soon."
+- **Purpose:** browse and buy everything in one place.
+- **Shows:** a catalogue card per piece (image on grey, *title*, year, availability with red dot, Purchase / Inquire / Prints / Sold) and a count.
+- **Filters:** underlined dropdowns: **Availability** (All works, Available originals, Prints, Sold), **Collection**, **Sort by** (Featured, Newest, Price low→high, high→low; works without a price go last).
+- **Behaviour:** with JS, changes apply instantly and update the URL; without JS, the form submits (`GET /works?...`) and the server filters and sorts. Empty state: "Nothing here just now. New works are on their way."
 
 ### Artwork page `/artwork/[slug]`
 - **Purpose:** the permanent page for one piece (SEO, sharing, direct links).
 - **Shows:**
-  - All images.
-  - Details: year, medium, dimensions, framed size, collections.
+  - All images, each on a grey ground.
+  - Header: LAURY, *title*, year. Details: medium, dimensions, framed size, collections.
   - Description.
   - Purchase panel.
   - More works (same collection first).
@@ -132,7 +140,7 @@ Shipping & Returns, Terms of Sale and Privacy, all in the same layout, each endi
 | Task | Where | Steps |
 |---|---|---|
 | **Add an artwork** | Sanity Studio → Artworks | 1. Title, year, medium, **width / height / depth** (inches), framed size, description. 2. Availability; price or "Price on request". 3. Prints (sizes, prices, Creativehub SKU). 4. Main image (straight-on, colour-accurate) + alt text. 5. Publish. |
-| **Build a collection walk** | Studio → Collections | Title, intro, cover, **Gallery space** (room style), then **The walk**: add stops in order (artwork, how the path arrives, which wall, visitors on/off). Publish. |
+| **Build a collection** | Studio → Collections | Title, *subtitle*, year, intro, cover image (used full-bleed), then **Works**: add artworks in the order to show them. Publish. |
 | **Feature on home** | Studio → Site settings | Pick **Homepage collection**. |
 | **Mark sold offline** | Studio → artwork | Set Original → **Sold**. Online sales do this automatically. |
 | **Exhibitions** | Studio → Exhibition CV | Add an entry: title, section, venue, city, dates, link, featured works. |

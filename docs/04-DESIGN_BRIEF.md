@@ -1,137 +1,122 @@
 # 04 · Design brief
 
 What keeps every screen of artbylaury.com on brand.
-Last updated: 2026-10-12 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · References: `docs/references/` · Room prompts: `docs/ROOM_PROMPTS.md`
+Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
 
-> **Any change to colours, type, components, motion or room art direction updates this file in the same change.** Tokens live in `src/styles/themes.css`; that file and this one must agree.
+> **Any change to colours, type, components or motion updates this file in the same change.** Tokens live in `src/styles/themes.css`; that file and this one must agree.
 
 ---
 
 ## 1. Essence
 
-**A quiet contemporary gallery on a slow weekday.** White walls, generous space, one painting in focus at a time. The work is expressive and colourful; everything around it is calm, precise and restrained, so the paintings carry the colour. It should feel expensive because of its restraint, not decoration.
+**A contemporary gallery's own website.** White pages, one sans typeface, black text, pale grey grounds for the work. The paintings are expressive and colourful; everything around them is calm, precise and restrained, so the paintings carry the colour. It should feel expensive because of its restraint, not decoration.
 
-- **Words that fit:** quiet · considered · luminous · unhurried · precise · warm-human (the voice), cool-white (the space).
+The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bleed hero with text at the bottom left, a centred spaced wordmark, editorial asymmetric layouts, arrow text links, catalogue cards with small outlined buttons, one black band. Nothing is copied: their font (Beausite) is replaced with the free Inter Tight, and no images or text are reused.
+
+- **Words that fit:** quiet · considered · editorial · precise · unhurried.
 - **Words that don't:** template, shop, busy, cute, corporate, therapy-adjacent.
 
 ## 2. Voice and copy
 
 - **Plain and short.** Speak like a gallerist: knowledgeable, never salesy.
 - **Laury in the third person** on the site ("Laury paints…"); the statement can be in her own first person.
-- **Fixed button labels:**
+- **Fixed labels:**
 
 | Action | Label |
 |---|---|
-| Buy an original | **Buy original** |
+| Card action, original buyable | **Purchase** |
+| Card action, original on request | **Inquire** |
+| Card action, original sold but prints offered | **Prints** |
+| Card, nothing to buy | **Sold** (disabled) |
+| Buy an original (artwork page) | **Buy original** |
 | Buy a print | **Order a print** |
 | Original on request | **Inquire about this original** |
 | Sold original | **Inquire about similar work or a commission** |
-| Detail view | **Step closer** / **← Back to the gallery** |
-| Grid exit | **View as grid** |
-| Mailing list | **Hear about new work** |
+| Detail view | **→ Step closer** / **← Back** |
+| Hero link | **→ Enter the collection** |
+| Grid exit from a collection | **→ View as grid** |
+| Mailing list | **→ Subscribe** |
 
 - **Sold** is "Sold", with a red dot. **Not for sale** is "Private collection".
 - **Never:** exclamation marks, "Add to cart" for originals, urgency or scarcity tactics, emoji, any mention of therapy.
 
 ## 3. Colour
 
-One site palette (the rooms vary per collection; the site chrome never does).
-
 | Token | Hex | Use |
 |---|---|---|
-| `--canvas` | `#fbfbfa` | Page background: gallery white, faintly cool |
-| `--surface` | `#f1f1ef` | Image wells, quiet panels (pale concrete) |
-| `--ink` | `#171716` | Text, primary buttons |
-| `--muted` | `#6b6b67` | Secondary text, labels |
-| `--line` | `#e3e3df` | Hairlines, borders |
+| `--canvas` | `#ffffff` | Page background |
+| `--surface` | `#f5f5f3` | Grounds behind artwork images, the prints and newsletter panels |
+| `--ink` | `#000000` | Text, primary buttons, **the one black band** |
+| `--muted` | `#6e6e6e` | Secondary text, labels |
+| `--line` | `#e4e4e2` | Hairlines, borders |
 | `--sold` | `#c8102e` | **Only** the sold red dot. Never used for anything else |
-| `--walnut` | `#3d2b1f` | Box frames |
 
-**Colour comes from the paintings.** No accent colours in the interface.
+- **Colour comes from the paintings.** No accent colours in the interface.
+- **One black band per page at most** (on home: Commissions). Everything else is white or pale grey.
+- On a grey panel, card grounds switch to white so the work still sits on its own ground.
 
 ## 4. Typography
 
-- **Display:** Bodoni Moda (high-contrast Didone; museum catalogue). Titles, artwork names (artwork titles in *italic* on labels).
-- **Body / interface:** Inter Variable.
-- **Labels:** 11 px, uppercase, `0.22em` tracking, `--muted`.
-- **Scale:** hero up to clamp(3.25rem, 9vw, 9.5rem) · page title 3.75–6rem · section 2.25–3.75rem · body 17 px / 1.7.
-- **Pending:** Laury's design research may replace the fonts. Changing them means changing `themes.css` and the Fontsource imports, then updating this section.
+- **One family: Inter Tight Variable** (Fontsource, self-hosted), roman and italic. No serif.
+- **Headings:** weight 300 (light), tracking −0.015em, line-height 1.08. Large and calm rather than bold.
+- **Artwork and collection titles:** *italic*, light.
+- **Labels / eyebrows:** 12 px, weight 500, uppercase, 0.1em tracking, `--muted` (e.g. NOW SHOWING, EXHIBITION).
+- **Wordmark:** LAURY, uppercase, letter-spacing 0.55em, centred.
+- **Body:** 16 px / 1.6. Lead paragraphs: light, clamp(1.6rem, 3vw, 2.6rem).
+- **Pending:** Laury may still pick a different family. Changing it means changing `themes.css` and the Fontsource imports in `BaseLayout.astro`, then this section.
 
 ## 5. Layout
 
 - **Container:** max 96rem, gutters 24 / 40 / 64 px (phone / tablet / desktop).
-- **Space is the luxury:** sections separated by 8–12rem on desktop. Never crowd a painting.
-- **Sharp corners** (`--radius: 0`). Hairline borders. No cards with shadows except functional overlays.
-- **Phones first:** every screen is designed at 390 px wide, then scaled up.
+- **12-column editorial grid:** a narrow label column (3 cols) beside content (8–9 cols); works shown 7 cols wide with details in 3 cols on the other side, alternating down the page.
+- **Space is the luxury:** sections separated by 6–11rem on desktop.
+- **Sharp corners.** Hairline rules between sections. The only shadow is the soft one under a painting on its grey ground (it reads as a work on a wall).
+- **Phones first:** every screen is checked at 390 px wide; everything stacks into one column.
 
 ## 6. Components
 
 | Component | Rule |
 |---|---|
-| **Primary button** | Ink fill, canvas text, uppercase label type; inverts on hover |
-| **Secondary button** | Ink 1 px outline |
-| **Wall label** | Translucent canvas card (88%, slight blur), bottom-left. Order: ARTIST · *Title*, year · medium · size (in) · availability. Never drawn inside the 3D or photo room |
-| **Red dot** | 0.55em circle in `--sold`, before "Sold". Same everywhere: label, card, Step closer, Studio list |
-| **Artwork card** | Image (natural ratio), title (display), year (label), availability (label + dot) |
-| **Step closer** | Full screen, canvas background. Image left (desktop) or top (phone), details right. Sticky top bar with "← Back to the gallery" |
+| **Header** | Nav split either side of the centred wordmark (Works · Collections — LAURY — About · Contact). White text floating over full-bleed heroes, otherwise sticky on white. Phone: wordmark + "Menu" |
+| **Feature hero** | Full-bleed image, 86svh, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link |
+| **Arrow link** | "→ Label", sentence case, underline on hover. The default way to move on |
+| **Button** | Sentence case, 14 px medium, 1 px ink outline; solid ink for the main purchase action; disabled state greyed |
+| **Artwork card** | Square pale-grey ground with the work centred and lightly shadowed; below: *italic title*, year, availability (red dot when sold); small outlined action on the right |
+| **Artwork feature** | Large work on a grey ground + details column (eyebrow, *title*, year, medium, size, availability, → Step closer, → View work), alternating sides |
+| **Red dot** | 0.55em circle in `--sold`, before "Sold". Same everywhere: card, feature, Step closer, Studio list |
+| **Filters** | Underlined dropdowns (Availability, Collection, Sort by) with a thin chevron; no chips |
+| **Step closer** | Full-screen dialog on white: image on grey ground left (desktop) or top (phone), details right, top bar "← Back" and "→ Page for this work". Tap to zoom |
 | **Forms** | Underline fields, label above, chip selectors for types |
-| **Focus** | 1 px ink outline, 4 px offset |
+| **Focus** | 2 px ink outline, offset |
 
-## 7. Gallery walkthrough art direction (F1)
+## 7. Motion
 
-### The rooms
-Photo-real, from the reference set (`docs/references/`):
-
-| Room | Defining features | Best for |
-|---|---|---|
-| **Skylight hall** (default) | Pitched glass skylight between white beams; soft, even daylight; freestanding white partitions; pale polished concrete | Main collections |
-| **Grand hall** | Very high ceiling, curved soffits with track lights, clerestory glazing, raw concrete with joints, doorway at the far end | Flagship, few very large pieces |
-| **Fluorescent room** | Lower ceiling, grid of louvred tubes, flat bright light | Studies, small works, quiet collections |
-
-- **Light is even and from above.** No spotlight drama, no hard shadows. Floor reflections soft and diffuse.
-- **Room images must be empty:** no art, frames, text or logos baked in. Laury's paintings are placed in code.
-- **Never use the reference photos themselves** (third-party) on the site.
-
-### Paintings in the room
-- **Dark walnut box frames** with visible depth, and a soft contact shadow on the wall.
-- **True relative scale:** a 60 in canvas and an 11 in study must read as different sizes. Small works hang alone on big walls; that contrast is the drama.
-- **One piece in focus at a time.** Nothing competes with it.
-
-### Visitors
-- Two or three at most, seen **from behind**, standing or drifting slowly; muted clothing.
-- **Never in front of the painting in focus.**
-
-### Motion
-| Moment | Feel | Timing guide |
-|---|---|---|
-| Walk in | Slow, steady push toward the piece | about 1 screen of scroll per stop |
-| Full painting | Brief hold so the brushwork reads | about 0.3 screen |
-| Dissolve | Soft mist or paint, never flashy | about 0.6 screen |
-| Pull back | Reveal the next room calmly | about 0.6 screen |
-| Step closer opening | Image grows from the wall | 0.7 s, power3.out |
-
-- **Scroll drives everything** (scrubbed, never autoplaying).
-- **Reduced motion:** no camera moves; a calm vertical scroll of stops.
+- **Minimal.** Content fades in with a 12 px rise over 0.8 s when first scrolled into view; lists stagger by 0.06 s.
+- **No parallax, no image wipes, no scroll-driven scenes.** (The gallery walkthrough was removed on 2026-10-14.)
+- Step closer: the image grows from its place on the page (0.75 s, power3.out).
+- Card hover: the image scales to 1.02.
+- **Reduced motion** or motion off: no animation at all.
 
 ## 8. Imagery standards
 
-- **Artwork photography:** straight-on, evenly lit, colour-accurate (the Scale Up Art photos), at the highest resolution available.
+- **Artwork photography:** straight-on, evenly lit, colour-accurate (the Scale Up Art photos), at the highest resolution available, cropped to the canvas edge (the grey ground supplies the "wall").
 - **Every image has alt text** describing the work (colour, mark-making, mood).
-- **Process and studio images:** natural light, documentary rather than staged.
+- **Collection cover images:** may be an installation or detail shot; used full-bleed in the hero, so they need to work with white text at the bottom left.
+- **Never use `docs/references/` photos** (third-party) on the site.
 
 ## 9. Do and don't
 
 **Do:**
-- Lots of white.
-- One focal point per screen.
+- Lots of white; pale grey grounds for the work.
 - Italic titles.
+- Arrow links.
 - A red dot for sold work.
 - Real sizes.
 - Quiet motion.
 
 **Don't:**
-- Coloured buttons or backgrounds.
-- Drop-shadowed cards.
+- Coloured buttons or backgrounds (black band aside).
+- Serif or decorative fonts.
 - Rounded corners.
 - Badges like "SALE" or "Only 1 left!".
 - Pop-ups on arrival.

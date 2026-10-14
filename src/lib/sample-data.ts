@@ -70,22 +70,26 @@ export const sampleArtworks: Artwork[] = [
 
 const byId = (id: string) => sampleArtworks.find((a) => a._id === id)!;
 
-/** A five-stop sample walk in the Skylight hall (placeholder until real collections exist). */
+/** Sample collections (placeholders until real ones exist in Sanity). */
 export const sampleCollections: Collection[] = [
   {
     _id: 'c1',
     title: 'California Light',
     slug: 'california-light',
+    subtitle: 'Forests, deserts and coastline',
     year: '2024–2026',
-    intro: 'Forests, deserts and coastline, remembered as feeling rather than view. Placeholder collection — create real ones in Sanity Studio.',
-    space: { preset: 'skylight', floor: 'pale', light: 'neutral' },
-    scenes: [
-      { _key: 'k1', transition: 'straight', wall: 'freestanding', artwork: byId('s3') },
-      { _key: 'k2', transition: 'turnRight', wall: 'right', visitors: true, artwork: byId('s1') },
-      { _key: 'k3', transition: 'aroundWall', wall: 'freestanding', artwork: byId('s7') },
-      { _key: 'k4', transition: 'aroundWall', wall: 'backOfWall', artwork: byId('s2') },
-      { _key: 'k5', transition: 'newRoom', wall: 'ahead', visitors: true, artwork: byId('s5') },
-    ],
+    intro:
+      'Landscapes remembered as feeling rather than view: fog over the coast, heat in the high desert, the hush under the redwoods. Placeholder collection — create real ones in Sanity Studio.',
+    artworks: ['s3', 's1', 's6', 's2', 's5', 's8'].map(byId),
+  },
+  {
+    _id: 'c2',
+    title: "Child's Play",
+    slug: 'childs-play',
+    subtitle: 'Studies in colour and freedom',
+    year: '2026',
+    intro: 'Small, quick works made with the freedom of a child at play. Placeholder collection.',
+    artworks: ['s7', 's4'].map(byId),
   },
 ];
 

@@ -1,5 +1,7 @@
 # Gallery walkthrough brief: audit (step 1)
 
+> **Historical (2026-10-14).** The walkthrough this audit planned for was removed; the site now uses editorial collection pages. See [06 Implementation plan](06-IMPLEMENTATION_PLAN.md).
+
 2026-10-11. Compares the current site with the gallery walkthrough brief. **No code was changed for this audit.**
 
 Key fact: Sanity currently holds **0 artworks** (1 exhibition entry, 1 site settings document). Schema changes made **before the Scale Up Art photos are entered** need no data migration.

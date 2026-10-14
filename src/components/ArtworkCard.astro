@@ -1,6 +1,10 @@
 ---
+/**
+ * Catalogue card (White Cube style): the work on a pale ground, then title,
+ * year and price or availability, with a small outlined action on the right.
+ */
 import type { Artwork } from '../lib/types';
-import { filterKeysFor } from '../lib/types';
+import { filterKeysFor, originalBuyable, printsOnOffer } from '../lib/types';
 import { availabilityLabel } from '../lib/availability';
 import ArtImage from './ArtImage.astro';
 import RedDot from './RedDot.astro';
@@ -11,29 +15,51 @@ interface Props {
   priority?: boolean;
 }
 
-const { artwork, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', priority } = Astro.props;
-const a = artwork;
-
+const { artwork: a, sizes = '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw', priority } = Astro.props;
 const status = availabilityLabel(a);
+const href = `/artwork/${a.slug}`;
+const action = originalBuyable(a)
+  ? 'Purchase'
+  : a.status === 'available'
+    ? 'Inquire'
+    : printsOnOffer(a).length
+      ? 'Prints'
+      : undefined;
 ---
 
-<article class="group" data-artwork-card data-filters={filterKeysFor(a).join(' ')}>
-  <a href={`/artwork/${a.slug}`} class="block" aria-label={a.title}>
-    <div class="relative overflow-hidden bg-surface" transition:name={`art-${a.slug}`}>
+<article
+  class="group"
+  data-artwork-card
+  data-filters={filterKeysFor(a).join(' ')}
+  data-collections={(a.collections ?? []).map((c) => c.slug).join(' ')}
+  data-price={a.price ?? ''}
+  data-year={a.year ?? ''}
+>
+  <a href={href} class="block bg-surface p-[9%]" aria-label={a.title}>
+    <div class="relative flex aspect-square items-center justify-center" transition:name={`art-${a.slug}`}>
       <ArtImage
         image={a.image}
         sizes={sizes}
         priority={priority}
-        class="h-auto w-full transition-transform duration-[1600ms] ease-gallery group-hover:scale-[1.03]"
+        class="max-h-full w-auto max-w-full object-contain shadow-[0_8px_18px_rgb(0_0_0/0.12)] transition-transform duration-700 ease-gallery group-hover:scale-[1.02]"
       />
     </div>
-    <div class="mt-5 flex items-baseline justify-between gap-6">
-      <h3 class="text-xl lg:text-2xl">{a.title}</h3>
-      {a.year && <span class="label shrink-0 text-muted">{a.year}</span>}
-    </div>
-    <p class="label mt-2 flex items-center gap-2 text-muted">
-      {status.soldDot && <RedDot />}
-      <span>{status.text}</span>
-    </p>
   </a>
+  <div class="mt-4 flex items-start justify-between gap-4">
+    <div class="min-w-0 text-sm leading-snug">
+      <h3 class="truncate text-[0.95rem] font-normal italic tracking-normal"><a href={href}>{a.title}</a></h3>
+      {a.year && <p class="text-muted">{a.year}</p>}
+      <p class="mt-2 flex items-center gap-2">
+        {status.soldDot && <RedDot />}
+        <span>{status.text}</span>
+      </p>
+    </div>
+    {
+      action ? (
+        <a href={href} class="btn shrink-0 px-4 py-2 hover:bg-ink hover:text-canvas">{action}</a>
+      ) : (
+        <span class="btn shrink-0 px-4 py-2" aria-disabled="true">Sold</span>
+      )
+    }
+  </div>
 </article>
