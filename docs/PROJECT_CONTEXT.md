@@ -165,7 +165,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | **Commissions** | Deposit, non-refundable once work starts |
 | **Copyright** | Stays with Laury |
 | **Governing law** | California |
-| **Sales tax** | Not collected yet (see §9) |
+| **Sales tax** | Not collected yet (see §9). Checkout supports Stripe Tax behind `STRIPE_AUTOMATIC_TAX=on` (2026-10-14) |
 
 ## 9. Open items
 
@@ -176,7 +176,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 | Laury's design choice (theme and animation) | Set `design` in `src/config/site.ts` |
 | Laury's About text, degree/school, *Child's Play* venue, portrait | Update `src/pages/about.astro` and Sanity CV entries |
 | Process video | Compress with the `ffmpeg` command in the README, upload to R2, paste the URL into Sanity Site settings |
-| Accountant on a California seller's permit | Add the registration in Stripe Tax; add `automatic_tax` to checkout |
+| Accountant on a California seller's permit | Laury applies to the CDTFA; add the registration in Stripe → Tax → Locations (live); set `STRIPE_AUTOMATIC_TAX=on` (code is ready) |
 | Real print prices | Must cover Creativehub cost, shipping and margin (current prices are placeholders) |
 | Optional | Stripe branding colours (`#1d1b18` / `#f8f4ec`); Stripe receipt emails; Stripe Climate (skipped) |
 
@@ -199,9 +199,10 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
    - copy the live secret key, then `npx wrangler secret put STRIPE_SECRET_KEY`
    - create a live webhook to `https://artbylaury.com/api/stripe-webhook` with the same two events, then `npx wrangler secret put STRIPE_WEBHOOK_SECRET`
 3. Turn on Stripe **Customer emails → Successful payments**.
-4. Remove the build variable `PUBLIC_SHOW_DESIGN_PANEL`, or keep it: it only affects workers.dev.
-5. Place one small real purchase and refund it, to confirm the live flow.
-6. Take down the art page on laurymonk.com and point people to artbylaury.com.
+4. Sales tax (if the accountant confirms the permit): live Stripe → **Tax → Settings** (head office address, General – Tangible Goods, tax behavior Exclusive) → **Tax → Locations → Add registration** (California, permit number) → `npx wrangler secret put STRIPE_AUTOMATIC_TAX` = `on`. If shipping rates are used, set their tax behavior too.
+5. Remove the build variable `PUBLIC_SHOW_DESIGN_PANEL`, or keep it: it only affects workers.dev.
+6. Place one small real purchase and refund it, to confirm the live flow.
+7. Take down the art page on laurymonk.com and point people to artbylaury.com.
 
 ### Changing fonts or colours
 Edit `src/styles/themes.css` (colour tokens per theme and font families). For new fonts, `npm i @fontsource/<font>` and update the imports in `src/layouts/BaseLayout.astro`.

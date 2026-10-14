@@ -19,6 +19,9 @@ STRIPE_WEBHOOK_SECRET=whsec_...
 # Optional Shipping Rate IDs (Stripe → Product catalogue → Shipping rates)
 STRIPE_SHIPPING_RATE_ORIGINALS=
 STRIPE_SHIPPING_RATE_PRINTS=
+# Stripe Tax: "on" adds sales tax at checkout. Needs a head office address in
+# Stripe → Tax → Settings first, and a registration to actually collect tax.
+STRIPE_AUTOMATIC_TAX=
 
 # --- Creativehub (print fulfilment) ---------------------------------------
 CREATIVEHUB_API_KEY=

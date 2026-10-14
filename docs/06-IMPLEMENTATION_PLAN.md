@@ -33,6 +33,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 1. ✅ Shop grid filters: availability, collection, sort by price / newest (2026-10-14). Size filter only if wanted.
 2. Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt.
 3. Stripe test purchase for each availability state (original, print, sold refusal).
+4. 🔄 Stripe Tax: checkout code ready behind `STRIPE_AUTOMATIC_TAX=on`, prices tax-exclusive (2026-10-14). To test: sandbox Tax → Settings head office + a California registration, set the flag, buy with a California address.
 
 ### Phase 7: Pages and content features ⬜
 1. ✅ Collections hub `/collections`; Collections in the nav (2026-10-14).
@@ -65,7 +66,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 
 ### Phase 11: Launch ⬜
 1. Laury approves: design, About copy, policies, prices.
-2. Stripe **live** key + **live** webhook (`https://artbylaury.com/api/stripe-webhook`); receipts on; sales tax decision applied.
+2. Stripe **live** key + **live** webhook (`https://artbylaury.com/api/stripe-webhook`); receipts on; sales tax decision applied (live California registration + `STRIPE_AUTOMATIC_TAX=on`).
 3. One small real purchase and refund.
 4. Remove the art page from laurymonk.com.
 5. Update `PROJECT_CONTEXT.md` and this plan.

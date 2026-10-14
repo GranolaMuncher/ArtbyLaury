@@ -6,7 +6,7 @@
  */
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
-import { STRIPE_SHIPPING_RATE_ORIGINALS, STRIPE_SHIPPING_RATE_PRINTS } from 'astro:env/server';
+import { STRIPE_SHIPPING_RATE_ORIGINALS, STRIPE_SHIPPING_RATE_PRINTS, STRIPE_AUTOMATIC_TAX } from 'astro:env/server';
 import { getArtwork, sanityConfigured } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 import { getStripe, type OrderMetadata } from '../../lib/stripe';
@@ -20,6 +20,10 @@ const ORIGINAL_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCol
 const PRINT_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] = [
   'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'CH', 'AT',
 ];
+
+// Stripe Tax. Off until Tax → Settings has a head office address (Checkout
+// errors without it) and a registration is Collecting (otherwise tax is $0).
+const automaticTax = STRIPE_AUTOMATIC_TAX === 'on';
 
 export const POST: APIRoute = async ({ request, url, redirect }) => {
   const form = await request.formData();
@@ -54,6 +58,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       quantity: 1,
       price_data: {
         currency: 'usd',
+        tax_behavior: 'exclusive', // sales tax is added on top of the listed price
         unit_amount: Math.round(artwork.price! * 100),
         product_data: {
           name: artwork.title,
@@ -72,6 +77,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       quantity: 1,
       price_data: {
         currency: 'usd',
+        tax_behavior: 'exclusive', // sales tax is added on top of the listed price
         unit_amount: Math.round(variant.price * 100),
         product_data: { name: `${artwork.title} — Print`, description: variant.label, images },
       },
@@ -98,6 +104,7 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
       shipping_address_collection: { allowed_countries: countries },
       shipping_options: shippingRate ? [{ shipping_rate: shippingRate }] : undefined,
       phone_number_collection: { enabled: true },
+      automatic_tax: { enabled: automaticTax },
       billing_address_collection: 'auto',
       // Short expiry limits the window in which two buyers race for an original.
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
