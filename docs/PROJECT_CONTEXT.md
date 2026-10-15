@@ -240,7 +240,7 @@ In person, tax is due where the sale happens, and Stripe only charges it in stat
 1. Stripe Dashboard → **Payments** → the payment → **Refund**. Choose full or partial and a reason. The money goes back to the buyer's card in 5–10 business days. Stripe keeps its processing fee.
 2. Sales tax: a full refund returns the tax too, and Stripe Tax reports net it off. For a partial refund, Stripe reverses tax in proportion.
 3. **Originals:** the website does not react to refunds. If the piece is coming back and is for sale again: Studio → the artwork → status **Available** → publish.
-4. **Prints:** if the order already went to Creativehub, cancel it there too. Damage claims go from buyers to prints@, which forwards to Creativehub; they reprint, and a refund (only if a reprint isn't possible) is the one Stripe step left for the studio.
+4. **Prints:** if the order already went to Creativehub, cancel it there too. Damage claims come from buyers to prints@ (an alias on the Workspace account); forward each to info@creativehub.io the same day, as their 48-hour window matches ours; they reprint, and a refund (only if a reprint isn't possible) is the one Stripe step left for the studio.
 5. Email the buyer from studio@. Stripe sends its own refund receipt if receipts are on.
 6. Disputes (chargebacks) are separate: Stripe → **Disputes**. Respond with the receipt, tracking and photos before the deadline.
 

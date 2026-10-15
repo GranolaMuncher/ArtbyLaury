@@ -7,7 +7,7 @@ export const site = {
   description:
     'Expressive abstract paintings by Laury, made intuitively from feeling and the forests and deserts of California.',
   email: 'studio@artbylaury.com',
-  // Print claims (damage, faults, lost parcels). Forwards to Creativehub, with a copy to studio@.
+  // Print claims (damage, faults, lost parcels). An alias on the studio's Google Workspace account; claims are passed on to Creativehub.
   printsEmail: 'prints@artbylaury.com',
   location: 'California',
   instagram: 'https://instagram.com/',

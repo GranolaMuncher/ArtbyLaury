@@ -18,7 +18,7 @@ Last updated: 2026-10-15 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Card numbers | **Stripe only** | Yes | Nobody on our side; never touches our servers | Stripe | n/a |
 | Print orders: name, shipping address, phone, email | **Creativehub** (once the API is live; today, entered manually) | Yes | Creativehub account users | Creativehub's retention | Ask Creativehub |
 | Contact and inquiry messages: name, email, message | **Resend** (delivery log) → **Google Workspace** inbox studio@ | Yes | Resend account users; the Workspace user (Laury's account + studio@ alias) | Gmail: until deleted. Resend: their log retention | Delete the email; Resend logs expire |
-| Print claims: buyer email, order reference, photos | Buyer → **prints@artbylaury.com** (Google Workspace) → forwarded to **Creativehub**, copy in studio@ | Yes | Workspace user; Creativehub support | Gmail: until deleted; Creativehub's retention | Delete the email; ask Creativehub |
+| Print claims: buyer email, order reference, photos | Buyer → **prints@artbylaury.com** (alias on the Workspace account) → forwarded by the studio to **Creativehub** | Yes | Workspace user; Creativehub support | Gmail: until deleted; Creativehub's retention | Delete the email; ask Creativehub |
 | Order alerts (buyer, address, items) | Resend → studio@ inbox | Yes | Same as above | Same | Same |
 | Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
 | Mailing list (email, consent time) | **Resend Contacts** (added after the confirm link is clicked) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
