@@ -95,6 +95,9 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 ## 6. Security rules
 
 - **Prices come from Sanity on the server.** The browser never sends prices. Sold or not-for-sale originals are refused at checkout.
+- **Originals accept only instant payment methods** (`allowed_payment_method_types: card, link`, a filter on the dashboard's methods). A delayed method (e.g. ACH bank debit) would complete the checkout unpaid, ending the hold while money is pending, so a second buyer could pay. Prints use whatever the dashboard allows.
+- **No free shipping by accident:** online checkout for an original fails (logged, buyer sees "couldn't be opened") when `STRIPE_SHIPPING_RATE_ORIGINALS` is unset. In-person sales ship nothing and aren't affected. The prints rate stays optional.
+- **Webhook retries are not double sales:** the winning Checkout Session ID is stored on the artwork (`soldSession`); a repeated event for the same session is acknowledged without re-alerting. Only a *different* session for an already-sold original triggers the double-sale alert.
 - **Stripe webhook** signature is verified (`constructEventAsync` + SubtleCrypto). Fulfilment is idempotent: the Creativehub order ID is stored on the PaymentIntent; a double sale of an original emails an alert.
 - **Form POSTs** pass Astro's same-origin check (`Origin` header required). The contact form adds a honeypot and a minimum fill time.
 - **Secrets** live only in Cloudflare runtime secrets and the local `.dev.vars`. Never in the repo, chat or docs.

@@ -44,21 +44,36 @@ const saleTerms = (kind: 'original' | 'print', inPerson: boolean) =>
     : `Final sale; made to order. Report damage within 48 hours of the carrier’s delivery time to ${site.printsEmail} for a free replacement.`;
 
 /**
+ * Originals take only payments that confirm at once (cards, including Apple
+ * Pay and Google Pay, and Link). A delayed method such as a bank debit would
+ * end the checkout, and with it the hold, while the money is still pending,
+ * letting a second buyer pay for the same piece.
+ */
+const INSTANT_METHODS: Stripe.Checkout.SessionCreateParams.AllowedPaymentMethodType[] = ['card', 'link'];
+
+/**
  * The terms tick-box needs a Terms of Service URL in the Stripe dashboard
  * (Settings → Business → Public details). Without one Stripe refuses the
  * session, so fall back to the terms text alone rather than block the sale.
  */
-async function createSession(stripe: Stripe, params: Stripe.Checkout.SessionCreateParams, fallbackMessage: string) {
+async function createSession(
+  stripe: Stripe,
+  params: Stripe.Checkout.SessionCreateParams,
+  fallbackMessage: string,
+): Promise<Stripe.Checkout.Session> {
   try {
     return await stripe.checkout.sessions.create(params);
   } catch (err) {
-    if (!/terms of service/i.test((err as { message?: string }).message ?? '')) throw err;
-    console.error('[checkout] Terms tick-box unavailable: set the Terms of Service URL in Stripe → Settings → Public details.', err);
-    return stripe.checkout.sessions.create({
-      ...params,
-      consent_collection: undefined,
-      custom_text: { submit: { message: fallbackMessage } },
-    });
+    const message = (err as { message?: string }).message ?? '';
+    if (params.consent_collection && /terms of service/i.test(message)) {
+      console.error('[checkout] Terms tick-box unavailable: set the Terms of Service URL in Stripe → Settings → Public details.', err);
+      return createSession(
+        stripe,
+        { ...params, consent_collection: undefined, custom_text: { submit: { message: fallbackMessage } } },
+        fallbackMessage,
+      );
+    }
+    throw err;
   }
 }
 
@@ -93,6 +108,11 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
 
   if (kind === 'original') {
     if (!originalBuyable(artwork)) return back('unavailable');
+    // Never ship an original free by accident (in person, nothing is shipped).
+    if (!venue && !STRIPE_SHIPPING_RATE_ORIGINALS) {
+      console.error('[checkout] STRIPE_SHIPPING_RATE_ORIGINALS is not set: originals can’t be sold online until it is.');
+      return back('error');
+    }
     try {
       const mine = readHold(cookies);
       const open = await openCheckoutsFor(stripe, artwork._id);
@@ -168,6 +188,8 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
     const params: Stripe.Checkout.SessionCreateParams = {
       mode: 'payment',
       line_items: [lineItem],
+      // A filter on the methods switched on in the dashboard (Link is skipped if it's off).
+      allowed_payment_method_types: kind === 'original' ? INSTANT_METHODS : undefined,
       metadata: Object.fromEntries(Object.entries(metadata).filter(([, v]) => v !== undefined)) as Record<string, string>,
       payment_intent_data: { metadata: { slug, kind: metadata.kind } },
       customer: customer?.id,

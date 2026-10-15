@@ -51,6 +51,7 @@ Schemas: `studio/schemaTypes/`. Queries: `src/lib/sanity.ts`. Types: `src/lib/ty
 | `saleMode` | `buy` \| `inquire` | only when available |
 | `price` | number (USD, whole) | original; required for `buy` |
 | `soldAt` | datetime | read-only, set by webhook |
+| `soldSession` | string | read-only, set by webhook: the Stripe Checkout Session ID (`cs_…`) that bought the original. Not personal data; tells a repeated Stripe event from a second buyer |
 | `hasPrints` | boolean | |
 | `printVariants[]` | {`_key`, `label`, `price`, `creativehubSku`} | each size is a separate Stripe line item |
 | `image` | image (+ `alt`, hotspot, LQIP, palette) | required |
@@ -135,7 +136,7 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 ## 5. Data flows
 
 - **Purchase:** browser → `/api/checkout` (Sanity, uncached read) → Stripe Checkout → Stripe webhook → `/api/stripe-webhook`. The webhook then:
-  - **Original:** Sanity `status: sold` + `soldAt`.
+  - **Original:** Sanity `status: sold` + `soldAt` + `soldSession` (Checkout Session ID only).
   - **Print:** Creativehub order (or manual email).
   - **Always:** Resend alert → studio@.
   - **Then:** Resend order confirmation → buyer (not for a double-sold original).

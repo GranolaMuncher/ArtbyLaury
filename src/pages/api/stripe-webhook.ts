@@ -164,20 +164,34 @@ async function fulfilPrint(stripe: Stripe, session: Stripe.Checkout.Session, met
   );
 }
 
-/** Marks the original sold. Returns false if it had already sold (a double sale). */
+/**
+ * Marks the original sold. Returns false if another checkout had already
+ * bought it (a double sale). Stripe can deliver the same event more than once,
+ * so the winning checkout is recorded: a repeat for it is not a double sale.
+ */
 async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetadata): Promise<boolean> {
   const client = SANITY_WRITE_TOKEN ? freshClient(SANITY_WRITE_TOKEN) : null;
   let note = '<p><strong>Sanity write token not set — mark this work as sold in the Studio.</strong></p>';
   let firstSale = true;
 
   if (client) {
-    const current = await client.fetch<{ status?: string } | null>('*[_id == $id][0]{ status }', { id: meta.artworkId });
+    const current = await client.fetch<{ status?: string; soldSession?: string } | null>(
+      '*[_id == $id][0]{ status, soldSession }',
+      { id: meta.artworkId },
+    );
+    if (current?.status === 'sold' && current.soldSession === session.id) {
+      // The same sale notified again (a Stripe retry): already recorded and the studio already emailed.
+      return true;
+    }
     if (current?.status === 'sold') {
       // Two buyers completed checkout for the same original. Alert the studio.
       note = '<p><strong>⚠ This original was already marked sold. Please contact this buyer and refund in Stripe. They have not been sent an order confirmation.</strong></p>';
       firstSale = false;
     } else {
-      await client.patch(meta.artworkId).set({ status: 'sold', soldAt: new Date().toISOString() }).commit();
+      await client
+        .patch(meta.artworkId)
+        .set({ status: 'sold', soldAt: new Date().toISOString(), soldSession: session.id })
+        .commit();
       // Keep any unpublished draft in sync, so publishing it later doesn't undo "sold".
       await client
         .patch(`drafts.${meta.artworkId}`)

@@ -126,6 +126,15 @@ export const artwork = defineType({
       readOnly: true,
       hidden: ({ value }) => !value,
     }),
+    defineField({
+      name: 'soldSession',
+      title: 'Sold by Stripe checkout',
+      type: 'string',
+      group: 'sales',
+      readOnly: true,
+      hidden: ({ value }) => !value,
+      description: 'Set automatically by an online sale. Lets the website tell a repeated Stripe notification from a second buyer.',
+    }),
 
     // ---- Prints -------------------------------------------------------------
     defineField({
