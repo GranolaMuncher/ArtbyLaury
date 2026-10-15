@@ -82,9 +82,9 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 ## 5. Page rendering and motion
 
 - **No walkthrough engine.** The scroll-driven gallery walk (CSS-drawn prototype, then the planned photo-real engine) was removed on 2026-10-14; its code (`src/lib/walk.ts`, `src/components/walk/*`, `src/scripts/walk.ts`, `src/styles/walk.css`) is deleted.
-- **Components:** `FeatureHero`, `ArtworkFeature`, `ArtworkCard`, `StepCloser` (`src/components/`). Step closer logic: `src/scripts/step-closer.ts` (dialog, lazy image load, GSAP grow-from-page, tap to zoom); styles in `src/styles/step-closer.css`.
+- **Components:** `FeatureHero`, `ArtworkFeature`, `ArtworkCard`, `StepCloser` (`src/components/`). Step closer logic: `src/scripts/step-closer.ts` (dialog, lazy image load, GSAP grow-from-page, tap to zoom); styles in `src/styles/step-closer.css`. Back-button support for Step closer and View on your wall: `src/scripts/overlay-history.ts` (pushState with `?work=`/`?wall=`; a capture-phase popstate listener runs before Astro's router so overlay-only history entries don't reload the page).
 - **Motion:** `src/scripts/motion.ts` (`data-reveal`, `data-reveal-stagger`), off with reduced motion or `design.motion: false`.
-- **View on your wall:** `ViewOnWall.astro` + `src/scripts/view-on-wall.ts` (dialog; model-viewer imported on open, phones only). Models come from `/api/ar/[slug].glb`, built on request by `src/lib/ar-model.ts` from the image (JPEG, max 2048 px) and dimensions; sample images are read through the `ASSETS` binding (`src/cloudflare.d.ts`).
+- **View on your wall:** `ViewOnWall.astro` + `src/scripts/view-on-wall.ts` (dialog, one per artwork keyed by slug so several can share a page; model-viewer imported on open, phones only). Models come from `/api/ar/[slug].glb`, built on request by `src/lib/ar-model.ts` from the image (JPEG, max 2048 px) and dimensions; sample images are read through the `ASSETS` binding (`src/cloudflare.d.ts`).
 - **Works filters:** server-side filter and sort from the query string (works without JS), with a small inline script that applies them in place and updates the URL.
 
 **Performance budgets** (mid-range phone, 4G):

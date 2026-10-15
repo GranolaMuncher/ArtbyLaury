@@ -2,8 +2,12 @@
  * "View on your wall" dialog (src/components/ViewOnWall.astro). On a phone it
  * loads model-viewer and shows the painting with an "Open camera" button; on
  * a computer it shows the QR code. A visit with ?ar=1 (from the QR code)
- * opens the dialog on arrival.
+ * opens the dialog on arrival. Several can share a page (one per Step
+ * closer), matched by slug: [data-wall-open=<slug>] opens
+ * [data-wall-dialog=<slug>]. While open, the address gains ?wall=<slug> and
+ * the browser's back button closes it (see overlay-history.ts).
  */
+import { registerOverlay, openOverlay } from './overlay-history';
 
 const isPhone = () =>
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -56,7 +60,7 @@ async function showModel(dialog: HTMLDialogElement) {
   box.append(mv);
 }
 
-function open(dialog: HTMLDialogElement) {
+function show(dialog: HTMLDialogElement) {
   const phone = isPhone();
   dialog.querySelector<HTMLElement>('[data-wall-phone]')!.hidden = !phone;
   dialog.querySelector<HTMLElement>('[data-wall-desktop]')!.hidden = phone;
@@ -65,14 +69,19 @@ function open(dialog: HTMLDialogElement) {
 }
 
 document.addEventListener('astro:page-load', () => {
-  const dialog = document.querySelector<HTMLDialogElement>('[data-wall-dialog]');
-  if (!dialog) return;
-  document.querySelector('[data-wall-open]')?.addEventListener('click', () => open(dialog));
-  dialog.querySelector('[data-wall-close]')?.addEventListener('click', () => dialog.close());
-  // A click on the backdrop (outside the panel) closes it.
-  dialog.addEventListener('click', (e) => {
-    const r = dialog.getBoundingClientRect();
-    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  const dialogs = [...document.querySelectorAll<HTMLDialogElement>('[data-wall-dialog]')];
+  dialogs.forEach((dialog) => {
+    const slug = dialog.dataset.wallDialog!;
+    const key = `wall-${slug}`;
+    registerOverlay(key, { dialog, param: 'wall', value: slug, show: () => show(dialog) });
+    document.querySelectorAll(`[data-wall-open="${slug}"]`).forEach((b) => b.addEventListener('click', () => openOverlay(key)));
+    dialog.querySelector('[data-wall-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the backdrop (outside the panel) closes it.
+    dialog.addEventListener('click', (e) => {
+      const r = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+    });
   });
-  if (new URLSearchParams(location.search).get('ar') === '1' && isPhone()) open(dialog);
+  // From the QR code: open straight away on the artwork page (the only one there).
+  if (new URLSearchParams(location.search).get('ar') === '1' && isPhone() && dialogs.length === 1) openOverlay(`wall-${dialogs[0].dataset.wallDialog}`);
 });

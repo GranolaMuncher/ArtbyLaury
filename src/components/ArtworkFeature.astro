@@ -13,7 +13,11 @@ interface Props {
   artwork: Artwork;
   flip?: boolean;
   eyebrow?: string;
-  /** Adds a "Step closer" trigger (needs a matching <StepCloser id=…>). */
+  /**
+   * Adds a "Step closer" trigger (needs a matching <StepCloser id=…>). The image
+   * then opens Step closer too, and "View work" is left out: Step closer links
+   * to the artwork page.
+   */
   closerId?: string;
 }
 
@@ -28,6 +32,7 @@ const size = formatDimensions(a);
     class:list={['block bg-surface p-[7%] lg:col-span-7', flip && 'lg:order-2 lg:col-start-6']}
     aria-label={a.title}
     data-step-closer-image={closerId}
+    data-step-closer={closerId}
   >
     <div class="flex aspect-[4/3] items-center justify-center">
       <ArtImage
@@ -51,7 +56,7 @@ const size = formatDimensions(a);
     </p>
     <div class="mt-6 flex flex-col items-start gap-3">
       {closerId && <button type="button" class="arrow-link" data-step-closer={closerId}>Step closer</button>}
-      <a href={`/artwork/${a.slug}`} class="arrow-link">View work</a>
+      {!closerId && <a href={`/artwork/${a.slug}`} class="arrow-link">View work</a>}
     </div>
   </div>
 </article>

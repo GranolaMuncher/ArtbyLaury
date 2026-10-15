@@ -75,19 +75,20 @@ flowchart LR
 - **Shows:**
   - Feature hero: COLLECTION, title, *subtitle*, year, number of works.
   - "About the collection": the intro.
-  - Every work in the curated order, as alternating editorial blocks (image on grey; *title*, year, medium, size, availability, → Step closer, → View work).
+  - Every work in the curated order, as alternating editorial blocks (image on grey; *title*, year, medium, size, availability, → Step closer; the image opens Step closer too, and Step closer links to the artwork page).
   - "→ View as grid" (`/works?collection=<slug>`), "→ All collections", then other collections.
 - **States:** collection not found or with no works: 404.
 
 ### Step closer (overlay)
-- **Opens from:** "→ Step closer" on a featured work (home or collection page). The image grows from its place on the page.
+- **Opens from:** "→ Step closer" or the image of a featured work (home or collection page); Cmd/Ctrl-click on the image opens the artwork page instead. The image grows from its place on the page. A link with `?work=<slug>` opens it on arrival.
 - **Shows:**
   - High-res image (tap to zoom 260% and pan).
   - Title, year, medium, dimensions, framed size.
+  - **→ View on your wall** (same dialog as the artwork page).
   - Description.
   - **Purchase panel** (see F4 in [01](01-PRODUCT_REQUIREMENTS.md)).
   - "Page for this work" link.
-- **Closes with:** "← Back" or Esc. The page stays at the same scroll position.
+- **Closes with:** "← Back", Esc, or the browser's back button / back swipe (forward reopens it). The page stays at the same scroll position. While open the address carries `?work=<slug>` (and `&wall=<slug>` with View on your wall open on top; back closes that first). Logic: `src/scripts/overlay-history.ts`.
 
 ### Shop grid `/works`
 - **Purpose:** browse and buy everything in one place.

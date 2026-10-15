@@ -1,7 +1,7 @@
 # 04 · Design brief
 
 What keeps every screen of artbylaury.com on brand.
-Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
+Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
 
 > **Any change to colours, type, components or motion updates this file in the same change.** Tokens live in `src/styles/themes.css`; that file and this one must agree.
 
@@ -83,10 +83,10 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 | **Arrow link** | "→ Label", sentence case, underline on hover. The default way to move on |
 | **Button** | Sentence case, 14 px medium, 1 px ink outline; solid ink for the main purchase action; disabled state greyed |
 | **Artwork card** | Square pale-grey ground with the work centred and lightly shadowed; below: *italic title*, year, availability (red dot when sold); small outlined action on the right |
-| **Artwork feature** | Large work on a grey ground + details column (eyebrow, *title*, year, medium, size, availability, → Step closer, → View work), alternating sides |
+| **Artwork feature** | Large work on a grey ground + details column (eyebrow, *title*, year, medium, size, availability, → Step closer; the image also opens Step closer. → View work only when there's no Step closer), alternating sides |
 | **Red dot** | 0.55em circle in `--sold`, before "Sold". Same everywhere: card, feature, Step closer, Studio list |
 | **Filters** | Underlined dropdowns (Availability, Collection, Sort by) with a thin chevron; no chips |
-| **Step closer** | Full-screen dialog on white: image on grey ground left (desktop) or top (phone), details right, top bar "← Back" and "→ Page for this work". Tap to zoom |
+| **Step closer** | Full-screen dialog on white: image on grey ground left (desktop) or top (phone), details right, top bar "← Back" and "→ Page for this work". → View on your wall under the details. Tap to zoom |
 | **Forms** | Underline fields, label above, chip selectors for types |
 | **Focus** | 2 px ink outline, offset |
 

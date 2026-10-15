@@ -49,7 +49,7 @@ Where a work is featured (home, collection pages): *title*, year, medium, dimens
 **Status:** **Live.**
 
 ### F3. Step closer
-"→ Step closer" opens the piece full screen, with a zoomable high-res image, the full description, framed and unframed dimensions, and the purchase actions. Closing it returns to the same spot on the page.
+"→ Step closer" (or a click on the work's image) opens the piece full screen, with a zoomable high-res image, the full description, framed and unframed dimensions, View on your wall and the purchase actions. Closing it, including with the browser's back button or a back swipe, returns to the same spot on the page. While open the address shows `?work=<slug>`, so it can be shared or refreshed.
 **Status:** **Live** (home and collection pages).
 
 ### F4. Availability and sold states
@@ -104,7 +104,7 @@ Signup (email only, with consent wording) stored in **Resend Contacts** owned by
 **Status:** **Built 2026-10-14.** Needs a full-access Resend key to add contacts. Never shared with the therapy practice.
 
 ### F14. View on your wall
-Replaced "View in a room" (the painting drawn above a sofa), removed 2026-10-14. A "View on your wall" link under the details. On a phone it shows the work in 3D and opens the camera (iPhone/iPad Quick Look, Android Scene Viewer or WebXR) with the painting hung on the visitor's wall at its real size (framed size if framed). On a computer it shows a QR code that opens the same thing on the phone. Needs width and height.
+Replaced "View in a room" (the painting drawn above a sofa), removed 2026-10-14. A "View on your wall" link under the details. On a phone it shows the work in 3D and opens the camera (iPhone/iPad Quick Look, Android Scene Viewer or WebXR) with the painting hung on the visitor's wall at its real size (framed size if framed). On a computer it shows a QR code that opens the same thing on the phone. Needs width and height. Also inside each Step closer; the browser's back button closes it (address shows `?wall=<slug>` while open).
 **Status:** **Live on every work (2026-10-14)** after a pilot on Redwood Breath, tested on a phone via the QR code. Known limit: some third-party iPhone browsers (e.g. Arc) don't open Apple's AR viewer; Safari and Chrome do.
 
 ### F15. Policies

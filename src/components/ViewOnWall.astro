@@ -9,7 +9,8 @@
  *
  * The model comes from /api/ar/[slug].glb. model-viewer (with three.js) is
  * loaded only when the dialog opens on a phone. Renders nothing without the
- * artwork's width and height.
+ * artwork's width and height. Used on the artwork page and inside each Step
+ * closer, so several can share a page; each is keyed by the artwork's slug.
  */
 import { renderSVG } from 'uqr';
 import type { Artwork } from '../lib/types';
@@ -29,13 +30,13 @@ const qr = renderSVG(pageUrl, { border: 2, ecc: 'M' });
 {
   a.width && a.height && (
     <>
-      <button type="button" class="arrow-link mt-4" data-wall-open data-umami-event="View on your wall" data-umami-event-artwork={a.slug}>
+      <button type="button" class="arrow-link mt-4" data-wall-open={a.slug} data-umami-event="View on your wall" data-umami-event-artwork={a.slug}>
         View on your wall
       </button>
 
-      <dialog class="wall-view" aria-labelledby="wall-view-title" data-wall-dialog data-model={`/api/ar/${a.slug}.glb`} data-title={a.title}>
+      <dialog class="wall-view" aria-labelledby={`wall-view-title-${a.slug}`} data-wall-dialog={a.slug} data-model={`/api/ar/${a.slug}.glb`} data-title={a.title}>
         <div class="flex items-baseline justify-between gap-6">
-          <h2 id="wall-view-title" class="label">View on your wall</h2>
+          <h2 id={`wall-view-title-${a.slug}`} class="label">View on your wall</h2>
           <button type="button" class="text-sm hover:underline underline-offset-4" data-wall-close>
             Close
           </button>

@@ -1,8 +1,8 @@
 ---
 /**
  * "Step closer": the piece fills the screen with its full description,
- * a zoomable high-resolution image and the same purchase actions as its
- * artwork page. Closing it returns to the same spot on the page.
+ * a zoomable high-resolution image, View on your wall and the same purchase
+ * actions as its artwork page. Closing it returns to the same spot on the page.
  * Open it with any element carrying data-step-closer={id}.
  */
 import '../styles/step-closer.css';
@@ -10,6 +10,7 @@ import type { Artwork } from '../lib/types';
 import { imageSet } from '../lib/image';
 import { formatDimensions } from '../lib/format';
 import PurchasePanel from './PurchasePanel.astro';
+import ViewOnWall from './ViewOnWall.astro';
 
 interface Props {
   artwork: Artwork;
@@ -64,6 +65,7 @@ const details = [
           ))
         }
       </dl>
+      <ViewOnWall artwork={a} />
       {a.description && <div class="mt-8 space-y-4 text-muted">{a.description.split(/\n{2,}/).map((p) => <p>{p}</p>)}</div>}
       <div class="mt-10">
         <PurchasePanel artwork={a} reveal={false} />

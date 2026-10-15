@@ -1,11 +1,15 @@
 /**
  * Step closer: open an artwork's full-screen detail view from anywhere on a
- * page. Triggers carry `data-step-closer="<key>"`; the matching dialog is
- * `#closer-<key>`. The image grows from `[data-step-closer-image="<key>"]`
- * when present. Esc or "Back" closes it and leaves the page where it was.
+ * page. Triggers carry `data-step-closer="<key>"` (a link to the artwork page
+ * works too: a plain click opens the view, a Cmd/Ctrl-click still opens the
+ * page); the matching dialog is `#closer-<key>`. The image grows from
+ * `[data-step-closer-image="<key>"]` when present. Esc, "Back" or the
+ * browser's back button closes it and leaves the page where it was; the
+ * address gains ?work=<key> while it's open (see overlay-history.ts).
  */
 import { gsap } from 'gsap';
 import { motionEnabled } from './motion';
+import { registerOverlay, openOverlay } from './overlay-history';
 
 let cleanups: (() => void)[] = [];
 
@@ -24,29 +28,13 @@ function setup(root: HTMLElement) {
     const target = e.target as HTMLElement;
 
     const opener = target.closest<HTMLElement>('[data-step-closer]');
-    if (opener) {
-      const key = opener.dataset.stepCloser!;
-      const dialog = document.getElementById(`closer-${key}`) as HTMLDialogElement | null;
-      if (!dialog) return;
-      loadImages(dialog.querySelector('.zoom-view')?.parentElement ?? dialog);
-      const from = root.querySelector<HTMLElement>(`[data-step-closer-image="${key}"]`)?.getBoundingClientRect();
-      dialog.showModal();
-      doc.style.overflow = 'hidden';
-      const to = dialog.querySelector<HTMLElement>('[data-closer-image]');
-      if (motionEnabled() && from && to && from.width > 0) {
-        const r = to.getBoundingClientRect();
-        gsap.from(to, {
-          x: from.left - r.left,
-          y: from.top - r.top,
-          scaleX: from.width / r.width,
-          scaleY: from.height / r.height,
-          transformOrigin: '0 0',
-          duration: 0.75,
-          ease: 'power3.out',
-          clearProps: 'transform',
-        });
-        gsap.from(dialog.querySelector('.step-closer-text'), { autoAlpha: 0, y: 16, duration: 0.6, delay: 0.25 });
-      }
+    if (opener && !opener.closest('dialog')) {
+      const me = e as MouseEvent;
+      // Let Cmd/Ctrl/Shift-clicks on the image link open the page as usual.
+      if (opener instanceof HTMLAnchorElement && (me.metaKey || me.ctrlKey || me.shiftKey || me.altKey || me.button !== 0)) return;
+      if (!document.getElementById(`closer-${opener.dataset.stepCloser}`)) return;
+      e.preventDefault();
+      openOverlay(`closer-${opener.dataset.stepCloser}`);
       return;
     }
 
@@ -68,6 +56,10 @@ function setup(root: HTMLElement) {
   };
 
   const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog.step-closer')];
+  dialogs.forEach((dialog) => {
+    const key = dialog.id.replace(/^closer-/, '');
+    registerOverlay(dialog.id, { dialog, param: 'work', value: key, show: () => show(root, dialog, key) });
+  });
   const onClose = (e: Event) => {
     doc.style.overflow = '';
     const zoom = (e.target as HTMLElement).querySelector<HTMLElement>('[data-zoom]');
@@ -84,6 +76,28 @@ function setup(root: HTMLElement) {
     dialogs.forEach((d) => d.removeEventListener('close', onClose));
     doc.style.overflow = '';
   });
+}
+
+function show(root: HTMLElement, dialog: HTMLDialogElement, key: string) {
+  loadImages(dialog.querySelector('.zoom-view')?.parentElement ?? dialog);
+  const from = root.querySelector<HTMLElement>(`[data-step-closer-image="${key}"]`)?.getBoundingClientRect();
+  dialog.showModal();
+  document.documentElement.style.overflow = 'hidden';
+  const to = dialog.querySelector<HTMLElement>('[data-closer-image]');
+  if (motionEnabled() && from && to && from.width > 0 && from.bottom > 0 && from.top < innerHeight) {
+    const r = to.getBoundingClientRect();
+    gsap.from(to, {
+      x: from.left - r.left,
+      y: from.top - r.top,
+      scaleX: from.width / r.width,
+      scaleY: from.height / r.height,
+      transformOrigin: '0 0',
+      duration: 0.75,
+      ease: 'power3.out',
+      clearProps: 'transform',
+    });
+    gsap.from(dialog.querySelector('.step-closer-text'), { autoAlpha: 0, y: 16, duration: 0.6, delay: 0.25 });
+  }
 }
 
 function toggleZoom(box: HTMLElement, e?: MouseEvent) {

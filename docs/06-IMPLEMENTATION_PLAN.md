@@ -45,6 +45,7 @@ Last updated: 2026-10-15 · Related: all docs in this folder
 5. ✅ "View in a room" (2026-10-14): the painting drawn to scale above an 84-inch sofa on the artwork page.
 5b. ✅ "View on your wall" (AR) on every artwork page (2026-10-14), replacing "View in a room" (sofa drawing removed). Piloted on Redwood Breath; AR tested on a phone via the QR code. Arc on iPhone doesn't open the AR viewer.
 5c. ✅ Final-sale return policy (2026-10-15): shown under the Buy buttons, above Pay in Stripe Checkout with a required terms tick-box, and in the order email; prints follow Creativehub's terms with claims to prints@. ✅ Stripe test purchase went through with the tick-box (2026-10-15). ⬜ Live Stripe: set Settings → Public details → Terms of service to `https://artbylaury.com/terms` (needed for the tick-box). ⬜ Creativehub's answer on buyer-forwarded claims.
+5d. ✅ Browser back button closes Step closer and View on your wall (2026-10-15); `?work=`/`?wall=` in the address; View on your wall inside Step closer; the feature image opens Step closer and "View work" is dropped there.
 6. Restyle the remaining pages (About, Contact, policies, 404, checkout success) to the design brief ([04](04-DESIGN_BRIEF.md)). Home, collections, Works and artwork pages are done.
 
 ### Phase 8: Creativehub automation ⏳
