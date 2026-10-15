@@ -42,6 +42,25 @@ const saleTerms = (kind: 'original' | 'print', inPerson: boolean) =>
     ? 'Final sale. Report a work that isn’t as described within 3 days of delivery, and any damage in transit within 48 hours of the carrier’s delivery time (refunded in full).'
     : 'Final sale; made to order. Report damage or a printing fault within 48 hours of the carrier’s delivery time for a free replacement or a full refund.';
 
+/**
+ * The terms tick-box needs a Terms of Service URL in the Stripe dashboard
+ * (Settings → Business → Public details). Without one Stripe refuses the
+ * session, so fall back to the terms text alone rather than block the sale.
+ */
+async function createSession(stripe: Stripe, params: Stripe.Checkout.SessionCreateParams, fallbackMessage: string) {
+  try {
+    return await stripe.checkout.sessions.create(params);
+  } catch (err) {
+    if (!/terms of service/i.test((err as { message?: string }).message ?? '')) throw err;
+    console.error('[checkout] Terms tick-box unavailable: set the Terms of Service URL in Stripe → Settings → Public details.', err);
+    return stripe.checkout.sessions.create({
+      ...params,
+      consent_collection: undefined,
+      custom_text: { submit: { message: fallbackMessage } },
+    });
+  }
+}
+
 export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const form = await request.formData();
   const slug = String(form.get('slug') ?? '');
@@ -144,7 +163,8 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
           })
         : undefined;
 
-    const session = await stripe.checkout.sessions.create({
+    const policies = `[Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy`;
+    const params: Stripe.Checkout.SessionCreateParams = {
       mode: 'payment',
       line_items: [lineItem],
       metadata: Object.fromEntries(Object.entries(metadata).filter(([, v]) => v !== undefined)) as Record<string, string>,
@@ -158,14 +178,23 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       // Short expiry limits the window in which two buyers race for an original.
       expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_MINUTES * 60,
       success_url: `${url.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      // The buyer must tick a box agreeing to the terms before Pay works; Stripe
+      // records the acceptance on the session (evidence if a charge is disputed).
+      consent_collection: { terms_of_service: 'required' },
       custom_text: {
-        submit: {
-          message: `${saleTerms(kind, Boolean(venue))} By completing your purchase you agree to the [Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy.`,
+        submit: { message: saleTerms(kind, Boolean(venue)) },
+        terms_of_service_acceptance: {
+          message: `I understand this is a final sale and agree to the ${policies}.`,
         },
       },
       // Goes through /api/checkout-cancel so backing out releases the hold straight away.
       cancel_url: `${url.origin}/api/checkout-cancel?slug=${encodeURIComponent(slug)}&ref=${ref}`,
-    });
+    };
+    const session = await createSession(
+      stripe,
+      params,
+      `${saleTerms(kind, Boolean(venue))} By completing your purchase you agree to the ${policies}.`,
+    );
     if (!session.url) return back('error');
 
     // Two buyers can click at the same instant. Re-check: the earlier checkout
