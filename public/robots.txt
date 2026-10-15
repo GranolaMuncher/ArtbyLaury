@@ -3,3 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /checkout/
 Disallow: /in-person
+
+Sitemap: https://artbylaury.com/sitemap.xml

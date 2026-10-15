@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { artist, breadcrumbs } from '../lib/structured-data';
 import ExhibitionCV from '../components/ExhibitionCV.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
 import { getExhibitions } from '../lib/sanity';
@@ -14,6 +15,10 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
 ---
 
 <BaseLayout
+  jsonLd={[
+    { '@type': 'ProfilePage', url: 'https://artbylaury.com/about', mainEntity: artist() },
+    breadcrumbs([{ name: 'About', path: '/about' }]),
+  ]}
   title="About"
   description="Laury paints intuitively, guided by feeling, mindfulness and the landscapes of California."
 >

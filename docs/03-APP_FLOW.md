@@ -25,6 +25,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `/in-person` | Turn in-person sales on or off for this device (code + venue). Not linked, noindex | Live |
 | `/api/checkout` | POST → creates a Stripe Checkout Session → 303 to Stripe | Live |
 | `/api/checkout-cancel` | Stripe's back link: ends that checkout (releases an original's hold) → artwork page | Live |
+| `/sitemap.xml` | Every public page for search engines (from Sanity) | Live |
 | `/api/ar/[slug].glb` | The work as a 3D model at real size, for View on your wall | Live |
 | `/api/checkout-release` | POST from the artwork page when the browser's back button leaves Stripe: ends this browser's checkout (releases the hold) | Live |
 | `/api/stripe-webhook` | Stripe → fulfilment (background) | Live |

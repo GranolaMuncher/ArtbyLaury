@@ -24,7 +24,7 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
 | Browser storage | Visitors: only while checking out an original, an `abl_checkout` cookie (a random checkout reference, 31 minutes) so they can release their own hold. Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 31 minutes (checkout); 12 hours (in person) | Turn off at `/in-person` |
 
-**Not collected:** analytics, tracking pixels, ad cookies, accounts or passwords.
+**Not collected (yet):** analytics, tracking pixels, ad cookies, accounts or passwords. Analytics are allowed since 2026-10-14 (see 01 §5a); add a row here and update `/privacy` when the first one is installed.
 
 **Separation:** none of these accounts, lists or inboxes are shared with Laury's therapy practice.
 

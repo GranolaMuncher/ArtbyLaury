@@ -119,7 +119,7 @@ Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase
 
 ### F17. Findability
 A page per piece with title, description, alt text and share image; a sitemap; structured data (VisualArtwork / Product). `noindex` while the site shows sample data or on preview addresses.
-**Status:** **Partial.** No sitemap or structured data yet.
+**Status:** **Built 2026-10-14.** `/sitemap.xml` (listed in `robots.txt`) and JSON-LD: WebSite + Person (home), ProfilePage (About), VisualArtwork + Product with Offer and return policy (artwork pages), CollectionPage (collections), breadcrumbs. ⬜ Submit the sitemap in Google Search Console and Bing Webmaster Tools at launch.
 
 ### F18. Accessibility and comfort
 - Keyboard and screen-reader friendly.
@@ -143,9 +143,12 @@ Link at launch; a live feed later, if wanted (needs a Meta app).
 - A shopping cart for multiple prints (Later; single print checkout for launch).
 - Instagram feed (Later).
 - Accounts or logins for buyers.
-- Analytics or tracking scripts.
 - Shopify or any platform with a monthly fee.
 - Anything linking to the therapy practice.
+
+## 5a. Analytics (allowed since 2026-10-14)
+
+Analytics are allowed on artbylaury.com (accounts separate from the therapy practice). Plan: cookieless analytics first (Umami: traffic sources, top pages, key clicks), Google Search Console and Bing Webmaster Tools; ad pixels (Meta Pixel + Conversions API, GA4 only with Google Ads) about 1–2 months before advertising starts, with consent shown only to EU/UK visitors and a "Your privacy choices" link plus Global Privacy Control for US visitors. Keep the site from feeling tracked: no banner while only cookieless analytics run.
 
 ## 6. Open decisions
 

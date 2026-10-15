@@ -5,6 +5,7 @@ import ArtworkFeature from '../../components/ArtworkFeature.astro';
 import StepCloser from '../../components/StepCloser.astro';
 import { getCollection, getCollections } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
+import { collection as collectionSchema, artist, breadcrumbs } from '../../lib/structured-data';
 
 const { slug } = Astro.params;
 const collection = slug ? await getCollection(slug) : null;
@@ -20,6 +21,14 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
   description={collection.intro ?? `${collection.title}, a collection of paintings by Laury.`}
   image={imageUrl(cover, 1200)}
   overlayHeader="light"
+  jsonLd={[
+    collectionSchema(collection),
+    artist(),
+    breadcrumbs([
+      { name: 'Collections', path: '/collections' },
+      { name: collection.title, path: `/collections/${collection.slug}` },
+    ]),
+  ]}
 >
   <FeatureHero
     image={cover}

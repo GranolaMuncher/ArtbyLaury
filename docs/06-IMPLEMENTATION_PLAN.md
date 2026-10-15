@@ -56,7 +56,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
   5. Enter the SKUs in Sanity.
 
 ### Phase 9: Performance and findability ⬜
-1. Sitemap, structured data (VisualArtwork / Product), share images per collection.
+1. ✅ Sitemap, robots.txt sitemap line, structured data (VisualArtwork / Product, Person, CollectionPage, breadcrumbs); share images per collection already set from the cover (2026-10-14). ⬜ At launch: Search Console (DNS verification in Cloudflare), submit the sitemap, import into Bing Webmaster Tools; run Google's Rich Results Test on an artwork page.
 2. Image tiers audit, lazy loading, font loading, Lighthouse on mobile (target ≥ 90 performance).
 3. Accessibility pass (keyboard, screen reader, contrast).
 

@@ -7,6 +7,7 @@ import ViewOnWall from '../../components/ViewOnWall.astro';
 import { getArtwork, getArtworks } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 import { formatDimensions } from '../../lib/format';
+import { artwork as artworkSchema, artist, breadcrumbs } from '../../lib/structured-data';
 
 const { slug } = Astro.params;
 const artwork = slug ? await getArtwork(slug) : null;
@@ -30,7 +31,19 @@ const details = [
 Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
 ---
 
-<BaseLayout title={artwork.title} description={artwork.description?.slice(0, 155)} image={imageUrl(artwork.image, 1200)}>
+<BaseLayout
+  title={artwork.title}
+  description={artwork.description?.slice(0, 155)}
+  image={imageUrl(artwork.image, 1200)}
+  jsonLd={[
+    artworkSchema(artwork),
+    artist(),
+    breadcrumbs([
+      { name: 'Works', path: '/works' },
+      { name: artwork.title, path: `/artwork/${artwork.slug}` },
+    ]),
+  ]}
+>
   <div class="container-gallery pt-10 lg:pt-16">
     <a href="/works" class="text-sm text-muted hover:text-ink hover:underline underline-offset-4">← All works</a>
   </div>

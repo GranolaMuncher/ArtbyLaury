@@ -21,7 +21,7 @@ if (stripe && sessionId?.startsWith('cs_')) {
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
-<BaseLayout title="Thank you">
+<BaseLayout title="Thank you" noindex>
   <section class="container-gallery flex min-h-[70vh] flex-col items-center justify-center py-32 text-center">
     <p class="label text-muted" data-reveal>Order confirmed</p>
     <h1 class="mt-6 text-6xl lg:text-8xl" data-reveal data-reveal-delay="0.1">

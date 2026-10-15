@@ -27,7 +27,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | AR (View on your wall) | **@google/model-viewer** (with three.js) | 4.2.0 (three 0.182.0), pinned | Loaded only when the dialog opens on a phone. Stay on 4.2.x: 4.3.x logs debug messages to the console |
 | QR codes | **uqr** | 0.1.3 | Rendered on the server as inline SVG |
 
-**Banned:** Shopify or any platform with a monthly fee; analytics or tracking scripts; 3D on page load (three.js or any other 3D engine; the one exception is model-viewer, loaded on demand for View on your wall, approved 2026-10-14); any service shared with the therapy practice.
+**Banned:** Shopify or any platform with a monthly fee; ad trackers without consent handling (analytics are allowed since 2026-10-14; see 01 §5a); 3D on page load (three.js or any other 3D engine; the one exception is model-viewer, loaded on demand for View on your wall, approved 2026-10-14); any service shared with the therapy practice.
 
 ## 2. Hosting and deployment
 
@@ -69,6 +69,7 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
   - Sanity API CDN (`useCdn: true`) for pages.
   - **Uncached** reads (`useCdn: false`) for anything involving money (checkout) or sold status (webhook).
 - **No Sanity project ID** means the site serves `src/lib/sample-data.ts` and is `noindex`.
+- **Search:** `/sitemap.xml` (`src/pages/sitemap.xml.ts`, static pages + every artwork and non-empty collection, 1-hour cache), `public/robots.txt` (points to it; blocks `/api/`, `/checkout/`, `/in-person`). JSON-LD from `src/lib/structured-data.ts` via BaseLayout's `jsonLd` prop; check changes with Google's Rich Results Test. The checkout success page is `noindex`.
 - **Images:** never through Astro's image service (`imageService: 'passthrough'`). Always the Sanity CDN with explicit widths:
 
 | Tier | Widths (px) | Used for |

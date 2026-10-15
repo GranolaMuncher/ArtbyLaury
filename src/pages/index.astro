@@ -5,6 +5,7 @@
  * behind a blurred "Welcome" screen; "Enter" clears the blur.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { artist, website } from '../lib/structured-data';
 import FeatureHero from '../components/FeatureHero.astro';
 import { getSiteSettings } from '../lib/sanity';
 import { site } from '../config/site';
@@ -21,7 +22,7 @@ const welcome = settings.welcomeText ?? `Abstract paintings by ${site.name}`;
 Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
 ---
 
-<BaseLayout overlayHeader="light" footer={false}>
+<BaseLayout overlayHeader="light" footer={false} jsonLd={[website(), artist()]}>
   {
     heroText ? (
       <FeatureHero image={heroImage} full title={site.name} meta={[tagline]} />

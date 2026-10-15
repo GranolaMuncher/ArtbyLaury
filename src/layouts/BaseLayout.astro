@@ -6,6 +6,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { site } from '../config/site';
 import { sanityConfigured } from '../lib/sanity';
+import { toJsonLd } from '../lib/structured-data';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -19,9 +20,11 @@ interface Props {
   footer?: boolean;
   /** Keep this page out of search results. */
   noindex?: boolean;
+  /** schema.org nodes for this page (see src/lib/structured-data.ts). */
+  jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description = site.description, image, overlayHeader = false, footer = true, noindex: noindexPage = false } = Astro.props;
+const { title, description = site.description, image, overlayHeader = false, footer = true, noindex: noindexPage = false, jsonLd } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -51,6 +54,7 @@ const noindex = noindexPage || isPreviewHost || !sanityConfigured;
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd?.length && <script type="application/ld+json" set:html={toJsonLd(jsonLd)} />}
 
     <!-- Mark JS as available (reveal animations only hide content when it is). -->
     <script is:inline>
