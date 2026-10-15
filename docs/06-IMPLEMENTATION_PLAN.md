@@ -54,6 +54,7 @@ Last updated: 2026-10-15 · Related: all docs in this folder
   3. Set `CREATIVEHUB_API_KEY`.
   4. Place one test or promo-covered order.
   5. Enter the SKUs in Sanity.
+  6. Send our order reference (last 10 characters of the Checkout Session ID, as in the buyer's email) as Creativehub's external order reference, so a claim forwarded from prints@ matches their order.
 
 ### Phase 9: Performance and findability ⬜
 1. ✅ Sitemap, robots.txt sitemap line, structured data (VisualArtwork / Product, Person, CollectionPage, breadcrumbs); share images per collection already set from the cover (2026-10-14). ⬜ At launch: Search Console (DNS verification in Cloudflare), submit the sitemap, import into Bing Webmaster Tools; run Google's Rich Results Test on an artwork page.

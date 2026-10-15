@@ -1,5 +1,6 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
 ---
 
 <LegalPage
@@ -104,38 +105,41 @@ import LegalPage from '../components/LegalPage.astro';
 
   <h2>Archival prints</h2>
 
-  <h3>Printing & shipping</h3>
+  <h3>Printing & delivery</h3>
   <p>
-    Prints are produced to order by our fine-art printing partner on museum-grade archival paper. Most are printed
-    and dispatched within <strong>3–5 business days</strong>; delivery time then depends on your location. Tracking
-    details are emailed once your print ships.
+    Each print is made to order for you by our fine-art printing partner, Creativehub (theprintspace), on
+    museum-grade archival paper, and shipped directly from their studio. Most are printed and dispatched within
+    <strong>3–5 business days</strong>; tracking details are emailed when your print ships.
   </p>
   <p>
     Orders shipped outside the United States may be charged import duties or taxes by the destination country. These
     aren't included in our prices and are the buyer's responsibility.
   </p>
 
-  <h3>All prints are final sale</h3>
+  <h3>Final sale</h3>
   <p>
-    Every print is made to order for you, so prints are <strong>final sale</strong> and can't be returned for a change
-    of mind. If you're unsure about size or colour, please <a href="/contact">ask before ordering</a> — we're glad to
-    help.
+    Because every print is made to order, prints can't be returned or exchanged for a change of mind. If you're unsure
+    about size or colour, please <a href="/contact">ask before ordering</a>.
   </p>
 
-  <h3>Damaged or defective prints</h3>
+  <h3>Damaged or faulty prints</h3>
   <p>
-    If your print arrives damaged or with a printing fault, email us within <strong>48 hours of the carrier's delivery
-    time</strong> with clear photos of the outer tube or box, the shipping label and the print. We'll gladly send a
-    complimentary replacement or issue a full refund (including shipping and sales tax) to your original payment
-    method, whichever you prefer. There's no need to send the damaged print back; please recycle it.
+    If your print arrives damaged, email <a href={`mailto:${site.printsEmail}`}>{site.printsEmail}</a> within{' '}
+    <strong>48 hours of the carrier's delivery time</strong>. Include your order reference and clear photos of the outer
+    tube or box, the shipping label and the print. Printing faults should be reported as soon as you notice them.
+  </p>
+  <p>
+    Your claim goes straight to our printer, and a replacement is made and shipped at no cost to you. If a replacement
+    isn't possible, you'll be refunded in full, including shipping and sales tax. There's no need to send the damaged
+    print back; please recycle it.
   </p>
 
-  <h3>Lost prints & delivery address</h3>
+  <h3>Lost prints</h3>
   <p>
-    If your print hasn't arrived by its expected delivery date, or tracking hasn't moved for 5 business days, email us.
-    Once the carrier confirms it's lost, we'll reprint it at no charge or refund you in full, whichever you prefer. A
-    print that can't be delivered because the address given at checkout was incorrect or incomplete isn't covered; we
-    can reprint it to a corrected address at cost.
+    If your print hasn't arrived by its expected delivery date, email{' '}
+    <a href={`mailto:${site.printsEmail}`}>{site.printsEmail}</a> and we'll have it traced. A print the carrier confirms
+    lost is reprinted at no charge. A print that can't be delivered because of an incorrect or incomplete address isn't
+    covered; it can be reprinted to a corrected address at cost.
   </p>
 
   <h2>Colour on screen</h2>

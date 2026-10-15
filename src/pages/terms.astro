@@ -1,5 +1,6 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
 ---
 
 <LegalPage
@@ -25,9 +26,10 @@ import LegalPage from '../components/LegalPage.astro';
   <p>
     Original paintings and made-to-order prints are <strong>final sale</strong> and can't be returned for a change of
     mind. Originals have a 3-day inspection window for a work that isn't as described; anything damaged in transit must
-    be reported within 48 hours of the carrier's delivery time and is refunded in full (prints can be replaced instead).
-    A parcel the carrier confirms lost is refunded in full (or a print reprinted); one that can't be delivered because
-    of an incorrect address isn't. At checkout you're asked to confirm you've read these terms. Works bought in
+    be reported within 48 hours of the carrier's delivery time. A damaged original is refunded in full; a damaged or
+    faulty print is replaced free of charge, or refunded in full if a replacement isn't possible. A lost original is
+    refunded in full and a lost print reprinted; a parcel that can't be delivered because of an incorrect address isn't
+    covered. At checkout you're asked to confirm you've read these terms. Works bought in
     person are final sale. The details, including how to report damage, are in our
     <a href="/shipping-returns">Shipping & Returns</a> policy.
   </p>
@@ -40,7 +42,9 @@ import LegalPage from '../components/LegalPage.astro';
 
   <h2>Prints</h2>
   <p>
-    Prints are produced to order on archival materials by our printing partner. Sizes listed refer to the paper size
+    Prints are produced to order on archival materials by our printing partner, Creativehub (theprintspace), and
+    shipped directly from their studio. Original paintings are not: they are packed and shipped from Laury's studio.
+    Print claims go to {site.printsEmail}. Sizes listed refer to the paper size
     unless stated otherwise. Orders shipped outside the United States may be charged import duties or taxes, which
     are the buyer's responsibility.
   </p>

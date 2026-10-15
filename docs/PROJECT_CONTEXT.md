@@ -1,6 +1,6 @@
 # Art by Laury: project context and handoff
 
-Last updated: 2026-10-14. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
+Last updated: 2026-10-15. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
 
 To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
@@ -162,8 +162,8 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 
 | Topic | What the site currently says |
 |---|---|
-| **Originals** | Dispatched in 5–10 business days, insured, tracked, signature on delivery. US only online; other countries by inquiry. 14-day returns; the buyer pays insured return shipping |
-| **Prints** | Dispatched in 3–5 business days (check against Creativehub). Damaged prints replaced or refunded within 14 days; no change-of-mind returns |
+| **Originals** | Shipped by the studio in 5–10 business days, insured, tracked, signature on delivery. US only online; other countries by inquiry. Final sale; 3-day inspection; damage reported within 48 hours of delivery is refunded in full (full policy: 01 F15) |
+| **Prints** | Made to order and shipped by Creativehub in 3–5 business days. Final sale; damage reported to prints@ within 48 hours is replaced free (Creativehub handles the claim) |
 | **Commissions** | Deposit, non-refundable once work starts |
 | **Copyright** | Stays with Laury |
 | **Governing law** | California |
@@ -240,7 +240,7 @@ In person, tax is due where the sale happens, and Stripe only charges it in stat
 1. Stripe Dashboard → **Payments** → the payment → **Refund**. Choose full or partial and a reason. The money goes back to the buyer's card in 5–10 business days. Stripe keeps its processing fee.
 2. Sales tax: a full refund returns the tax too, and Stripe Tax reports net it off. For a partial refund, Stripe reverses tax in proportion.
 3. **Originals:** the website does not react to refunds. If the piece is coming back and is for sale again: Studio → the artwork → status **Available** → publish.
-4. **Prints:** if the order already went to Creativehub, cancel it there too (or ask them to reprint, for damage).
+4. **Prints:** if the order already went to Creativehub, cancel it there too. Damage claims go from buyers to prints@, which forwards to Creativehub; they reprint, and a refund (only if a reprint isn't possible) is the one Stripe step left for the studio.
 5. Email the buyer from studio@. Stripe sends its own refund receipt if receipts are on.
 6. Disputes (chargebacks) are separate: Stripe → **Disputes**. Respond with the receipt, tracking and photos before the deadline.
 

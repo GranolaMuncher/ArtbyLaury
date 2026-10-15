@@ -21,6 +21,7 @@ import { readInPerson, venueLabel } from '../../lib/in-person';
 import { readHold, rememberHold } from '../../lib/checkout-hold';
 import { originalBuyable, printsOnOffer } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
+import { site } from '../../config/site';
 
 export const prerender = false;
 
@@ -40,7 +41,7 @@ const saleTerms = (kind: 'original' | 'print', inPerson: boolean) =>
     ? 'Final sale. You have inspected this work before buying it.'
     : kind === 'original'
     ? 'Final sale. Report a work that isn’t as described within 3 days of delivery, and any damage in transit within 48 hours of the carrier’s delivery time (refunded in full).'
-    : 'Final sale; made to order. Report damage or a printing fault within 48 hours of the carrier’s delivery time for a free replacement or a full refund.';
+    : `Final sale; made to order. Report damage within 48 hours of the carrier’s delivery time to ${site.printsEmail} for a free replacement.`;
 
 /**
  * The terms tick-box needs a Terms of Service URL in the Stripe dashboard
