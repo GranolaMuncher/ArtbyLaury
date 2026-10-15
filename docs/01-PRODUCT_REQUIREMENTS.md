@@ -103,12 +103,9 @@ One form with types: acquiring a work, private commission, gallery or curatorial
 Signup (email only, with consent wording) stored in **Resend Contacts** owned by the art business. Double opt-in: the address is added only after the confirm link in the email is clicked. Forms in the footer, on About and at `/newsletter`.
 **Status:** **Built 2026-10-14.** Needs a full-access Resend key to add contacts. Never shared with the therapy practice.
 
-### F14. View in a room
-The painting shown above a sofa, at scale, so large work reads correctly. Drawn in inches on the artwork page (no room photo); framed works show the frame. Shown when the artwork has width and height.
-**Status:** **Built 2026-10-14.** Being replaced by View on your wall (below); kept on every work except the pilot.
-
-**View on your wall (AR):** a "View on your wall" link under the details. On a phone it shows the work in 3D and opens the camera (iPhone/iPad Quick Look, Android Scene Viewer or WebXR) with the painting hung on the visitor's wall at its real size (framed size if framed). On a computer it shows a QR code that opens the same thing on the phone. Needs width and height.
-**Status:** **Pilot on Redwood Breath (2026-10-14).** When approved: turn it on for every work and remove the sofa drawing.
+### F14. View on your wall
+Replaced "View in a room" (the painting drawn above a sofa), removed 2026-10-14. A "View on your wall" link under the details. On a phone it shows the work in 3D and opens the camera (iPhone/iPad Quick Look, Android Scene Viewer or WebXR) with the painting hung on the visitor's wall at its real size (framed size if framed). On a computer it shows a QR code that opens the same thing on the phone. Needs width and height.
+**Status:** **Live on every work (2026-10-14)** after a pilot on Redwood Breath, tested on a phone via the QR code. Known limit: some third-party iPhone browsers (e.g. Arc) don't open Apple's AR viewer; Safari and Chrome do.
 
 ### F15. Policies
 Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase panel and Stripe Checkout.
