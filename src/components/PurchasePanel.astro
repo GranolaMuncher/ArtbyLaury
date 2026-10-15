@@ -145,12 +145,32 @@ const printsPrimary = a.status !== 'available' && prints.length > 0;
 </div>
 
 <script>
+  // Back from Stripe with the browser's back button: the page may come from
+  // the back/forward cache with the button still disabled, and this browser's
+  // checkout is still open. Re-enable the button and release the hold
+  // (see src/lib/checkout-hold.ts) so the piece isn't held for 30 minutes.
+  window.addEventListener('pageshow', (event) => {
+    document.querySelectorAll<HTMLFormElement>('[data-checkout-form]').forEach((form) => {
+      const button = form.querySelector<HTMLButtonElement>('button[type=submit]');
+      if (button?.dataset.label) {
+        button.disabled = false;
+        button.textContent = button.dataset.label;
+      }
+    });
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const backForward = event.persisted || nav?.type === 'back_forward';
+    if (backForward && document.cookie.split('; ').some((c) => c.startsWith('abl_checkout='))) {
+      navigator.sendBeacon('/api/checkout-release');
+    }
+  });
+
   // Disable the button while redirecting to Stripe, so it can't be double-submitted.
   document.addEventListener('astro:page-load', () => {
     document.querySelectorAll<HTMLFormElement>('[data-checkout-form]').forEach((form) => {
       form.addEventListener('submit', () => {
         const button = form.querySelector<HTMLButtonElement>('button[type=submit]');
         if (button) {
+          button.dataset.label = button.textContent ?? '';
           button.disabled = true;
           button.textContent = 'Opening secure checkout…';
         }

@@ -22,7 +22,7 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
 | Mailing list (email, consent time) | **Resend Contacts** (added after the confirm link is clicked) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
-| Browser storage | **None** for visitors. Only Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 12 hours | Turn off at `/in-person` |
+| Browser storage | Visitors: only while checking out an original, an `abl_checkout` cookie (a random checkout reference, 31 minutes) so they can release their own hold. Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 31 minutes (checkout); 12 hours (in person) | Turn off at `/in-person` |
 
 **Not collected:** analytics, tracking pixels, ad cookies, accounts or passwords.
 

@@ -25,6 +25,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `/in-person` | Turn in-person sales on or off for this device (code + venue). Not linked, noindex | Live |
 | `/api/checkout` | POST → creates a Stripe Checkout Session → 303 to Stripe | Live |
 | `/api/checkout-cancel` | Stripe's back link: ends that checkout (releases an original's hold) → artwork page | Live |
+| `/api/checkout-release` | POST from the artwork page when the browser's back button leaves Stripe: ends this browser's checkout (releases the hold) | Live |
 | `/api/stripe-webhook` | Stripe → fulfilment (background) | Live |
 | `/api/contact` | POST → Resend email | Live |
 | `/newsletter` | Mailing-list signup and its states (link sent, confirmed, errors) | Live |
@@ -107,9 +108,9 @@ flowchart LR
 ### Checkout (Stripe, hosted)
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).
 2. The server re-reads the piece from Sanity, uncached. It refuses if the piece is sold, not for sale, or the size doesn't exist.
-3. **Originals, one buyer at a time:** if another checkout for the piece is open, back to the artwork page with `?checkout=reserved` ("Someone is checking out this work right now"). After creating the session it checks again; of two simultaneous checkouts, the later one is ended.
+3. **Originals, one buyer at a time:** if another checkout for the piece is open, back to the artwork page with `?checkout=reserved` ("Someone is checking out this work right now"). Your own open checkout doesn't count: it's ended and a new one opened (the `abl_checkout` cookie identifies it). After creating the session it checks again; of two simultaneous checkouts, the later one is ended.
 4. A 303 redirect to Stripe Checkout: card, shipping address, phone, terms line. The session expires after 30 minutes.
-5. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** `/api/checkout-cancel` ends the session (freeing the piece), then back to the artwork page.
+5. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** `/api/checkout-cancel` ends the session (freeing the piece), then back to the artwork page. **Browser back button:** the artwork page sees a back/forward visit with the `abl_checkout` cookie, calls `/api/checkout-release` to end the session, and re-enables the Buy button.
 
 **In person** (originals, on a device with `/in-person` turned on): no shipping address or rate; a fresh Stripe customer holding only the venue address so Stripe Tax charges the venue's rate; any other open checkout for the piece is ended. `/in-person` warns when the venue's state has sales tax but no active registration in Stripe → Tax → Registrations (checkout would charge $0). The success page and buyer email say "collected in person"; the studio email shows the venue instead of a shipping address.
 

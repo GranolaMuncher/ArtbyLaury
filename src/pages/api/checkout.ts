@@ -7,7 +7,9 @@
  * Originals are held for one buyer at a time: while someone has an open
  * checkout for a piece, others are told to try again shortly. On a device
  * with in-person sales turned on (/in-person), the in-person buyer takes
- * priority and any online checkout for the piece is ended.
+ * priority and any online checkout for the piece is ended. A buyer who left
+ * their own checkout open (e.g. with the browser's back button) isn't blocked
+ * by it: that checkout is ended and a new one opened.
  */
 import type { APIRoute } from 'astro';
 import type Stripe from 'stripe';
@@ -16,6 +18,7 @@ import { getArtwork, sanityConfigured } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 import { getStripe, openCheckoutsFor, expireCheckout, CHECKOUT_MINUTES, type OrderMetadata } from '../../lib/stripe';
 import { readInPerson, venueLabel } from '../../lib/in-person';
+import { readHold, rememberHold } from '../../lib/checkout-hold';
 import { originalBuyable, printsOnOffer } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
 
@@ -63,8 +66,10 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   if (kind === 'original') {
     if (!originalBuyable(artwork)) return back('unavailable');
     try {
+      const mine = readHold(cookies);
       const open = await openCheckoutsFor(stripe, artwork._id);
-      if (open.length && !venue) return back('reserved');
+      if (!venue && open.some((s) => s.metadata?.ref !== mine)) return back('reserved');
+      // Only this browser's own checkout (or in person): end it and start fresh.
       // In person, the buyer standing there wins over an online checkout.
       await Promise.all(open.map((s) => expireCheckout(stripe, s.id)));
     } catch (err) {
@@ -167,6 +172,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       }
     }
 
+    if (kind === 'original') rememberHold(cookies, ref);
     return redirect(session.url, 303);
   } catch (err) {
     console.error('[checkout] Stripe error', err);
