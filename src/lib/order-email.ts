@@ -51,8 +51,8 @@ export function buyerEmail({ session, meta, name, address, image }: BuyerEmailIn
   const onArrival = pickup
     ? null
     : isPrint
-    ? 'When your print arrives: if it’s damaged or has a printing fault, email us photos of the packaging, the shipping label and the print within 48 hours of delivery, and we’ll send a free replacement or refund you in full.'
-    : 'When your painting arrives: please unpack it within 48 hours. If anything is damaged, keep the painting and all of its packing exactly as they are and email us photos of the outer box, the shipping label, the packing inside and the work. If it isn’t the work you ordered, tell us within 3 days of delivery.';
+    ? 'When your print arrives: if it’s damaged or has a printing fault, email us photos of the packaging, the shipping label and the print within 48 hours of the delivery time shown in tracking, and we’ll send a free replacement or refund you in full.'
+    : 'When your painting arrives: please unpack it straight away. If anything is damaged, email us within 48 hours of the delivery time shown in tracking, keep the painting and all of its packing exactly as they are, and send photos of the outer box, the shipping label, the packing inside and the work. If it isn’t the work you ordered, tell us within 3 days of delivery.';
 
   const shipTo = pickup ? [] : [
     name,

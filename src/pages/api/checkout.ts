@@ -39,8 +39,8 @@ const saleTerms = (kind: 'original' | 'print', inPerson: boolean) =>
   inPerson
     ? 'Final sale. You have inspected this work before buying it.'
     : kind === 'original'
-    ? 'Final sale. Report a work that isn’t as described within 3 days of delivery, and any damage in transit within 48 hours (refunded in full).'
-    : 'Final sale; made to order. Report damage or a printing fault within 48 hours of delivery for a free replacement or a full refund.';
+    ? 'Final sale. Report a work that isn’t as described within 3 days of delivery, and any damage in transit within 48 hours of the carrier’s delivery time (refunded in full).'
+    : 'Final sale; made to order. Report damage or a printing fault within 48 hours of the carrier’s delivery time for a free replacement or a full refund.';
 
 export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const form = await request.formData();
