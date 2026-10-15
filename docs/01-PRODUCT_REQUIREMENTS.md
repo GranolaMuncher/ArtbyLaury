@@ -118,7 +118,7 @@ Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase
 - **Agreement at checkout:** the buyer must tick a box ("I understand this is a final sale and agree to the Terms of Sale and Shipping & Returns policy") before Pay works; the final-sale line for the purchase sits above Pay. Stripe records the acceptance on the session (`consent.terms_of_service`), which is evidence if a charge is disputed. Needs the Terms of Service URL set in Stripe → Settings → Public details, in test and live; without it checkout falls back to the text alone and logs an error.
 - **Shown at the time of purchase:** the purchase panel, the Stripe Checkout text above Pay (per kind: original, print, in person) and the buyer confirmation email ("When it arrives").
 
-**Status:** **Live.** ⬜ Confirm Creativehub's own damage-claim window is at least 48 hours (asked by email).
+**Status:** **Live.** ✅ Creativehub's terms (§5 Responsibility): damage in transit must be reported to them **within 48 hours of delivery** with photos, the same window we give buyers, so there's no slack: forward a buyer's print damage report to info@creativehub.io (with the order number and photos) the same day it arrives. A report Creativehub refuses as late is a reprint at the studio's cost. Printing faults have no fixed deadline with them (§8–9, "as soon as reasonably practicable"). Risk passes on delivery, so a print lost before delivery is theirs to replace. They don't cover customs duties (matches our import-duties line).
 
 ### F16. Order emails
 - **Studio alerts** for every order and inquiry.
