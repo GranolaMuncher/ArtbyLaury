@@ -1,0 +1,107 @@
+---
+/**
+ * "View on your wall": the painting in augmented reality at its real size.
+ *
+ * On a phone, the dialog shows the work in 3D and a button that opens the
+ * camera (Quick Look on iPhone and iPad, Scene Viewer or WebXR on Android),
+ * with the model hung on a wall. On a computer it shows a QR code to this
+ * page with ?ar=1, which opens the dialog on the phone straight away.
+ *
+ * The model comes from /api/ar/[slug].glb. model-viewer (with three.js) is
+ * loaded only when the dialog opens on a phone. Renders nothing without the
+ * artwork's width and height.
+ */
+import { renderSVG } from 'uqr';
+import type { Artwork } from '../lib/types';
+import { formatDimensions } from '../lib/format';
+
+interface Props {
+  artwork: Artwork;
+}
+
+const { artwork: a } = Astro.props;
+const framed = Boolean(a.framed?.width && a.framed?.height);
+const size = `${formatDimensions(framed ? a.framed : a)}${framed ? ' framed' : ''}`;
+const pageUrl = new URL(`/artwork/${a.slug}?ar=1`, Astro.site ?? Astro.url).href;
+const qr = renderSVG(pageUrl, { border: 2, ecc: 'M' });
+---
+
+{
+  a.width && a.height && (
+    <>
+      <button type="button" class="arrow-link mt-4" data-wall-open>
+        View on your wall
+      </button>
+
+      <dialog class="wall-view" aria-labelledby="wall-view-title" data-wall-dialog data-model={`/api/ar/${a.slug}.glb`} data-title={a.title}>
+        <div class="flex items-baseline justify-between gap-6">
+          <h2 id="wall-view-title" class="label">View on your wall</h2>
+          <button type="button" class="text-sm hover:underline underline-offset-4" data-wall-close>
+            Close
+          </button>
+        </div>
+
+        <div data-wall-phone hidden>
+          <div class="wall-model mt-6 bg-surface" data-wall-model />
+          <p class="mt-4 text-sm text-muted">
+            Point your camera at a wall. <em>{a.title}</em> appears at its real size, {size}. Move your phone slowly so it can
+            find the wall.
+          </p>
+          <p class="mt-4 text-sm" role="status" data-wall-unsupported hidden>
+            This phone can’t show the painting on your wall. It needs a recent iPhone or iPad, or an Android phone with
+            Google Play Services for AR.
+          </p>
+        </div>
+
+        <div data-wall-desktop hidden>
+          <div class="wall-qr mx-auto mt-8" set:html={qr} />
+          <p class="mt-6 text-center text-sm text-muted">
+            Scan with your phone’s camera to see <em>{a.title}</em> on your wall at its real size, {size}.
+          </p>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+<style>
+  .wall-view {
+    width: min(100% - 2rem, 28rem);
+    max-height: calc(100svh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  .wall-view::backdrop {
+    background: rgb(0 0 0 / 0.3);
+  }
+  .wall-model {
+    position: relative;
+    height: min(55svh, 26rem);
+  }
+  .wall-model :global(model-viewer) {
+    width: 100%;
+    height: 100%;
+    --poster-color: transparent;
+  }
+  .wall-model :global(.wall-ar-button) {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+  .wall-qr {
+    width: 12rem;
+  }
+  .wall-qr :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+
+<script>
+  import '../scripts/view-on-wall';
+</script>

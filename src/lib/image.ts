@@ -57,3 +57,9 @@ export function imageUrl(image: SanityImage | undefined, width = 1200): string |
   if (image.localSrc || !builder) return image.localSrc;
   return builder.image(image).width(width).auto('format').url();
 }
+
+/** A JPEG no wider or taller than `max`, e.g. as the texture for the AR model. */
+export function jpegUrl(image: SanityImage, max = 2048): string | undefined {
+  if (image.localSrc || !builder) return image.localSrc;
+  return builder.image(image).width(max).height(max).fit('max').format('jpg').quality(85).url();
+}

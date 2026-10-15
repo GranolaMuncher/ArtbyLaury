@@ -43,6 +43,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 3. Exhibitions page `/exhibitions` (+ featured works); CV stays summarised on About.
 4. ✅ Mailing list (2026-10-14): double opt-in, `/api/subscribe` → confirm email → Resend Contacts; forms in the footer, on About and at `/newsletter` (home is a splash page, so no form there). ✅ `RESEND_API_KEY` replaced with a **Full access** key; live signup and confirm tested (2026-10-14).
 5. ✅ "View in a room" (2026-10-14): the painting drawn to scale above an 84-inch sofa on the artwork page.
+5b. ⏳ "View on your wall" (AR) pilot on Redwood Breath (2026-10-14). ⬜ Try it on an iPhone and an Android phone. ⬜ If good: empty `AR_PILOT` into "all works", delete `ViewInRoom.astro` and the sofa section.
 6. Restyle the remaining pages (About, Contact, policies, 404, checkout success) to the design brief ([04](04-DESIGN_BRIEF.md)). Home, collections, Works and artwork pages are done.
 
 ### Phase 8: Creativehub automation ⏳

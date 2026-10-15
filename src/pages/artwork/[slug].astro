@@ -4,6 +4,7 @@ import ArtImage from '../../components/ArtImage.astro';
 import PurchasePanel from '../../components/PurchasePanel.astro';
 import ArtworkCard from '../../components/ArtworkCard.astro';
 import ViewInRoom from '../../components/ViewInRoom.astro';
+import ViewOnWall from '../../components/ViewOnWall.astro';
 import { getArtwork, getArtworks } from '../../lib/sanity';
 import { imageUrl } from '../../lib/image';
 import { formatDimensions } from '../../lib/format';
@@ -19,6 +20,9 @@ const others = (await getArtworks()).filter((a) => a.slug !== artwork.slug);
 const more = [...others.filter(inSameCollection), ...others.filter((a) => !inSameCollection(a))].slice(0, 3);
 const images = [artwork.image, ...(artwork.gallery ?? [])];
 const checkoutStatus = Astro.url.searchParams.get('checkout');
+// "View on your wall" (AR) is being tried on these works first; the rest keep "View in a room".
+const AR_PILOT = ['redwood-breath'];
+const onWall = AR_PILOT.includes(artwork.slug);
 
 const details = [
   ['Medium', artwork.medium],
@@ -51,7 +55,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
           </figure>
         ))
       }
-      <ViewInRoom artwork={artwork} />
+      {!onWall && <ViewInRoom artwork={artwork} />}
     </div>
 
     <!-- Details -->
@@ -71,7 +75,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
             ))
           }
         </dl>
-        {artwork.width && artwork.height && <a href="#in-a-room" class="arrow-link mt-4">View in a room</a>}
+        {onWall ? <ViewOnWall artwork={artwork} /> : artwork.width && artwork.height && <a href="#in-a-room" class="arrow-link mt-4">View in a room</a>}
 
         {
           artwork.description && (

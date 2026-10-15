@@ -25,6 +25,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `/in-person` | Turn in-person sales on or off for this device (code + venue). Not linked, noindex | Live |
 | `/api/checkout` | POST → creates a Stripe Checkout Session → 303 to Stripe | Live |
 | `/api/checkout-cancel` | Stripe's back link: ends that checkout (releases an original's hold) → artwork page | Live |
+| `/api/ar/[slug].glb` | The work as a 3D model at real size, for View on your wall | Live (pilot) |
 | `/api/checkout-release` | POST from the artwork page when the browser's back button leaves Stripe: ends this browser's checkout (releases the hold) | Live |
 | `/api/stripe-webhook` | Stripe → fulfilment (background) | Live |
 | `/api/contact` | POST → Resend email | Live |
@@ -98,10 +99,10 @@ flowchart LR
 - **Shows:**
   - All images, each on a grey ground.
   - Header: LAURY, *title*, year. Details: medium, dimensions, framed size, collections.
-  - **→ View in a room** link under the details (when width and height are set).
+  - **→ View in a room** link under the details (when width and height are set). On pilot works (`AR_PILOT` in the page, now Redwood Breath): **→ View on your wall** instead, opening a dialog (phone: 3D preview + **Open camera**; computer: QR code to the page with `?ar=1`, which opens the dialog on arrival).
   - Description.
   - Purchase panel.
-  - After the images: **In a room**, the painting drawn to scale above an 84-inch sofa.
+  - After the images: **In a room**, the painting drawn to scale above an 84-inch sofa (not on pilot works).
   - More works (same collection first).
 - **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened".
 

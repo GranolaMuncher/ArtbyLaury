@@ -24,8 +24,10 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | Runtime | Node | ≥ 22.12 | Dev machine: Chromebook Linux, Node via nvm |
 | Deploy CLI | Wrangler | 4.x | `npx wrangler secret put` for runtime secrets |
 | Media hosting | **Cloudflare R2** (planned) | none | Studio video |
+| AR (View on your wall) | **@google/model-viewer** (with three.js) | 4.2.0 (three 0.182.0), pinned | Loaded only when the dialog opens on a phone. Stay on 4.2.x: 4.3.x logs debug messages to the console |
+| QR codes | **uqr** | 0.1.3 | Rendered on the server as inline SVG |
 
-**Banned:** Shopify or any platform with a monthly fee; analytics or tracking scripts; Three.js or other heavy 3D engines; any service shared with the therapy practice.
+**Banned:** Shopify or any platform with a monthly fee; analytics or tracking scripts; 3D on page load (three.js or any other 3D engine; the one exception is model-viewer, loaded on demand for View on your wall, approved 2026-10-14); any service shared with the therapy practice.
 
 ## 2. Hosting and deployment
 
@@ -80,11 +82,12 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 - **No walkthrough engine.** The scroll-driven gallery walk (CSS-drawn prototype, then the planned photo-real engine) was removed on 2026-10-14; its code (`src/lib/walk.ts`, `src/components/walk/*`, `src/scripts/walk.ts`, `src/styles/walk.css`) is deleted.
 - **Components:** `FeatureHero`, `ArtworkFeature`, `ArtworkCard`, `StepCloser` (`src/components/`). Step closer logic: `src/scripts/step-closer.ts` (dialog, lazy image load, GSAP grow-from-page, tap to zoom); styles in `src/styles/step-closer.css`.
 - **Motion:** `src/scripts/motion.ts` (`data-reveal`, `data-reveal-stagger`), off with reduced motion or `design.motion: false`.
+- **View on your wall:** `ViewOnWall.astro` + `src/scripts/view-on-wall.ts` (dialog; model-viewer imported on open, phones only). Models come from `/api/ar/[slug].glb`, built on request by `src/lib/ar-model.ts` from the image (JPEG, max 2048 px) and dimensions; sample images are read through the `ASSETS` binding (`src/cloudflare.d.ts`).
 - **Works filters:** server-side filter and sort from the query string (works without JS), with a small inline script that applies them in place and updates the URL.
 
 **Performance budgets** (mid-range phone, 4G):
 - LCP < 2.5 s.
-- Page JavaScript < 80 KB gzipped (GSAP included).
+- Page JavaScript < 80 KB gzipped (GSAP included). model-viewer (~280 KB gzipped) doesn't count: it loads only when View on your wall is opened on a phone.
 - Images lazy-loaded below the fold; Step closer images load only when opened, zoom images only when zoomed.
 
 ## 6. Security rules
