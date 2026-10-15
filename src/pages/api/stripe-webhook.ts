@@ -195,7 +195,7 @@ async function fulfilOriginal(session: Stripe.Checkout.Session, meta: OrderMetad
       // Keep any unpublished draft in sync, so publishing it later doesn't undo "sold".
       await client
         .patch(`drafts.${meta.artworkId}`)
-        .set({ status: 'sold' })
+        .set({ status: 'sold', soldSession: session.id })
         .commit()
         .catch(() => undefined);
       note = '<p>Marked as sold on the website (the label now shows a red dot).</p>';
