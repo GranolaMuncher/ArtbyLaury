@@ -27,7 +27,9 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `/api/checkout-cancel` | Stripe's back link: ends that checkout (releases an original's hold) → artwork page | Live |
 | `/api/stripe-webhook` | Stripe → fulfilment (background) | Live |
 | `/api/contact` | POST → Resend email | Live |
-| `/api/subscribe` | POST → Resend audience (mailing list) | Planned |
+| `/newsletter` | Mailing-list signup and its states (link sent, confirmed, errors) | Live |
+| `/api/subscribe` | POST → emails a confirm link (double opt-in) → `/newsletter?sent=1` | Live |
+| `/api/subscribe-confirm` | Confirm link → adds the address to Resend Contacts → `/newsletter?confirmed=1` | Live |
 | `*` | 404: "This wall is empty." | Live |
 
 **Navigation:**
@@ -95,8 +97,10 @@ flowchart LR
 - **Shows:**
   - All images, each on a grey ground.
   - Header: LAURY, *title*, year. Details: medium, dimensions, framed size, collections.
+  - **→ View in a room** link under the details (when width and height are set).
   - Description.
   - Purchase panel.
+  - After the images: **In a room**, the painting drawn to scale above an 84-inch sofa.
   - More works (same collection first).
 - **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened".
 

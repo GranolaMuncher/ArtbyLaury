@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import SubscribeForm from './SubscribeForm.astro';
 const year = new Date().getFullYear();
 
 const columns = [
@@ -53,7 +54,7 @@ const columns = [
     <div>
       <p class="text-[0.95rem]">Newsletter</p>
       <p class="mt-5 max-w-xs text-sm text-muted">Be the first to know about new work and exhibitions.</p>
-      <a href="/contact?type=other" class="arrow-link mt-5">Subscribe</a>
+      <SubscribeForm class="mt-4" />
     </div>
   </div>
   <div class="container-gallery flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-line py-6 text-xs text-muted">

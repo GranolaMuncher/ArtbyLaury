@@ -88,7 +88,7 @@ Pages:
   - `SANITY_WRITE_TOKEN` (Editor token; marks originals sold)
   - `STRIPE_SECRET_KEY` (currently a **test** key, `sk_test_…`)
   - `STRIPE_WEBHOOK_SECRET` (for the test-mode webhook)
-  - `RESEND_API_KEY`
+  - `RESEND_API_KEY` (must be **Full access** for the mailing list; replace the Sending-only key)
   - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
   - `STRIPE_SHIPPING_RATE_ORIGINALS` = sandbox test rate `shr_1UQVJX6YK2isL6zbOW8dNL4T` ("Ground Shipping (5-7 business days)", $300, placeholder amount; 2026-10-14)
   - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). The real CDTFA permit is registered for California in live Stripe (and the sandbox) since 2026-10-14. **Before switching to live keys**, confirm live Tax → Settings has the head office address (or Checkout errors) and California shows Collecting.
@@ -211,7 +211,7 @@ The pages are live at `/shipping-returns`, `/terms` and `/privacy`.
 **Originals are sold only through the website**, including at shows, so every sale marks the piece sold and no original can sell twice. Not on Etsy.
 
 **Selling an original in person (shows, studio visits)**
-1. Once, at setup: `npx wrangler secret put IN_PERSON_CODE` with a long passphrase (e.g. four random words), and give it to Laury.
+1. Once, at setup: `npx wrangler secret put IN_PERSON_CODE` with a long passphrase (e.g. four random words), and give it to Laury. (Done 2026-10-14; Laury has the code.) Use `artbylaury.com`, not an old `workers.dev` version link: each version keeps the secrets it was deployed with.
 2. At each show, on Laury's phone: open `artbylaury.com/in-person`, enter the code and the venue's address (sales tax is charged at that address). It stays on for 12 hours on that phone only.
 3. Open the artwork, tap **Buy original**, hand the buyer the phone. Checkout has no shipping; they pay by card or Apple/Google Pay. The piece is marked sold and the buyer gets a "collected in person" receipt.
 4. If someone online is mid-checkout for that piece, the in-person buyer wins and the online checkout is ended.
@@ -235,6 +235,14 @@ In person, tax is due where the sale happens, and Stripe only charges it in stat
 - A separate catalogue with its own fees and checkout; not connected to Stripe or Sanity.
 - Etsy collects and remits sales tax on its orders; leave Etsy sales out of Stripe tax totals.
 - Prints are made to order, so there's no double-sale risk.
+
+### Refunding an order
+1. Stripe Dashboard → **Payments** → the payment → **Refund**. Choose full or partial and a reason. The money goes back to the buyer's card in 5–10 business days. Stripe keeps its processing fee.
+2. Sales tax: a full refund returns the tax too, and Stripe Tax reports net it off. For a partial refund, Stripe reverses tax in proportion.
+3. **Originals:** the website does not react to refunds. If the piece is coming back and is for sale again: Studio → the artwork → status **Available** → publish.
+4. **Prints:** if the order already went to Creativehub, cancel it there too (or ask them to reprint, for damage).
+5. Email the buyer from studio@. Stripe sends its own refund receipt if receipts are on.
+6. Disputes (chargebacks) are separate: Stripe → **Disputes**. Respond with the receipt, tracking and photos before the deadline.
 
 ### Changing fonts or colours
 Edit `src/styles/themes.css` (colour tokens per theme and font families). For new fonts, `npm i @fontsource/<font>` and update the imports in `src/layouts/BaseLayout.astro`.

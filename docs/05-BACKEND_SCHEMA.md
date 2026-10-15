@@ -20,7 +20,7 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Contact and inquiry messages: name, email, message | **Resend** (delivery log) → **Google Workspace** inbox studio@ | Yes | Resend account users; the Workspace user (Laury's account + studio@ alias) | Gmail: until deleted. Resend: their log retention | Delete the email; Resend logs expire |
 | Order alerts (buyer, address, items) | Resend → studio@ inbox | Yes | Same as above | Same | Same |
 | Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
-| Mailing list (email, consent time) | **Resend audience** (planned) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
+| Mailing list (email, consent time) | **Resend Contacts** (added after the confirm link is clicked) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
 | Browser storage | **None** for visitors. Only Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 12 hours | Turn off at `/in-person` |
 
@@ -92,7 +92,7 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 | Sanity token "website" | Editor | Webhook only, to set sold |
 | Stripe secret key | Restricted to the account | Checkout + webhook |
 | Stripe webhook secret | One endpoint | Webhook signature check |
-| Resend API key | Sending access, `artbylaury.com` only | Contact + alerts |
+| Resend API key | Full access (needed to add mailing-list contacts; was Sending access) | Contact, alerts, mailing list |
 | Creativehub key | Not set until the integration is verified | Print orders |
 
 - **Rotation:**
@@ -138,4 +138,4 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
   - **Always:** Resend alert → studio@.
   - **Then:** Resend order confirmation → buyer (not for a double-sold original).
 - **Inquiry:** browser → `/api/contact` → Resend → studio@ (reply-to = sender). Nothing is stored by the site.
-- **Mailing list (planned):** browser → `/api/subscribe` → Resend audience. Double opt-in is recommended.
+- **Mailing list:** browser → `/api/subscribe` → confirm email (signed link, valid 7 days; nothing stored) → `/api/subscribe-confirm` → Resend Contacts (+ `RESEND_SEGMENT_ID` segment if set). Send newsletters as Resend Broadcasts; Resend adds the unsubscribe link.

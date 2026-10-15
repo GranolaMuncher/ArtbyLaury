@@ -26,7 +26,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 - ✅ Home became a splash page: hero image, artist name and menu only, no footer; a blurred "Welcome · Enter" screen once per session (2026-10-14). The intro, featured works, exhibition, prints, commissions band and newsletter panel were removed from home.
 - ⬜ Pick the real hero photo (Laury / Nicholas); review the Homepage tagline in Site settings (the current one is long).
 - ✅ Studio redeployed with the new collection and site settings schema (Nicholas, 2026-10-14).
-- Nicholas and Laury review artbylaury.com on desktop and phone; more inspiration sites may follow (blend, don't rebuild).
+- ✅ Nicholas reviewed the desktop site (2026-10-14). ⬜ Phone review; Laury's review. More inspiration sites may follow (blend, don't rebuild).
 - **Done when:** both approve the look.
 
 ### Phase 6: Shop and buying polish ⬜
@@ -34,19 +34,19 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 2. ✅ Branded order confirmation email to the buyer (Resend), alongside the Stripe receipt (2026-10-14). Tested end to end (print and original); wording may be adjusted later in `src/lib/order-email.ts`.
 3. ✅ Stripe test purchase for each availability state (2026-10-14): original (with shipping and tax), print (manual-fulfilment email; Creativehub not contacted), sold original refused with "no longer available". Prints have no shipping rate yet.
 4. ✅ Stripe Tax: checkout adds tax when `STRIPE_AUTOMATIC_TAX=on` (set), prices tax-exclusive. Sandbox has a placeholder California registration; a test order to San Francisco charged 8.625% (2026-10-14).
-5a. ✅ Originals held for one buyer at a time, and in-person sales through the website at `/in-person` (2026-10-14). ⬜ Test in Stripe test mode: two browsers on one original (second sees "reserved"), cancel releases it, an in-person purchase (no shipping, venue tax, marked sold). ⬜ Set `IN_PERSON_CODE` and give Laury the code.
+5a. ✅ Originals held for one buyer at a time, and in-person sales through the website at `/in-person` (2026-10-14). ✅ Tested in Stripe test mode: holds, cancel release, in-person purchase. ✅ `IN_PERSON_CODE` set; Laury has the code (2026-10-14).
 5. Shipping for originals: sandbox test rate connected ($300 placeholder, 2026-10-14). ⏳ Real pricing waits on packing and quotes: pack and weigh a small, medium and large original; quote on Pirate Ship / UPS / FedEx from the studio ZIP to a far ZIP (insured for full value, signature required); use the highest quote, rounded up, as a flat rate, or tiers by size if they differ a lot. Then update the rate in Stripe (live rate at launch).
 
 ### Phase 7: Pages and content features ⬜
 1. ✅ Collections hub `/collections`; Collections in the nav (2026-10-14).
 2. About reads Sanity **Artist profile** (statement, bio, process, press, portrait, studio video).
 3. Exhibitions page `/exhibitions` (+ featured works); CV stays summarised on About.
-4. Mailing list: `/api/subscribe` → Resend audience; signup on home, About and footer.
-5. "View in a room": the painting beside a sofa or doorway at scale.
+4. ✅ Mailing list (2026-10-14): double opt-in, `/api/subscribe` → confirm email → Resend Contacts; forms in the footer, on About and at `/newsletter` (home is a splash page, so no form there). ⬜ Replace `RESEND_API_KEY` with a **Full access** key, deploy, and test a signup on the live site.
+5. ✅ "View in a room" (2026-10-14): the painting drawn to scale above an 84-inch sofa on the artwork page.
 6. Restyle the remaining pages (About, Contact, policies, 404, checkout success) to the design brief ([04](04-DESIGN_BRIEF.md)). Home, collections, Works and artwork pages are done.
 
 ### Phase 8: Creativehub automation ⏳
-- **Waiting on:** Creativehub enabling API access (emailed 2026-10-06) and their docs.
+- **Unblocked 2026-10-14:** Creativehub API access granted. Next: their docs, then the steps below.
 - **Steps:**
   1. Verify the request format.
   2. Update `src/lib/creativehub.ts`.
@@ -78,7 +78,6 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 | Item | Who | Unblocks |
 |---|---|---|
 | Scale Up Art photos | Scale Up Art → Nicholas | Phase 10 |
-| Creativehub API access + docs | Creativehub | Phase 8 |
 | Fonts and palette (Inter Tight / black and white for now) | Laury | Final look (Phase 5) |
 | About copy, degree and school, *Child's Play* venue, portrait | Laury | Phase 7.2 |
 | Policy review, prices, which originals get prints | Laury | Phase 11 |

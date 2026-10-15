@@ -40,6 +40,7 @@ export default defineConfig({
       CREATIVEHUB_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CREATIVEHUB_API_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.creativehub.io' }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_SEGMENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', default: 'Art by Laury <studio@artbylaury.com>' }),
     },

@@ -1,0 +1,115 @@
+---
+/**
+ * "View in a room": the painting hung above a sofa, both drawn to scale in
+ * inches, so a buyer can judge its real size. Renders nothing without the
+ * artwork's width and height. Framed works show the frame around the canvas.
+ */
+import type { Artwork } from '../lib/types';
+import ArtImage from './ArtImage.astro';
+import { formatDimensions } from '../lib/format';
+
+interface Props {
+  artwork: Artwork;
+}
+
+const { artwork: a } = Astro.props;
+
+// Room in inches. Floor is y = 0, measured upwards.
+const SOFA = { width: 84, back: 33, arm: 25, seat: 18 };
+const GAP = 8; // painting bottom above the sofa back
+const EYE = 57; // gallery hanging height for the centre of a work
+const FLOOR = 10; // floor strip drawn below the wall
+
+const canvas = a.width && a.height ? { w: a.width, h: a.height } : null;
+const outer = canvas && a.framed?.width && a.framed?.height ? { w: a.framed.width, h: a.framed.height } : canvas;
+
+let scene: { aspect: string; floor: string; box: Record<string, string>; inner: Record<string, string>; sofa: Record<string, string> } | null = null;
+if (canvas && outer) {
+  const bottom = Math.max(SOFA.back + GAP, EYE - outer.h / 2);
+  const ceiling = Math.max(108, bottom + outer.h + 18);
+  const H = ceiling + FLOOR;
+  const W = Math.max(150, outer.w + 50, H * 1.4);
+  const pct = (n: number, of: 'w' | 'h') => `${((n / (of === 'w' ? W : H)) * 100).toFixed(3)}%`;
+  scene = {
+    aspect: `${W} / ${H}`,
+    floor: pct(FLOOR, 'h'),
+    box: {
+      left: pct((W - outer.w) / 2, 'w'),
+      top: pct(ceiling - bottom - outer.h, 'h'),
+      width: pct(outer.w, 'w'),
+      height: pct(outer.h, 'h'),
+    },
+    // Canvas inside the frame, as a share of the frame.
+    inner: {
+      width: `${((canvas.w / outer.w) * 100).toFixed(3)}%`,
+      height: `${((canvas.h / outer.h) * 100).toFixed(3)}%`,
+    },
+    sofa: {
+      left: pct((W - SOFA.width) / 2, 'w'),
+      top: pct(ceiling - SOFA.back, 'h'),
+      width: pct(SOFA.width, 'w'),
+      height: pct(SOFA.back, 'h'),
+    },
+  };
+}
+const style = (s: Record<string, string>) => Object.entries(s).map(([k, v]) => `${k}:${v}`).join(';');
+const framed = outer !== canvas;
+---
+
+{
+  scene && (
+    <figure id="in-a-room" class="scroll-mt-32">
+      <div class="room" style={`aspect-ratio:${scene.aspect};--floor:${scene.floor}`} role="img" aria-label={`${a.title} shown to scale above an ${SOFA.width}-inch sofa`}>
+        <div class="room-art" class:list={[framed && 'room-art-framed']} style={style(scene.box)}>
+          <div class="room-canvas" style={style(scene.inner)}>
+            <ArtImage image={a.image} sizes="(min-width: 1024px) 25vw, 45vw" widths={[360, 720, 1080]} alt="" class="h-full w-full object-cover" />
+          </div>
+        </div>
+        <svg class="room-sofa" style={style(scene.sofa)} viewBox={`0 0 ${SOFA.width} ${SOFA.back}`} preserveAspectRatio="none" aria-hidden="true">
+          <rect x="6" y="0" width={SOFA.width - 12} height={SOFA.back - SOFA.seat + 4} rx="3" />
+          <rect x="6" y={SOFA.back - SOFA.seat} width={SOFA.width - 12} height={SOFA.seat - 4} rx="2" />
+          <rect x="0" y={SOFA.back - SOFA.arm} width="9" height={SOFA.arm - 4} rx="3" />
+          <rect x={SOFA.width - 9} y={SOFA.back - SOFA.arm} width="9" height={SOFA.arm - 4} rx="3" />
+          <rect x="8" y={SOFA.back - 4} width="3" height="4" />
+          <rect x={SOFA.width - 11} y={SOFA.back - 4} width="3" height="4" />
+        </svg>
+      </div>
+      <figcaption class="mt-3 text-sm text-muted">
+        In a room: {formatDimensions(framed ? a.framed : a)}{framed && ' framed'}, shown to scale above an {SOFA.width}-inch
+        sofa.
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .room {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  /* Floor: the strip below the wall, as tall as the FLOOR constant. */
+  .room::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--floor);
+    background: var(--line);
+    border-top: 1px solid rgb(0 0 0 / 0.08);
+  }
+  .room-art {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.16);
+  }
+  .room-art-framed { background: var(--ink); }
+  .room-canvas { overflow: hidden; }
+  .room-sofa {
+    position: absolute;
+    z-index: 1;
+    fill: var(--accent-2);
+    opacity: 0.55;
+  }
+</style>

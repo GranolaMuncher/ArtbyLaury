@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const sent = params.get('sent') === '1';
+const confirmed = params.get('confirmed') === '1';
+const error = params.get('error');
+const errors: Record<string, string> = {
+  email: 'Please enter a valid email address.',
+  send: 'Something went wrong just now. Please try again in a moment.',
+  link: 'That confirmation link has expired or isn’t valid. Please sign up again.',
+};
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<BaseLayout title="Newsletter" description="New work and exhibitions from Laury, by email.">
+  <section class="container-gallery max-w-xl pb-32 pt-20 lg:pt-28">
+    <p class="label text-muted">Newsletter</p>
+    <h1 class="mt-4 text-5xl lg:text-7xl">{confirmed ? 'You’re subscribed.' : sent ? 'Check your email.' : 'Stay in touch.'}</h1>
+
+    {
+      confirmed ? (
+        <p class="mt-10 text-muted" role="status">
+          Thank you. You’ll hear about new work and exhibitions a few times a year. Every email has an unsubscribe link.
+        </p>
+      ) : sent ? (
+        <p class="mt-10 text-muted" role="status">
+          We’ve sent you a link to confirm your subscription. If it doesn’t arrive in a few minutes, check your spam folder.
+        </p>
+      ) : (
+        <>
+          <p class="mt-10 text-muted">
+            Be the first to know about new work and exhibitions, a few emails a year. We’ll send a link to confirm, and you
+            can unsubscribe at any time.
+          </p>
+          <SubscribeForm class="mt-10" />
+          {error && errors[error] && <p class="mt-6 text-sm text-accent" role="alert">{errors[error]}</p>}
+        </>
+      )
+    }
+    <p class="mt-16 text-sm text-muted">
+      Your email is kept only for this list. See the <a href="/privacy" class="underline underline-offset-4 hover:text-ink">privacy policy</a>.
+    </p>
+  </section>
+</BaseLayout>

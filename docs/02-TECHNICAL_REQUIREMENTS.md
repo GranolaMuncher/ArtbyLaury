@@ -52,7 +52,8 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `IN_PERSON_CODE` | Secret | Code Laury enters at `/in-person` to turn on in-person sales on her phone. Use a long passphrase (the page has no rate limit). Unset = in-person sales off | No |
 | `CREATIVEHUB_API_KEY` | Secret | Automatic print orders. **Leave unset until `creativehub.ts` is verified** | No |
 | `CREATIVEHUB_API_URL` | Secret | Defaults to `https://api.creativehub.io` | Default |
-| `RESEND_API_KEY` | Secret | Contact form and notifications | ✅ |
+| `RESEND_API_KEY` | Secret | Contact form, notifications and mailing list. The mailing list needs **Full access** (a Sending-only key can't add contacts); it also signs the confirm links | ✅ (sending only) |
+| `RESEND_SEGMENT_ID` | Secret | Optional: signups also join this Resend segment | No |
 | `CONTACT_TO_EMAIL` | Secret | `studio@artbylaury.com` (Workspace alias) | ✅ |
 | `CONTACT_FROM_EMAIL` | Secret | Defaults to `Art by Laury <studio@artbylaury.com>` | Default |
 

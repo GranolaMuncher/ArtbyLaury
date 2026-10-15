@@ -1,0 +1,21 @@
+---
+/**
+ * Mailing-list signup: email only, posts to /api/subscribe (double opt-in).
+ * Works without JavaScript.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<form method="post" action="/api/subscribe" class:list={['flex max-w-sm items-end gap-4', className]}>
+  <label class="block flex-1">
+    <span class="sr-only">Email address</span>
+    <input name="email" type="email" required autocomplete="email" maxlength="200" placeholder="Email address" class="field text-sm" />
+  </label>
+  <div class="hidden" aria-hidden="true">
+    <input name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <button type="submit" class="arrow-link shrink-0 pb-3">Subscribe</button>
+</form>

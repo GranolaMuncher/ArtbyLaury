@@ -100,12 +100,12 @@ One form with types: acquiring a work, private commission, gallery or curatorial
 **Status:** **Live.**
 
 ### F13. Mailing list
-Signup (email only, with consent wording) stored in a **Resend audience** owned by the art business.
-**Status:** **Planned.** Never shared with the therapy practice.
+Signup (email only, with consent wording) stored in **Resend Contacts** owned by the art business. Double opt-in: the address is added only after the confirm link in the email is clicked. Forms in the footer, on About and at `/newsletter`.
+**Status:** **Built 2026-10-14.** Needs a full-access Resend key to add contacts. Never shared with the therapy practice.
 
 ### F14. View in a room
-The painting shown beside a sofa or doorway, at scale, so large work reads correctly.
-**Status:** **Planned.**
+The painting shown above a sofa, at scale, so large work reads correctly. Drawn in inches on the artwork page (no room photo); framed works show the frame. Shown when the artwork has width and height.
+**Status:** **Built 2026-10-14.**
 
 ### F15. Policies
 Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase panel and Stripe Checkout.

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ExhibitionCV from '../components/ExhibitionCV.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
 import { getExhibitions } from '../lib/sanity';
 
 const exhibitions = await getExhibitions();
@@ -75,4 +76,14 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   </section>
 
   <ExhibitionCV exhibitions={exhibitions} />
+
+  <section class="container-gallery mt-40" aria-labelledby="newsletter-heading">
+    <div class="grid gap-10 bg-surface p-10 lg:grid-cols-12 lg:p-14">
+      <div class="lg:col-span-6">
+        <h2 id="newsletter-heading" class="text-3xl lg:text-4xl">Stay in touch</h2>
+        <p class="mt-4 text-muted">New work and exhibitions, a few emails a year.</p>
+      </div>
+      <SubscribeForm class="lg:col-span-6 lg:self-end lg:justify-self-end lg:w-full" />
+    </div>
+  </section>
 </BaseLayout>

@@ -30,5 +30,7 @@ CREATIVEHUB_API_URL=https://api.creativehub.io
 
 # --- Resend (contact form + order notifications) --------------------------
 RESEND_API_KEY=re_...
+# Optional: mailing-list signups also join this Resend segment (Audience → Segments).
+RESEND_SEGMENT_ID=
 CONTACT_TO_EMAIL=laury@example.com
 CONTACT_FROM_EMAIL=Art by Laury <studio@artbylaury.com>
