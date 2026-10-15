@@ -121,6 +121,10 @@ const startedAt = Date.now();
         if (!res.ok) throw new Error(await res.text());
         form.classList.add('hidden');
         success.classList.remove('hidden');
+        // Count sent inquiries (Umami; see BaseLayout).
+        (window as { umami?: { track(name: string, data?: object): void } }).umami?.track('Inquiry sent', {
+          type: String(new FormData(form).get('type') ?? ''),
+        });
         success.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch {
         error.classList.remove('hidden');

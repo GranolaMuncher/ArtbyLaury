@@ -10,6 +10,9 @@ export const site = {
   location: 'California',
   instagram: 'https://instagram.com/',
 
+  // Umami Cloud (cookieless analytics). Not secret: it's in every page's source.
+  umamiWebsiteId: '2be3b24c-cd7b-4327-a168-1197dfd3f4ba',
+
   // Animation on or off for everyone (visitors who ask for reduced motion
   // always get the calm version).
   design: {

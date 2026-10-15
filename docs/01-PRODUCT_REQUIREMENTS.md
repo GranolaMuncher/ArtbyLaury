@@ -1,7 +1,7 @@
 # 01 · Product requirements
 
 **artbylaury.com**: portfolio and shop for Laury's paintings.
-Last updated: 2026-10-14 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-15 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
 
 > Update this document whenever a feature is added, changed, cut or changes status.
 
@@ -148,7 +148,7 @@ Link at launch; a live feed later, if wanted (needs a Meta app).
 
 ## 5a. Analytics (allowed since 2026-10-14)
 
-Analytics are allowed on artbylaury.com (accounts separate from the therapy practice). Plan: cookieless analytics first (Umami: traffic sources, top pages, key clicks), Google Search Console and Bing Webmaster Tools; ad pixels (Meta Pixel + Conversions API, GA4 only with Google Ads) about 1–2 months before advertising starts, with consent shown only to EU/UK visitors and a "Your privacy choices" link plus Global Privacy Control for US visitors. Keep the site from feeling tracked: no banner while only cookieless analytics run.
+Analytics are allowed on artbylaury.com (accounts separate from the therapy practice). Plan: cookieless analytics first (Umami: traffic sources, top pages, key clicks), Google Search Console and Bing Webmaster Tools; ad pixels (Meta Pixel + Conversions API, GA4 only with Google Ads) about 1–2 months before advertising starts, with consent shown only to EU/UK visitors and a "Your privacy choices" link plus Global Privacy Control for US visitors. Keep the site from feeling tracked: no banner while only cookieless analytics run. **Umami live 2026-10-15** (dashboard at cloud.umami.is); successful signups show as visits to `/newsletter?sent=1`; sent inquiries as the `Inquiry sent` event.
 
 ## 6. Open decisions
 

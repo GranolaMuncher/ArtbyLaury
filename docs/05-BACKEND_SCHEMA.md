@@ -1,7 +1,7 @@
 # 05 · Backend schema and data access
 
 Where every kind of data lives, its shape, and who can see it.
-Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
+Last updated: 2026-10-15 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
 
 > **Any change to a Sanity schema, Stripe metadata, a stored field, a third-party service, or who has access updates this file in the same change.** Keep `/privacy` consistent with §1.
 
@@ -22,9 +22,10 @@ Last updated: 2026-10-14 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md
 | Buyer order confirmation (name, email, address, item, amounts) | Resend → the buyer's inbox (copy in Resend's delivery log) | Yes | Resend account users | Resend's log retention | Resend logs expire |
 | Mailing list (email, consent time) | **Resend Contacts** (added after the confirm link is clicked) | Yes | Resend account users | Until unsubscribe or deletion | Unsubscribe link, or remove in Resend |
 | Request logs: IP, path, user agent | **Cloudflare** Workers observability | Yes (IP) | Cloudflare account users | Short (Workers logs) | Expire automatically |
+| Visit counts: page, referrer, country, device, browser, button clicks (`data-umami-event`) | **Umami Cloud** (cookieless; honours Do Not Track; live domain only) | No (no cookies or IDs stored on the device) | Umami account users | Umami's plan retention | Delete the site's data in Umami |
 | Browser storage | Visitors: only while checking out an original, an `abl_checkout` cookie (a random checkout reference, 31 minutes) so they can release their own hold. Laury's own device, after she turns on `/in-person`: an HttpOnly cookie with the code and venue address for 12 hours. Stripe sets its own cookies on its checkout page | No | That device only | 31 minutes (checkout); 12 hours (in person) | Turn off at `/in-person` |
 
-**Not collected (yet):** analytics, tracking pixels, ad cookies, accounts or passwords. Analytics are allowed since 2026-10-14 (see 01 §5a); add a row here and update `/privacy` when the first one is installed.
+**Not collected:** tracking pixels, ad cookies, accounts or passwords. Analytics are allowed since 2026-10-14 (see 01 §5a); Umami is the only one so far. Add a row here and update `/privacy` for any new one.
 
 **Separation:** none of these accounts, lists or inboxes are shared with Laury's therapy practice.
 

@@ -1,7 +1,7 @@
 # 06 · Implementation plan
 
 Build order, status and what each phase depends on.
-Last updated: 2026-10-14 · Related: all docs in this folder
+Last updated: 2026-10-15 · Related: all docs in this folder
 
 > **Update the status here at the end of every work session**, and whenever scope or order changes. ✅ done · 🔄 in progress · ⏳ waiting (blocked) · ⬜ not started.
 
@@ -59,6 +59,7 @@ Last updated: 2026-10-14 · Related: all docs in this folder
 1. ✅ Sitemap, robots.txt sitemap line, structured data (VisualArtwork / Product, Person, CollectionPage, breadcrumbs); share images per collection already set from the cover (2026-10-14). ⬜ At launch: Search Console (DNS verification in Cloudflare), submit the sitemap, import into Bing Webmaster Tools; run Google's Rich Results Test on an artwork page.
 2. Image tiers audit, lazy loading, font loading, Lighthouse on mobile (target ≥ 90 performance).
 3. Accessibility pass (keyboard, screen reader, contrast).
+4. ✅ Umami cookieless analytics with click events; privacy page updated (2026-10-15). ⬜ Before ads: Meta Pixel + Conversions API with EU/UK-only consent and a US "Your privacy choices" link (see 01 §5a).
 
 ### Phase 10: Real content ⏳
 **Waiting on:** Scale Up Art photos (expected week of 2026-10-12).

@@ -29,7 +29,7 @@ const qr = renderSVG(pageUrl, { border: 2, ecc: 'M' });
 {
   a.width && a.height && (
     <>
-      <button type="button" class="arrow-link mt-4" data-wall-open>
+      <button type="button" class="arrow-link mt-4" data-wall-open data-umami-event="View on your wall" data-umami-event-artwork={a.slug}>
         View on your wall
       </button>
 

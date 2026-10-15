@@ -55,6 +55,15 @@ const noindex = noindexPage || isPreviewHost || !sanityConfigured;
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd?.length && <script type="application/ld+json" set:html={toJsonLd(jsonLd)} />}
+    {/* Cookieless visit counts (Umami). Only counts on the live domain; honours Do Not Track. Clicks are counted from data-umami-event attributes. */}
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id={site.umamiWebsiteId}
+      data-domains="artbylaury.com,www.artbylaury.com"
+      data-do-not-track="true"
+    ></script>
 
     <!-- Mark JS as available (reveal animations only hide content when it is). -->
     <script is:inline>

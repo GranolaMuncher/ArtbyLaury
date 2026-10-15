@@ -1,7 +1,7 @@
 # 02 · Technical requirements
 
 The tools, versions and rules for building artbylaury.com, so nobody guesses mid-build.
-Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
 
 > **Adding, removing or upgrading a dependency, service or environment variable means updating this file in the same change.**
 
@@ -25,6 +25,7 @@ Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | Deploy CLI | Wrangler | 4.x | `npx wrangler secret put` for runtime secrets |
 | Media hosting | **Cloudflare R2** (planned) | none | Studio video |
 | AR (View on your wall) | **@google/model-viewer** (with three.js) | 4.2.0 (three 0.182.0), pinned | Loaded only when the dialog opens on a phone. Stay on 4.2.x: 4.3.x logs debug messages to the console |
+| Analytics | **Umami Cloud** | script from `cloud.umami.is` | Cookieless. Website ID in `src/config/site.ts`; script in BaseLayout, counts only on `artbylaury.com`/`www`, honours Do Not Track. Events: `data-umami-event` on Buy original, Order a print, Ask a question (with `artwork`), View on your wall, AR camera opened, Newsletter signup, Instagram; `Inquiry sent` (with `type`) is sent from the contact page script after a successful send |
 | QR codes | **uqr** | 0.1.3 | Rendered on the server as inline SVG |
 
 **Banned:** Shopify or any platform with a monthly fee; ad trackers without consent handling (analytics are allowed since 2026-10-14; see 01 §5a); 3D on page load (three.js or any other 3D engine; the one exception is model-viewer, loaded on demand for View on your wall, approved 2026-10-14); any service shared with the therapy practice.

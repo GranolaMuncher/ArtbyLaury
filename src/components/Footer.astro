@@ -45,7 +45,7 @@ const columns = [
           <p class="text-[0.95rem]">{col.title}</p>
           <ul class="mt-5 space-y-2.5 text-sm text-muted">
             {col.links.map((l) => (
-              <li><a href={l.href} class="hover:text-ink hover:underline underline-offset-4">{l.label}</a></li>
+              <li><a href={l.href} class="hover:text-ink hover:underline underline-offset-4" data-umami-event={l.label === 'Instagram' ? 'Instagram' : undefined}>{l.label}</a></li>
             ))}
           </ul>
         </div>

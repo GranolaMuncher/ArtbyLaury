@@ -37,6 +37,7 @@ async function showModel(dialog: HTMLDialogElement) {
   button.slot = 'ar-button';
   button.className = 'btn btn-solid wall-ar-button';
   button.textContent = 'Open camera';
+  button.dataset.umamiEvent = 'AR camera opened';
   // Hide model-viewer's loading bar; the model is small.
   const progress = document.createElement('div');
   progress.slot = 'progress-bar';

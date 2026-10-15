@@ -45,8 +45,8 @@ const printsPrimary = a.status !== 'available' && prints.length > 0;
           <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a>
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button type="submit" class="btn btn-solid">Buy original</button>
-          <a href={contact('acquisition')} class="btn btn-ghost">Ask a question</a>
+          <button type="submit" class="btn btn-solid" data-umami-event="Buy original" data-umami-event-artwork={a.slug}>Buy original</button>
+          <a href={contact('acquisition')} class="btn btn-ghost" data-umami-event="Ask a question" data-umami-event-artwork={a.slug}>Ask a question</a>
         </div>
       </form>
     )
@@ -57,7 +57,7 @@ const printsPrimary = a.status !== 'available' && prints.length > 0;
       <div>
         <p class="label text-muted">Original · One of one</p>
         <p class="display mt-2 text-3xl">Price on request</p>
-        <a href={contact('acquisition')} class="btn btn-solid mt-8 w-full sm:w-auto">
+        <a href={contact('acquisition')} class="btn btn-solid mt-8 w-full sm:w-auto" data-umami-event="Ask a question" data-umami-event-artwork={a.slug}>
           Inquire about this original
         </a>
       </div>
@@ -116,7 +116,12 @@ const printsPrimary = a.status !== 'available' && prints.length > 0;
           Printed to order on museum-grade paper.{' '}
           <a href="/shipping-returns" class="underline underline-offset-2">Shipping & returns</a>
         </p>
-        <button type="submit" class:list={['btn mt-8 w-full sm:w-auto', printsPrimary ? 'btn-solid' : 'btn-ghost']}>
+        <button
+          type="submit"
+          class:list={['btn mt-8 w-full sm:w-auto', printsPrimary ? 'btn-solid' : 'btn-ghost']}
+          data-umami-event="Order a print"
+          data-umami-event-artwork={a.slug}
+        >
           Order a print
         </button>
       </form>
