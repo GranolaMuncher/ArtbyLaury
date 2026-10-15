@@ -88,7 +88,7 @@ Pages:
   - `SANITY_WRITE_TOKEN` (Editor token; marks originals sold)
   - `STRIPE_SECRET_KEY` (currently a **test** key, `sk_test_…`)
   - `STRIPE_WEBHOOK_SECRET` (for the test-mode webhook)
-  - `RESEND_API_KEY` (must be **Full access** for the mailing list; replace the Sending-only key)
+  - `RESEND_API_KEY` (**Full access**, needed for the mailing list; set 2026-10-14)
   - `CONTACT_TO_EMAIL` = `studio@artbylaury.com`
   - `STRIPE_SHIPPING_RATE_ORIGINALS` = sandbox test rate `shr_1UQVJX6YK2isL6zbOW8dNL4T` ("Ground Shipping (5-7 business days)", $300, placeholder amount; 2026-10-14)
   - `STRIPE_AUTOMATIC_TAX` = `on` (2026-10-14). The real CDTFA permit is registered for California in live Stripe (and the sandbox) since 2026-10-14. **Before switching to live keys**, confirm live Tax → Settings has the head office address (or Checkout errors) and California shows Collecting.
