@@ -34,6 +34,14 @@ const PRINT_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollec
 // errors without it) and a registration is Collecting (otherwise tax is $0).
 const automaticTax = STRIPE_AUTOMATIC_TAX === 'on';
 
+// Final-sale terms, shown above the Pay button so they're agreed at the time of purchase.
+const saleTerms = (kind: 'original' | 'print', inPerson: boolean) =>
+  inPerson
+    ? 'Final sale. You have inspected this work before buying it.'
+    : kind === 'original'
+    ? 'Final sale. Report a work that isn’t as described within 3 days of delivery, and any damage in transit within 48 hours (refunded in full).'
+    : 'Final sale; made to order. Report damage or a printing fault within 48 hours of delivery for a free replacement or a full refund.';
+
 export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const form = await request.formData();
   const slug = String(form.get('slug') ?? '');
@@ -152,7 +160,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       success_url: `${url.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       custom_text: {
         submit: {
-          message: `By completing your purchase you agree to the [Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy.`,
+          message: `${saleTerms(kind, Boolean(venue))} By completing your purchase you agree to the [Terms of Sale](${url.origin}/terms) and [Shipping & Returns](${url.origin}/shipping-returns) policy.`,
         },
       },
       // Goes through /api/checkout-cancel so backing out releases the hold straight away.

@@ -84,13 +84,11 @@ export function artwork(a: Artwork): Json {
             availability: a.status === 'sold' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': ARTIST_ID },
+            // Final sale (see /shipping-returns).
             hasMerchantReturnPolicy: {
               '@type': 'MerchantReturnPolicy',
               applicableCountry: 'US',
-              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-              merchantReturnDays: 14,
-              returnMethod: 'https://schema.org/ReturnByMail',
-              returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
               merchantReturnLink: abs('/shipping-returns'),
             },
           },

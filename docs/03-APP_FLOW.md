@@ -1,7 +1,7 @@
 # 03 · App flow
 
 Every page and how visitors (and admins) move between them.
-Last updated: 2026-10-14 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
+Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
 
 > **Adding, removing or changing a page, route or step means updating this file in the same change.**
 
@@ -110,7 +110,7 @@ flowchart LR
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).
 2. The server re-reads the piece from Sanity, uncached. It refuses if the piece is sold, not for sale, or the size doesn't exist.
 3. **Originals, one buyer at a time:** if another checkout for the piece is open, back to the artwork page with `?checkout=reserved` ("Someone is checking out this work right now"). Your own open checkout doesn't count: it's ended and a new one opened (the `abl_checkout` cookie identifies it). After creating the session it checks again; of two simultaneous checkouts, the later one is ended.
-4. A 303 redirect to Stripe Checkout: card, shipping address, phone, terms line. The session expires after 30 minutes.
+4. A 303 redirect to Stripe Checkout: card, shipping address, phone, a final-sale line for the kind of purchase (original, print or in person; see 01 F15) and the terms line. The session expires after 30 minutes.
 5. **Success:** `/checkout/success?session_id=…` ("Thank you, [first name]."). **Cancel:** `/api/checkout-cancel` ends the session (freeing the piece), then back to the artwork page. **Browser back button:** the artwork page sees a back/forward visit with the `abl_checkout` cookie, calls `/api/checkout-release` to end the session, and re-enables the Buy button.
 
 **In person** (originals, on a device with `/in-person` turned on): no shipping address or rate; a fresh Stripe customer holding only the venue address so Stripe Tax charges the venue's rate; any other open checkout for the piece is ended. `/in-person` warns when the venue's state has sales tax but no active registration in Stripe → Tax → Registrations (checkout would charge $0). The success page and buyer email say "collected in person"; the studio email shows the venue instead of a shipping address.
@@ -119,7 +119,7 @@ flowchart LR
 - **Original:** set the status to **sold** in Sanity (red dot everywhere), then email studio@. If it was already sold: email a double-sale alert to refund.
 - **Print with SKU and the Creativehub API on:** create the Creativehub order, store its ID on the payment, email studio@.
 - **Print otherwise:** email studio@ the full order for manual placement.
-- **Then, buyer confirmation:** a branded order email to the buyer via Resend (`src/lib/order-email.ts`), reply-to studio@. Skipped for a double-sold original. A Resend idempotency key (`buyer-confirmation/<session id>`) stops retries sending it twice.
+- **Then, buyer confirmation:** a branded order email to the buyer via Resend (`src/lib/order-email.ts`), reply-to studio@, with a "When it arrives" note for shipped orders (48-hour damage reporting; 3-day inspection for originals). Skipped for a double-sold original. A Resend idempotency key (`buyer-confirmation/<session id>`) stops retries sending it twice.
 - **Any failure:** email studio@; Stripe retries automatically.
 - **Not a website order** (no `kind` of `original`/`print` in the metadata, e.g. a Payment Link or a Dashboard sale): acknowledged and ignored. No emails, no Sanity change.
 

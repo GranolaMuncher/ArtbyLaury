@@ -47,6 +47,13 @@ export function buyerEmail({ session, meta, name, address, image }: BuyerEmailIn
     ? 'Your print is made to order on museum-grade archival paper and is usually dispatched within 3–5 business days. Tracking details will be emailed once it ships.'
     : 'Your painting will be carefully packed and shipped insured and tracked, with a signature on delivery. Please allow 5–10 business days for it to leave the studio; tracking details will be emailed when it does.';
 
+  // What to do when the parcel arrives (see /shipping-returns).
+  const onArrival = pickup
+    ? null
+    : isPrint
+    ? 'When your print arrives: if it’s damaged or has a printing fault, email us photos of the packaging, the shipping label and the print within 48 hours of delivery, and we’ll send a free replacement or refund you in full.'
+    : 'When your painting arrives: please unpack it within 48 hours. If anything is damaged, keep the painting and all of its packing exactly as they are and email us photos of the outer box, the shipping label, the packing inside and the work. If it isn’t the work you ordered, tell us within 3 days of delivery.';
+
   const shipTo = pickup ? [] : [
     name,
     address?.line1,
@@ -100,6 +107,7 @@ export function buyerEmail({ session, meta, name, address, image }: BuyerEmailIn
         <tr><td style="padding-top:8px;font:400 15px/1.6 ${FONT};color:${INK};">${shipTo.map((l) => escapeHtml(l)).join('<br>')}</td></tr>`
             : ''
         }
+        ${onArrival ? `<tr><td style="padding-top:32px;font:400 14px/1.6 ${FONT};color:${MUTED};">${onArrival}</td></tr>` : ''}
         <tr><td style="padding-top:40px;border-bottom:1px solid ${LINE};font-size:0;line-height:0;">&nbsp;</td></tr>
         <tr><td style="padding-top:24px;font:400 14px/1.6 ${FONT};color:${MUTED};">
           Questions about your order? Just reply to this email.<br>
@@ -129,6 +137,8 @@ export function buyerEmail({ session, meta, name, address, image }: BuyerEmailIn
     `Total paid: ${formatCents(total)}`,
     '',
     shipTo.length ? `Shipping to:\n${shipTo.join('\n')}` : null,
+    '',
+    onArrival,
     '',
     'Questions about your order? Just reply to this email.',
     `Shipping & returns: ${SITE}/shipping-returns`,

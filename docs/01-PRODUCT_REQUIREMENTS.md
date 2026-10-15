@@ -109,7 +109,14 @@ Replaced "View in a room" (the painting drawn above a sofa), removed 2026-10-14.
 
 ### F15. Policies
 Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase panel and Stripe Checkout.
-**Status:** **Live.** Defaults await Laury's review.
+
+**Return policy (set 2026-10-15):**
+- **Originals:** final sale, no change-of-mind returns. **3-day inspection** from delivery for a work that isn't as described (studio sends a prepaid label; full refund incl. shipping and tax). **Damage in transit:** report within **48 hours** of the carrier's delivery time with photos (outer box, label, inside packing, artwork); buyer keeps everything in place until the insurer inspects or waives inspection; full refund incl. shipping and tax; studio sends a prepaid label only if the work comes back. Restoration isn't offered in writing (case by case, privately). **Other returns** only at the studio's discretion, agreed in writing: original packing/crate, buyer pays insured return shipping, outbound shipping not refunded, **15% restocking fee**. Refunds within **3–5 business days of receipt and inspection** (raking light, certificate returned).
+- **In person:** final sale, no inspection window.
+- **Prints (made to order):** final sale. Damaged or faulty: report within **48 hours** with photos (tube/box, label, print); free replacement or full refund, buyer's choice; no return needed. International buyers pay import duties.
+- **Shown at the time of purchase:** the purchase panel, the Stripe Checkout text above Pay (per kind: original, print, in person) and the buyer confirmation email ("When it arrives").
+
+**Status:** **Live.** ⬜ Confirm Creativehub's own damage-claim window is at least 48 hours (asked by email).
 
 ### F16. Order emails
 - **Studio alerts** for every order and inquiry.
@@ -160,4 +167,4 @@ Analytics are allowed on artbylaury.com (accounts separate from the therapy prac
 | First collections: grouping and names | Laury / Nicholas | Open |
 | Will she take commissions? | Laury | Assumed yes (form exists) |
 | California seller's permit / sales tax | Accountant | Done (2026-10-14): CDTFA permit obtained; California registration added in Stripe (live and sandbox); checkout adds tax via Stripe Tax |
-| Policy defaults (return windows etc.) | Laury | Drafted, awaiting review |
+| Policy defaults (return windows etc.) | Laury | Return policy set 2026-10-15 (F15); other defaults awaiting review |
