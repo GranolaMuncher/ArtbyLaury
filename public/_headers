@@ -1,0 +1,5 @@
+# Placeholder images: never indexed, whatever page links to them.
+/samples/*
+  X-Robots-Tag: noindex
+/hero.jpg
+  X-Robots-Tag: noindex

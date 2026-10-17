@@ -1,7 +1,7 @@
 # 01 · Product requirements
 
 **artbylaury.com**: portfolio and shop for Laury's paintings.
-Last updated: 2026-10-15 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-17 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
 
 > Update this document whenever a feature is added, changed, cut or changes status.
 
@@ -128,6 +128,7 @@ Shipping & Returns, Terms of Sale, Privacy. Linked from the footer, the purchase
 
 ### F17. Findability
 A page per piece with title, description, alt text and share image; a sitemap; structured data (VisualArtwork / Product). `noindex` while the site shows sample data or on preview addresses.
+- **Preview mode (2026-10-17):** while the site shows the sample works, artbylaury.com shows a thin "Preview: the works shown are placeholders" banner with a newsletter link, nothing can be bought there (Buy buttons replaced by a preview note; cards say "View"), the sitemap is empty and every response carries `X-Robots-Tag: noindex`. The private workers.dev address still allows Stripe test purchases. Setting `PUBLIC_SANITY_PROJECT_ID` turns all of it off.
 **Status:** **Built 2026-10-14.** `/sitemap.xml` (listed in `robots.txt`) and JSON-LD: WebSite + Person (home), ProfilePage (About), VisualArtwork + Product with Offer and return policy (artwork pages), CollectionPage (collections), breadcrumbs. ⬜ Submit the sitemap in Google Search Console and Bing Webmaster Tools at launch.
 
 ### F18. Accessibility and comfort

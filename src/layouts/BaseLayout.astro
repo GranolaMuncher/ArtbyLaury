@@ -5,10 +5,11 @@ import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
 import { site } from '../config/site';
-import { sanityConfigured } from '../lib/sanity';
+import { sampleContent, keepOutOfSearch } from '../lib/preview';
 import { toJsonLd } from '../lib/structured-data';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PreviewBanner from '../components/PreviewBanner.astro';
 
 interface Props {
   title?: string;
@@ -29,16 +30,15 @@ const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 
-const isPreviewHost = Astro.url.hostname.endsWith('.workers.dev');
-
 // Keep search engines away from preview URLs and from placeholder sample content.
-const noindex = noindexPage || isPreviewHost || !sanityConfigured;
+const noindex = noindexPage || keepOutOfSearch(Astro.url);
 ---
 
 <!doctype html>
 <html
   lang="en"
   data-motion={site.design.motion ? 'on' : 'off'}
+  style={sampleContent ? '--banner-h: 2.25rem' : undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -81,6 +81,7 @@ const noindex = noindexPage || isPreviewHost || !sanityConfigured;
     <a href="#main" class="label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-canvas focus:p-3">
       Skip to content
     </a>
+    {sampleContent && <PreviewBanner />}
     <Header overlay={!!overlayHeader} tone={overlayHeader === 'dark' ? 'dark' : 'light'} />
     <main id="main">
       <slot />

@@ -1,7 +1,7 @@
 # 03 · App flow
 
 Every page and how visitors (and admins) move between them.
-Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
+Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
 
 > **Adding, removing or changing a page, route or step means updating this file in the same change.**
 
@@ -105,7 +105,8 @@ flowchart LR
   - Description.
   - Purchase panel.
   - More works (same collection first).
-- **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened".
+- **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened"; `preview` "placeholder works can't be bought yet".
+- **Preview mode** (sample works): the purchase panel is replaced by "Preview · placeholder work · → Get notified when it opens" (`/newsletter`), on artbylaury.com only; every page has the preview banner above the header.
 
 ### Checkout (Stripe, hosted)
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).

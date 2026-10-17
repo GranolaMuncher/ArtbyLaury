@@ -1,7 +1,7 @@
 # 02 · Technical requirements
 
 The tools, versions and rules for building artbylaury.com, so nobody guesses mid-build.
-Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
 
 > **Adding, removing or upgrading a dependency, service or environment variable means updating this file in the same change.**
 
@@ -69,7 +69,7 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 - **Content reads:**
   - Sanity API CDN (`useCdn: true`) for pages.
   - **Uncached** reads (`useCdn: false`) for anything involving money (checkout) or sold status (webhook).
-- **No Sanity project ID** means the site serves `src/lib/sample-data.ts` and is `noindex`.
+- **No Sanity project ID** means the site serves `src/lib/sample-data.ts` and is in **preview mode** (`src/lib/preview.ts`): robots meta + `X-Robots-Tag` on every page and API response (`src/middleware.ts`), empty `/sitemap.xml`, the preview banner, and `/api/checkout` refuses (`?checkout=preview`) except on the workers.dev address and localhost. `public/_headers` marks `/samples/*` and `/hero.jpg` `noindex` permanently.
 - **Search:** `/sitemap.xml` (`src/pages/sitemap.xml.ts`, static pages + every artwork and non-empty collection, 1-hour cache), `public/robots.txt` (points to it; blocks `/api/`, `/checkout/`, `/in-person`). JSON-LD from `src/lib/structured-data.ts` via BaseLayout's `jsonLd` prop; check changes with Google's Rich Results Test. The checkout success page is `noindex`.
 - **Images:** never through Astro's image service (`imageService: 'passthrough'`). Always the Sanity CDN with explicit widths:
 

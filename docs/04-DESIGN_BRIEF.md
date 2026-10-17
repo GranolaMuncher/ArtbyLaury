@@ -1,7 +1,7 @@
 # 04 · Design brief
 
 What keeps every screen of artbylaury.com on brand.
-Last updated: 2026-10-15 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
+Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
 
 > **Any change to colours, type, components or motion updates this file in the same change.** Tokens live in `src/styles/themes.css`; that file and this one must agree.
 
@@ -77,6 +77,7 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 
 | Component | Rule |
 |---|---|
+| **Preview banner** | Only while the site shows sample works: 36 px strip above the header, pale grey (`--surface`) with a hairline, 13 px ink text "Preview: the works shown are placeholders. Laury's collection opens soon." + "→ Get notified" (phone: "Preview: placeholder works."). The overlay header and the home splash move down by its height (`--banner-h`) |
 | **Header** | Nav split either side of the centred wordmark (Works · Collections — LAURY — About · Contact). White text floating over full-bleed heroes, otherwise sticky on white. Phone: wordmark + "Menu" |
 | **Feature hero** | Full-bleed image, soft dark gradient; bottom left: eyebrow, light title, italic subtitle, meta lines, arrow link. Home: full screen (100svh), its own hero image, artist name + tagline only (optional), no footer; collection pages: 86svh from the cover |
 | **Welcome screen** | Home only, once per session: the splash seen through a 28 px backdrop blur with a light dark tint; centred white "Welcome" (light, 5–7xl), welcome line, outlined ENTER button (tracked caps, fills white on hover). Enter or Esc fades the blur away over 1.1 s (instant with reduced motion) |

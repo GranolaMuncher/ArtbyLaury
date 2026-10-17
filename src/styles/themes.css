@@ -7,6 +7,8 @@
  * See docs/04-DESIGN_BRIEF.md.
  */
 :root {
+  /* Height of the preview banner (set inline on <html> while the site shows sample works). */
+  --banner-h: 0px;
   /* One refined grotesque for everything: light, large headings; italic titles. */
   --font-display-family: 'Inter Tight Variable', 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
   --font-body-family: 'Inter Tight Variable', 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;

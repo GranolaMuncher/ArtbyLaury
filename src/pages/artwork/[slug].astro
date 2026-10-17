@@ -108,6 +108,13 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-rev
           )
         }
         {
+          checkoutStatus === 'preview' && (
+            <p class="mt-10 border-l-2 border-line pl-4 text-sm text-muted" role="status">
+              The site is in preview: these are placeholder works and can’t be bought yet.
+            </p>
+          )
+        }
+        {
           checkoutStatus === 'reserved' && (
             <p class="mt-10 border-l-2 border-accent pl-4 text-sm" role="alert">
               Someone is checking out this work right now. If they don’t complete their purchase, it will be available again

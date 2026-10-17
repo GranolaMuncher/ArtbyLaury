@@ -1,7 +1,7 @@
 # 06 · Implementation plan
 
 Build order, status and what each phase depends on.
-Last updated: 2026-10-15 · Related: all docs in this folder
+Last updated: 2026-10-17 · Related: all docs in this folder
 
 > **Update the status here at the end of every work session**, and whenever scope or order changes. ✅ done · 🔄 in progress · ⏳ waiting (blocked) · ⬜ not started.
 
@@ -70,7 +70,9 @@ Last updated: 2026-10-15 · Related: all docs in this folder
 
 1. Enter all artworks in Sanity (sizes in inches, availability, prices, prints).
 2. Build the first collection(s) (works in order, subtitle, cover) and pick the homepage collection.
-3. Set the build variable `PUBLIC_SANITY_PROJECT_ID=kzaaolu7` and redeploy. Sample data and `noindex` turn off automatically.
+3. Set the build variable `PUBLIC_SANITY_PROJECT_ID=kzaaolu7` and redeploy. Sample data, `noindex`, the preview banner and the buying block turn off automatically; the sitemap fills with the real works.
+
+✅ Preview mode while the site is live with sample works (2026-10-17): banner, no buying on artbylaury.com (test purchases on the workers.dev address), empty sitemap, `X-Robots-Tag` on pages and placeholder images.
 
 ### Phase 11: Launch ⬜
 1. Laury approves: design, About copy, policies, prices.

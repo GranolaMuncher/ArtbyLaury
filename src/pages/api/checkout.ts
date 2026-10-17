@@ -22,6 +22,7 @@ import { readHold, rememberHold } from '../../lib/checkout-hold';
 import { originalBuyable, printsOnOffer } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
 import { site } from '../../config/site';
+import { buyingOpen } from '../../lib/preview';
 
 export const prerender = false;
 
@@ -84,6 +85,9 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   // Older forms didn't send `kind`; a chosen print size implies a print.
   const kind = form.get('kind') === 'print' || (!form.get('kind') && variantKey) ? 'print' : 'original';
   const back = (status: string) => redirect(`/artwork/${encodeURIComponent(slug)}?checkout=${status}`, 303);
+
+  // Sample works aren't sold on the public site (the private preview address still allows test purchases).
+  if (!buyingOpen(url)) return back('preview');
 
   const stripe = getStripe();
   if (!stripe) {

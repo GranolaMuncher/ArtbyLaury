@@ -23,7 +23,7 @@ const { image, eyebrow, title, subtitle, meta = [], link, full = false, label } 
 ---
 
 <section
-  class:list={['relative w-full overflow-hidden bg-black text-white', full ? 'h-svh min-h-[560px]' : 'h-[86svh] min-h-[520px]']}
+  class:list={['relative w-full overflow-hidden bg-black text-white', full ? 'h-[calc(100svh-var(--banner-h))] min-h-[560px]' : 'h-[86svh] min-h-[520px]']}
   aria-label={title ?? label}
 >
   {image && <ArtImage image={image} sizes="100vw" priority class="absolute inset-0 h-full w-full object-cover" />}

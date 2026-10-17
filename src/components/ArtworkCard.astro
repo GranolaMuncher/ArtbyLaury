@@ -8,6 +8,7 @@ import { filterKeysFor, originalBuyable, printsOnOffer } from '../lib/types';
 import { availabilityLabel } from '../lib/availability';
 import ArtImage from './ArtImage.astro';
 import RedDot from './RedDot.astro';
+import { buyingOpen } from '../lib/preview';
 
 interface Props {
   artwork: Artwork;
@@ -18,7 +19,9 @@ interface Props {
 const { artwork: a, sizes = '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw', priority } = Astro.props;
 const status = availabilityLabel(a);
 const href = `/artwork/${a.slug}`;
-const action = originalBuyable(a)
+const action = !buyingOpen(Astro.url)
+  ? 'View'
+  : originalBuyable(a)
   ? 'Purchase'
   : a.status === 'available'
     ? 'Inquire'

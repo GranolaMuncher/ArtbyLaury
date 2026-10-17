@@ -52,7 +52,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-rev
       if (new URLSearchParams(location.search).has('welcome')) seen = false;
       if (seen) return;
 
-      const behind = [document.querySelector('body > header'), document.querySelector('#main > section')].filter(Boolean);
+      const behind = [document.querySelector('[data-preview-banner]'), document.querySelector('body > header'), document.querySelector('#main > section')].filter(Boolean);
       el.hidden = false;
       el.dataset.open = '';
       behind.forEach((b) => (b.inert = true));

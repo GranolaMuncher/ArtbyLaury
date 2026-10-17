@@ -15,6 +15,7 @@ import type { Artwork } from '../lib/types';
 import { originalBuyable, printsOnOffer } from '../lib/types';
 import { formatPrice } from '../lib/format';
 import RedDot from './RedDot.astro';
+import { buyingOpen } from '../lib/preview';
 
 interface Props {
   artwork: Artwork;
@@ -29,8 +30,22 @@ const buyOriginal = originalBuyable(a);
 const inquireOriginal = a.status === 'available' && !buyOriginal;
 // Prints lead when the original itself can't be bought.
 const printsPrimary = a.status !== 'available' && prints.length > 0;
+// While the site shows sample works, nothing is for sale on the public site (src/lib/preview.ts).
+const open = buyingOpen(Astro.url);
 ---
 
+{
+  !open && (
+    <div class="border-t border-line pt-8" data-reveal={reveal ? '' : undefined}>
+      <p class="label text-muted">Preview</p>
+      <p class="mt-3 max-w-sm text-sm text-muted">
+        This is a placeholder work while the site is being finished. Laury’s collection opens soon.
+      </p>
+      <a href="/newsletter" class="arrow-link mt-6">Get notified when it opens</a>
+    </div>
+  )
+}
+{open && (
 <div class="space-y-10 border-t border-line pt-8" data-reveal={reveal ? '' : undefined}>
   {/* ---- The original ---- */}
   {
@@ -149,6 +164,7 @@ const printsPrimary = a.status !== 'available' && prints.length > 0;
     )
   }
 </div>
+)}
 
 <script>
   // Back from Stripe with the browser's back button: the page may come from
