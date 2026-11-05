@@ -25,7 +25,9 @@ export default defineConfig({
   // Cloudflare Worker's environment (or `.dev.vars` locally) and never bundled.
   env: {
     schema: {
-      PUBLIC_SANITY_PROJECT_ID: envField.string({ context: 'server', access: 'public', optional: true }),
+      // Laury's Sanity project (not a secret). Built in on this branch so its preview build shows the real works;
+      // merging to main is the launch (sample works, Preview banner and noindex all switch off).
+      PUBLIC_SANITY_PROJECT_ID: envField.string({ context: 'server', access: 'public', optional: true, default: 'kzaaolu7' }),
       PUBLIC_SANITY_DATASET: envField.string({ context: 'server', access: 'public', default: 'production' }),
       PUBLIC_HERO_VIDEO_URL: envField.string({ context: 'server', access: 'public', optional: true }),
       PUBLIC_HERO_POSTER_URL: envField.string({ context: 'server', access: 'public', optional: true }),
