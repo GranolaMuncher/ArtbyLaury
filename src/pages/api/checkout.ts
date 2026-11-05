@@ -22,7 +22,7 @@ import { readHold, rememberHold } from '../../lib/checkout-hold';
 import { originalBuyable, printsOnOffer } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
 import { site } from '../../config/site';
-import { buyingOpen } from '../../lib/preview';
+import { buyingOpen, isPreviewHost } from '../../lib/preview';
 
 export const prerender = false;
 
@@ -84,7 +84,18 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const variantKey = form.get('variant') ? String(form.get('variant')) : undefined;
   // Older forms didn't send `kind`; a chosen print size implies a print.
   const kind = form.get('kind') === 'print' || (!form.get('kind') && variantKey) ? 'print' : 'original';
-  const back = (status: string) => redirect(`/artwork/${encodeURIComponent(slug)}?checkout=${status}`, 303);
+  // On the private preview address only, a failure also carries a short reason in the URL, so a test purchase
+  // shows what went wrong without digging through logs. The public site never shows it.
+  const back = (status: string, reason?: string) =>
+    redirect(
+      `/artwork/${encodeURIComponent(slug)}?checkout=${status}` +
+        (reason && isPreviewHost(url) ? `&reason=${encodeURIComponent(reason.slice(0, 160))}` : ''),
+      303,
+    );
+  const stripeReason = (err: unknown) => {
+    const e = err as { type?: string; code?: string; param?: string; message?: string };
+    return [e.type, e.code, e.param, e.message].filter(Boolean).join(' | ');
+  };
 
   // Sample works aren't sold on the public site (the private preview address still allows test purchases).
   if (!buyingOpen(url)) return back('preview');
@@ -92,7 +103,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
   const stripe = getStripe();
   if (!stripe) {
     console.error('[checkout] STRIPE_SECRET_KEY is not set on this deployment');
-    return back('error');
+    return back('error', 'STRIPE_SECRET_KEY not set');
   }
   if (!slug) return back('error');
 
@@ -115,7 +126,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
     // Never ship an original free by accident (in person, nothing is shipped).
     if (!venue && !STRIPE_SHIPPING_RATE_ORIGINALS) {
       console.error('[checkout] STRIPE_SHIPPING_RATE_ORIGINALS is not set: originals can’t be sold online until it is.');
-      return back('error');
+      return back('error', 'STRIPE_SHIPPING_RATE_ORIGINALS not set');
     }
     try {
       const mine = readHold(cookies);
@@ -126,7 +137,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       await Promise.all(open.map((s) => expireCheckout(stripe, s.id)));
     } catch (err) {
       console.error('[checkout] Could not check open checkouts', err);
-      return back('error');
+      return back('error', `open checkouts: ${stripeReason(err)}`);
     }
     lineItem = {
       quantity: 1,
@@ -222,7 +233,7 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       params,
       `${saleTerms(kind, Boolean(venue))} By completing your purchase you agree to the ${policies}.`,
     );
-    if (!session.url) return back('error');
+    if (!session.url) return back('error', 'no session url');
 
     // Two buyers can click at the same instant. Re-check: the earlier checkout
     // keeps the piece (or the in-person one, which ends any other).
@@ -240,6 +251,6 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
     return redirect(session.url, 303);
   } catch (err) {
     console.error('[checkout] Stripe error', err);
-    return back('error');
+    return back('error', stripeReason(err));
   }
 };
