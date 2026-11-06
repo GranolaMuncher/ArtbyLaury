@@ -4,7 +4,7 @@
  * year and price or availability, with a small outlined action on the right.
  */
 import type { Artwork } from '../lib/types';
-import { filterKeysFor, originalBuyable, printsOnOffer } from '../lib/types';
+import { filterKeysFor, originalBuyable, printsOnOffer, variantAvailable } from '../lib/types';
 import { availabilityLabel } from '../lib/availability';
 import ArtImage from './ArtImage.astro';
 import RedDot from './RedDot.astro';
@@ -25,7 +25,7 @@ const action = !buyingOpen(Astro.url)
   ? 'Purchase'
   : a.status === 'available'
     ? 'Inquire'
-    : printsOnOffer(a).length
+    : printsOnOffer(a).some(variantAvailable)
       ? 'Prints'
       : undefined;
 ---

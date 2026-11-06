@@ -1,7 +1,7 @@
 # 05 · Backend schema and data access
 
 Where every kind of data lives, its shape, and who can see it.
-Last updated: 2026-10-15 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
+Last updated: 2026-11-06 · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · Privacy policy: `/privacy`
 
 > **Any change to a Sanity schema, Stripe metadata, a stored field, a third-party service, or who has access updates this file in the same change.** Keep `/privacy` consistent with §1.
 
@@ -53,7 +53,7 @@ Schemas: `studio/schemaTypes/`. Queries: `src/lib/sanity.ts`. Types: `src/lib/ty
 | `soldAt` | datetime | read-only, set by webhook |
 | `soldSession` | string | read-only, set by webhook: the Stripe Checkout Session ID (`cs_…`) that bought the original. Not personal data; tells a repeated Stripe event from a second buyer |
 | `hasPrints` | boolean | |
-| `printVariants[]` | {`_key`, `label`, `price`, `creativehubSku`} | each size is a separate Stripe line item |
+| `printVariants[]` | {`_key`, `label`, `price`, `creativehubSku`, `edition` (`open` \| `limited`), `editionSize`, `editionSold`, `soldOut`} | each size is a separate Stripe line item; `editionSold` is incremented by the webhook for website sales of a limited size (a count only, no buyer data) |
 | `image` | image (+ `alt`, hotspot, LQIP, palette) | required |
 | `gallery[]` | images (+ `alt`) | |
 

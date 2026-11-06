@@ -1,7 +1,7 @@
 # 03 · App flow
 
 Every page and how visitors (and admins) move between them.
-Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
+Last updated: 2026-11-06 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
 
 > **Adding, removing or changing a page, route or step means updating this file in the same change.**
 
@@ -106,7 +106,8 @@ flowchart LR
   - Purchase panel.
   - More works (same collection first).
 - **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened"; `preview` "placeholder works can't be bought yet".
-- **Preview mode** (sample works): the purchase panel is replaced by "Preview · placeholder work · → Get notified when it opens" (`/newsletter`), on artbylaury.com only; every page has the preview banner above the header.
+- **Preview mode** (until launch): the purchase panel is replaced by "Preview · placeholder work · → Get notified when it opens" (`/newsletter`), or "Originals and prints go on sale when the collection opens" once real works are loaded, on artbylaury.com only; every page has the preview banner above the header.
+- **Prints:** sizes grouped under "Open edition" and "Limited edition" (headings shown when limited sizes exist); limited sizes add "Limited edition of N, numbered"; sold-out sizes are greyed out with "Sold out" and can't be chosen.
 
 ### Checkout (Stripe, hosted)
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).
@@ -148,7 +149,7 @@ Shipping & Returns, Terms of Sale and Privacy, all in the same layout, each endi
 
 | Task | Where | Steps |
 |---|---|---|
-| **Add an artwork** | Sanity Studio → Artworks | 1. Title, year, medium, **width / height / depth** (inches), framed size, description. 2. Availability; price or "Price on request". 3. Prints (sizes, prices, Creativehub SKU). 4. Main image (straight-on, colour-accurate) + alt text. 5. Publish. |
+| **Add an artwork** | Sanity Studio → Artworks | 1. Title, year, medium, **width / height / depth** (inches), framed size, description. 2. Availability; price or "Price on request". 3. Prints: for each size, size & paper label, price, **Edition** (open or limited; for limited, the **edition size** matching Creativehub, and **Sold so far**, counted automatically for website sales), Creativehub SKU; tick **Sold out** to stop selling a size. 4. Main image (straight-on, colour-accurate) + alt text. 5. Publish. |
 | **Build a collection** | Studio → Collections | Title, *subtitle*, year, intro, cover image (used full-bleed), then **Works**: add artworks in the order to show them. Publish. |
 | **Feature on home** | Studio → Site settings | Pick **Homepage collection**. |
 | **Sell in person** | Phone → `/in-person` | Enter the code and venue address once per show (lasts 12 hours). Open the artwork, **Buy original**, hand the buyer the phone. Marked sold automatically. |

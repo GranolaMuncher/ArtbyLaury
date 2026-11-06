@@ -1,5 +1,5 @@
 import type { Artwork } from './types';
-import { originalBuyable, printsOnOffer } from './types';
+import { originalBuyable, printsOnOffer, variantAvailable } from './types';
 import { formatPrice } from './format';
 
 /**
@@ -7,7 +7,7 @@ import { formatPrice } from './format';
  * following gallery convention: a red dot means sold.
  */
 export function availabilityLabel(a: Artwork): { text: string; soldDot: boolean } {
-  const prints = printsOnOffer(a);
+  const prints = printsOnOffer(a).filter(variantAvailable);
   const printsFrom = prints.length ? Math.min(...prints.map((v) => v.price)) : undefined;
   const printsText = printsFrom ? `Prints from ${formatPrice(printsFrom)}` : undefined;
 

@@ -24,6 +24,13 @@ export interface PrintVariant {
   label: string; // e.g. '12 × 16 in — Giclée on Hahnemühle Photo Rag'
   price: number; // USD, whole dollars
   creativehubSku?: string;
+  /** Open (default) or limited edition. Creativehub numbers limited prints. */
+  edition?: 'open' | 'limited';
+  editionSize?: number;
+  /** Counted by the Stripe webhook for website sales; editable in Studio. */
+  editionSold?: number;
+  /** Set in Studio to stop selling this size. */
+  soldOut?: boolean;
 }
 
 export interface Dimensions {
@@ -103,12 +110,20 @@ export function filterKeysFor(a: Artwork): WorksFilter[] {
   const keys: WorksFilter[] = ['all'];
   if (a.status === 'available') keys.push('available');
   if (a.status === 'sold') keys.push('archive');
-  if (a.hasPrints && a.printVariants?.length) keys.push('prints');
+  if (printsOnOffer(a).some(variantAvailable)) keys.push('prints');
   return keys;
 }
 
 /** Prints that can actually be ordered. */
 export const printsOnOffer = (a: Artwork) => (a.hasPrints ? (a.printVariants ?? []) : []);
+
+/** A print size that can still be bought (not sold out, limited edition not used up). */
+export const variantAvailable = (v: PrintVariant) =>
+  !v.soldOut && !(v.edition === 'limited' && typeof v.editionSize === 'number' && (v.editionSold ?? 0) >= v.editionSize);
+
+/** "Limited edition of 25" / "Open edition". */
+export const editionLabel = (v: PrintVariant) =>
+  v.edition === 'limited' ? `Limited edition${v.editionSize ? ` of ${v.editionSize}` : ''}` : 'Open edition';
 
 /** The original can be bought online right now. */
 export const originalBuyable = (a: Artwork) => a.status === 'available' && a.saleMode !== 'inquire' && !!a.price;

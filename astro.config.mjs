@@ -37,6 +37,8 @@ export default defineConfig({
       STRIPE_SHIPPING_RATE_PRINTS: envField.string({ context: 'server', access: 'secret', optional: true }),
       STRIPE_AUTOMATIC_TAX: envField.string({ context: 'server', access: 'secret', optional: true }),
       IN_PERSON_CODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // `yes` opens the site at launch (see src/lib/preview.ts). A runtime variable: no rebuild needed.
+      SITE_LAUNCHED: envField.string({ context: 'server', access: 'secret', optional: true }),
       CREATIVEHUB_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CREATIVEHUB_API_URL: envField.string({ context: 'server', access: 'secret', default: 'https://api.creativehub.io' }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),

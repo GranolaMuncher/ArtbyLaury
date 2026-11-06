@@ -60,7 +60,17 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const meta = session.metadata as unknown as OrderMetadata;
     let confirmBuyer = true;
-    if (meta.kind === 'print') await fulfilPrint(stripe, session, meta);
+    if (meta.kind === 'print') {
+      await fulfilPrint(stripe, session, meta);
+      // The order is already fulfilled: a failed count only needs a manual fix, never a retry.
+      await countEdition(stripe, session, meta).catch((err) => {
+        console.error('[webhook] Edition count failed', err);
+        return notifyStudio(
+          `Limited edition sold — update the count — ${meta.title}`,
+          `<p>The website couldn’t update the count. In Studio, add 1 to “Sold so far” for ${escapeHtml(meta.variantLabel ?? 'this size')}.</p>`,
+        );
+      });
+    }
     else if (meta.kind === 'original') confirmBuyer = await fulfilOriginal(session, meta);
     // A double-sold original gets a personal message from the studio instead.
     if (confirmBuyer) await confirmToBuyer(session, meta);
@@ -162,6 +172,38 @@ async function fulfilPrint(stripe: Stripe, session: Stripe.Checkout.Session, met
     `New print order — ${meta.title}`,
     orderSummary(session, meta, `<p>Sent to Creativehub automatically (order #${orderId}).</p>`),
   );
+}
+
+/**
+ * Counts a limited-edition print sold on the website (once per payment, so a
+ * repeated Stripe event doesn't count it twice). Checkout stops offering the
+ * size when the count reaches the edition size. Creativehub numbers the prints.
+ */
+async function countEdition(stripe: Stripe, session: Stripe.Checkout.Session, meta: OrderMetadata) {
+  if (meta.edition !== 'limited' || !meta.variantKey) return;
+  const client = SANITY_WRITE_TOKEN ? freshClient(SANITY_WRITE_TOKEN) : null;
+  if (!client) {
+    await notifyStudio(
+      `Limited edition sold — update the count — ${meta.title}`,
+      `<p>The Sanity write token isn’t set, so the count wasn’t updated. In Studio, add 1 to “Sold so far” for ${escapeHtml(meta.variantLabel ?? 'this size')}.</p>`,
+    );
+    return;
+  }
+  const paymentIntentId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
+  if (paymentIntentId) {
+    const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
+    if (pi.metadata?.editionCounted === 'yes') return;
+  }
+  const path = `printVariants[_key=="${meta.variantKey}"].editionSold`;
+  await client.patch(meta.artworkId).setIfMissing({ [path]: 0 }).inc({ [path]: 1 }).commit();
+  // Keep an unpublished draft in step, so publishing it later doesn't reset the count.
+  await client
+    .patch(`drafts.${meta.artworkId}`)
+    .setIfMissing({ [path]: 0 })
+    .inc({ [path]: 1 })
+    .commit()
+    .catch(() => undefined);
+  if (paymentIntentId) await stripe.paymentIntents.update(paymentIntentId, { metadata: { editionCounted: 'yes' } });
 }
 
 /**

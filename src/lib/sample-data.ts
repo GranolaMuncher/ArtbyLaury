@@ -14,6 +14,8 @@ const printSizes = (base: number): PrintVariant[] => [
   { _key: 's', label: '8 × 10 in — Giclée, Hahnemühle Photo Rag', price: base },
   { _key: 'm', label: '12 × 16 in — Giclée, Hahnemühle Photo Rag', price: base + 90 },
   { _key: 'l', label: '18 × 24 in — Giclée, Hahnemühle Photo Rag', price: base + 210 },
+  { _key: 'le-m', label: '16 × 20 in — Giclée, Hahnemühle Photo Rag', price: base + 260, edition: 'limited', editionSize: 25, editionSold: 3 },
+  { _key: 'le-l', label: '24 × 30 in — Giclée, Hahnemühle Photo Rag', price: base + 520, edition: 'limited', editionSize: 10, editionSold: 10 },
 ];
 
 const story =

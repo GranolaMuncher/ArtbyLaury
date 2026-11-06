@@ -1,6 +1,12 @@
 ---
-/** Thin notice across the top while the site shows sample works (see src/lib/preview.ts). */
+/** Thin notice across the top until launch (see src/lib/preview.ts). */
 import { site } from '../config/site';
+
+interface Props {
+  /** The site is still showing the sample works. */
+  sample?: boolean;
+}
+const { sample = false } = Astro.props;
 ---
 
 <div
@@ -8,7 +14,18 @@ import { site } from '../config/site';
   role="note"
   data-preview-banner
 >
-  <span class="hidden sm:inline">Preview: the works shown are placeholders. {site.name}’s collection opens soon.</span>
-  <span class="sm:hidden">Preview: placeholder works.</span>
+  {
+    sample ? (
+      <>
+        <span class="hidden sm:inline">Preview: the works shown are placeholders. {site.name}’s collection opens soon.</span>
+        <span class="sm:hidden">Preview: placeholder works.</span>
+      </>
+    ) : (
+      <>
+        <span class="hidden sm:inline">Preview: {site.name}’s collection opens for sale soon.</span>
+        <span class="sm:hidden">Preview: opening soon.</span>
+      </>
+    )
+  }
   <a href="/newsletter" class="arrow-link shrink-0 font-medium">Get notified</a>
 </div>

@@ -68,9 +68,11 @@ Last updated: 2026-11-06 · Related: all docs in this folder
 ### Phase 10: Real content ⏳
 **Status 2026-11-06:** the 10 Scale Up Art photos arrived (about 3 GB each, in Google Drive). Prints are uploaded to creativehub with prices and sizes: open and limited editions for each work. The web-image step is planned in [IMAGE_PIPELINE.md](IMAGE_PIPELINE.md) (saved for later).
 
-1. Enter all artworks in Sanity (sizes in inches, availability, prices, prints).
+0. ✅ Open and limited editions on print sizes, and a separate launch switch `SITE_LAUNCHED` (2026-11-06). ⬜ Redeploy the Studio for the new edition fields. ⬜ Stripe test purchase of a limited-edition print on the workers.dev address (checks the count).
+1. Enter all artworks in Sanity by hand in Studio (sizes in inches, availability, prices; prints with edition, edition size and Creativehub SKU). Web images: about 2 MB sRGB JPEGs ([IMAGE_PIPELINE.md](IMAGE_PIPELINE.md)).
 2. Build the first collection(s) (works in order, subtitle, cover) and pick the homepage collection.
-3. Set the build variable `PUBLIC_SANITY_PROJECT_ID=kzaaolu7` and redeploy. Sample data, `noindex`, the preview banner and the buying block turn off automatically; the sitemap fills with the real works.
+3. Set the build variable `PUBLIC_SANITY_PROJECT_ID=kzaaolu7` and redeploy. The real works replace the samples, **still in preview** (banner, no buying on artbylaury.com, `noindex`); check every work there.
+4. At launch (after Stripe is live, Phase 11): `npx wrangler secret put SITE_LAUNCHED` → `yes`. Banner off, buying on, indexing and the sitemap on.
 
 ✅ Preview mode while the site is live with sample works (2026-10-17): banner, no buying on artbylaury.com (test purchases on the workers.dev address), empty sitemap, `X-Robots-Tag` on pages and placeholder images.
 

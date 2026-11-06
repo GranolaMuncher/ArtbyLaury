@@ -21,6 +21,8 @@ export interface OrderMetadata {
   variantKey?: string;
   variantLabel?: string;
   creativehubSku?: string;
+  /** `limited` for a limited-edition print: the webhook counts the sale. */
+  edition?: 'limited';
   /** Random per-checkout reference; lets the cancel link release this checkout's hold. */
   ref?: string;
   /** `yes` for an in-person sale: collected at the venue, nothing shipped. */

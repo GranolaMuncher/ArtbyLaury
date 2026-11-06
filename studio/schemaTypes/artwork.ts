@@ -171,6 +171,50 @@ export const artwork = defineType({
             }),
             defineField({ name: 'price', title: 'Price (USD)', type: 'number', validation: (r) => r.required().min(1) }),
             defineField({
+              name: 'edition',
+              title: 'Edition',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Open edition', value: 'open' },
+                  { title: 'Limited edition', value: 'limited' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+              },
+              initialValue: 'open',
+            }),
+            defineField({
+              name: 'editionSize',
+              title: 'Edition size',
+              type: 'number',
+              description: 'How many prints in this edition. Must match the edition size set in Creativehub.',
+              hidden: ({ parent }) => (parent as { edition?: string } | undefined)?.edition !== 'limited',
+              validation: (r) =>
+                r.custom((value, ctx) =>
+                  (ctx.parent as { edition?: string } | undefined)?.edition === 'limited' && !(typeof value === 'number' && value >= 1)
+                    ? 'Enter the edition size (1 or more).'
+                    : true,
+                ),
+            }),
+            defineField({
+              name: 'editionSold',
+              title: 'Sold so far',
+              type: 'number',
+              initialValue: 0,
+              description:
+                'Website sales are counted automatically. Add any sold elsewhere. Online sales stop when this reaches the edition size.',
+              hidden: ({ parent }) => (parent as { edition?: string } | undefined)?.edition !== 'limited',
+              validation: (r) => r.min(0).integer(),
+            }),
+            defineField({
+              name: 'soldOut',
+              title: 'Sold out',
+              type: 'boolean',
+              initialValue: false,
+              description: 'Stop selling this size on the website now (for example, when Creativehub reports the edition sold out).',
+            }),
+            defineField({
               name: 'creativehubSku',
               title: 'Creativehub SKU',
               type: 'string',
@@ -178,10 +222,25 @@ export const artwork = defineType({
             }),
           ],
           preview: {
-            select: { title: 'label', price: 'price', sku: 'creativehubSku' },
-            prepare: ({ title, price, sku }) => ({
+            select: {
+              title: 'label',
+              price: 'price',
+              sku: 'creativehubSku',
+              edition: 'edition',
+              size: 'editionSize',
+              sold: 'editionSold',
+              soldOut: 'soldOut',
+            },
+            prepare: ({ title, price, sku, edition, size, sold, soldOut }) => ({
               title,
-              subtitle: [price ? `$${price}` : '', sku ? `SKU ${sku}` : 'no SKU yet'].filter(Boolean).join(' · '),
+              subtitle: [
+                edition === 'limited' ? `Limited ${sold ?? 0}/${size ?? '?'}` : 'Open edition',
+                soldOut ? 'SOLD OUT' : '',
+                price ? `$${price}` : '',
+                sku ? `SKU ${sku}` : 'no SKU yet',
+              ]
+                .filter(Boolean)
+                .join(' · '),
             }),
           },
         }),

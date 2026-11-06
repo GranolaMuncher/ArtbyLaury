@@ -55,7 +55,7 @@ const artworkFields = /* groq */ `
   hasPrints,
   image { ${imageFields} },
   gallery[] { ${imageFields} },
-  printVariants[] { _key, label, price, creativehubSku },
+  printVariants[] { _key, label, price, creativehubSku, edition, editionSize, editionSold, soldOut },
   "collections": *[_type == "collection" && references(^._id)] { title, "slug": slug.current }
 `;
 

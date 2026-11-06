@@ -19,7 +19,7 @@ import { imageUrl } from '../../lib/image';
 import { getStripe, openCheckoutsFor, expireCheckout, CHECKOUT_MINUTES, type OrderMetadata } from '../../lib/stripe';
 import { readInPerson, venueLabel } from '../../lib/in-person';
 import { readHold, rememberHold } from '../../lib/checkout-hold';
-import { originalBuyable, printsOnOffer } from '../../lib/types';
+import { originalBuyable, printsOnOffer, variantAvailable, editionLabel } from '../../lib/types';
 import { formatDimensions } from '../../lib/format';
 import { site } from '../../config/site';
 import { buyingOpen } from '../../lib/preview';
@@ -149,14 +149,16 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
     countries = ORIGINAL_COUNTRIES;
   } else {
     const variant = printsOnOffer(artwork).find((v) => v._key === variantKey);
-    if (!variant) return back('unavailable');
+    // Sold out, or a limited edition whose website count has reached its size.
+    if (!variant || !variantAvailable(variant)) return back('unavailable');
+    const printLabel = `${editionLabel(variant)} · ${variant.label}`;
     lineItem = {
       quantity: 1,
       price_data: {
         currency: 'usd',
         tax_behavior: 'exclusive', // sales tax is added on top of the listed price
         unit_amount: Math.round(variant.price * 100),
-        product_data: { name: `${artwork.title} — Print`, description: variant.label, images },
+        product_data: { name: `${artwork.title} — Print`, description: printLabel, images },
       },
     };
     metadata = {
@@ -165,7 +167,8 @@ export const POST: APIRoute = async ({ request, url, redirect, cookies }) => {
       slug,
       title: artwork.title,
       variantKey: variant._key,
-      variantLabel: variant.label,
+      variantLabel: printLabel.slice(0, 500),
+      edition: variant.edition === 'limited' ? 'limited' : undefined,
       creativehubSku: variant.creativehubSku,
       ref,
     };

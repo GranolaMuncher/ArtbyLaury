@@ -1,7 +1,7 @@
 # 02 · Technical requirements
 
 The tools, versions and rules for building artbylaury.com, so nobody guesses mid-build.
-Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-11-06 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
 
 > **Adding, removing or upgrading a dependency, service or environment variable means updating this file in the same change.**
 
@@ -52,6 +52,7 @@ Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) ·
 | `STRIPE_SHIPPING_RATE_ORIGINALS` | Secret | Shipping rate for originals (tax behavior must be Exclusive while Stripe Tax is on) | ✅ sandbox test rate |
 | `STRIPE_SHIPPING_RATE_PRINTS` | Secret | Optional shipping rate for prints | No |
 | `STRIPE_AUTOMATIC_TAX` | Secret | `on` turns on Stripe Tax at checkout (prices are tax-exclusive). Needs a head office address in Stripe → Tax → Settings first, or Checkout errors; collects $0 until a registration is Collecting | ✅ `on` (sandbox) |
+| `SITE_LAUNCHED` | Runtime variable | `yes` opens the site at launch: removes the preview banner, turns on buying, indexing and the sitemap. Needs `PUBLIC_SANITY_PROJECT_ID` too. Unset = preview (see `src/lib/preview.ts`) | No (set at launch) |
 | `IN_PERSON_CODE` | Secret | Code Laury enters at `/in-person` to turn on in-person sales on her phone. Use a long passphrase (the page has no rate limit). Unset = in-person sales off | No |
 | `CREATIVEHUB_API_KEY` | Secret | Automatic print orders. **Leave unset until `creativehub.ts` is verified** | No |
 | `CREATIVEHUB_API_URL` | Secret | Defaults to `https://api.creativehub.io` | Default |
@@ -69,6 +70,7 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 - **Content reads:**
   - Sanity API CDN (`useCdn: true`) for pages.
   - **Uncached** reads (`useCdn: false`) for anything involving money (checkout) or sold status (webhook).
+- **Preview mode until launch (2026-11-06):** the site is in preview unless both `PUBLIC_SANITY_PROJECT_ID` (real works) and `SITE_LAUNCHED=yes` are set, so real works can be loaded and checked while still not for sale or indexed.
 - **No Sanity project ID** means the site serves `src/lib/sample-data.ts` and is in **preview mode** (`src/lib/preview.ts`): robots meta + `X-Robots-Tag` on every page and API response (`src/middleware.ts`), empty `/sitemap.xml`, the preview banner, and `/api/checkout` refuses (`?checkout=preview`) except on the workers.dev address and localhost. `public/_headers` marks `/samples/*` and `/hero.jpg` `noindex` permanently.
 - **Search:** `/sitemap.xml` (`src/pages/sitemap.xml.ts`, static pages + every artwork and non-empty collection, 1-hour cache), `public/robots.txt` (points to it; blocks `/api/`, `/checkout/`, `/in-person`). JSON-LD from `src/lib/structured-data.ts` via BaseLayout's `jsonLd` prop; check changes with Google's Rich Results Test. The checkout success page is `noindex`.
 - **Images:** never through Astro's image service (`imageService: 'passthrough'`). Always the Sanity CDN with explicit widths:
@@ -97,6 +99,7 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
 - **Prices come from Sanity on the server.** The browser never sends prices. Sold or not-for-sale originals are refused at checkout.
 - **Originals accept only instant payment methods** (`allowed_payment_method_types: card, link`, a filter on the dashboard's methods). A delayed method (e.g. ACH bank debit) would complete the checkout unpaid, ending the hold while money is pending, so a second buyer could pay. Prints use whatever the dashboard allows.
 - **No free shipping by accident:** online checkout for an original fails (logged, buyer sees "couldn't be opened") when `STRIPE_SHIPPING_RATE_ORIGINALS` is unset. In-person sales ship nothing and aren't affected. The prints rate stays optional.
+- **Limited editions:** checkout refuses a size that is sold out or whose `editionSold` has reached `editionSize` (fresh Sanity read). The webhook adds 1 to that size's `editionSold` with a keyed Sanity `inc` patch (draft kept in step), once per payment (PaymentIntent metadata `editionCounted=yes`). Two buyers racing for the very last print could both pay; Creativehub's own limit is the backstop.
 - **Webhook retries are not double sales:** the winning Checkout Session ID is stored on the artwork (`soldSession`); a repeated event for the same session is acknowledged without re-alerting. Only a *different* session for an already-sold original triggers the double-sale alert.
 - **Stripe webhook** signature is verified (`constructEventAsync` + SubtleCrypto). Fulfilment is idempotent: the Creativehub order ID is stored on the PaymentIntent; a double sale of an original emails an alert.
 - **Form POSTs** pass Astro's same-origin check (`Origin` header required). The contact form adds a honeypot and a minimum fill time.
