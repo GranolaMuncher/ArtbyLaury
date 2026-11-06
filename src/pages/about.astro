@@ -1,17 +1,54 @@
 ---
+/**
+ * About: text, portrait, process and press come from Sanity's Artist profile
+ * (Studio → Artist profile); the studio film from Site settings. Any field left
+ * empty falls back to the draft copy below, so the page is never blank.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { artist, breadcrumbs } from '../lib/structured-data';
 import ExhibitionCV from '../components/ExhibitionCV.astro';
 import SubscribeForm from '../components/SubscribeForm.astro';
-import { getExhibitions } from '../lib/sanity';
+import ArtImage from '../components/ArtImage.astro';
+import StudioVideo from '../components/StudioVideo.astro';
+import { getArtistProfile, getExhibitions, getSiteSettings } from '../lib/sanity';
+import { imageUrl } from '../lib/image';
+import { formatExhibitionDate } from '../lib/format';
 
-const exhibitions = await getExhibitions();
+const [profile, exhibitions, settings] = await Promise.all([getArtistProfile(), getExhibitions(), getSiteSettings()]);
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
 
-/*
- * DRAFT COPY — written as a starting point for Laury to rewrite in her own
- * voice. Facts to confirm: degree title and school, studio location, years.
- */
+// DRAFT COPY, shown only until the matching field is filled in Studio.
+const DRAFT = {
+  headline: 'Paintings that begin',
+  headlineEmphasis: 'where words stop.',
+  lead: 'Laury does not plan a painting. She listens for one.',
+  bio: [
+    'Each work begins with a feeling rather than an image — a mood carried in from a walk among the redwoods, the heat and hush of the high desert, the shifting light along the California coast. She lays down colour in response, and then responds again, layer over layer, until the canvas holds what she felt.',
+    'With a master’s degree in psychology, Laury understands painting as more than image-making. Her practice is rooted in mindfulness: attention to the present moment, to the body, to what arises without judgement. The studio becomes a place of therapeutic expression, where intuition leads and the mind follows.',
+    'The result is work that is both expressive and quiet — gestural marks and earth-drawn palettes that invite the viewer to slow down, to notice, and to feel something of their own.',
+  ],
+  pillars: [
+    { _key: 'p1', title: 'Intuition', text: 'No sketches, no fixed outcome. Each painting is discovered in the making.' },
+    { _key: 'p2', title: 'Mindfulness', text: 'Present-moment attention guides every mark — painting as a practice of noticing.' },
+    { _key: 'p3', title: 'Landscape', text: 'Forests, deserts and coastlines of California, remembered as feeling rather than view.' },
+  ],
+};
+
+const paragraphs = (text?: string) => (text ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+// Once either headline field is filled in, both come from Studio.
+const customHeadline = Boolean(profile.headline || profile.headlineEmphasis);
+const headline = customHeadline ? profile.headline : DRAFT.headline;
+const headlineEmphasis = customHeadline ? profile.headlineEmphasis : DRAFT.headlineEmphasis;
+const lead = profile.lead || DRAFT.lead;
+const bio = paragraphs(profile.bio).length ? paragraphs(profile.bio) : DRAFT.bio;
+const statement = paragraphs(profile.statement);
+const pillars = profile.pillars?.length ? profile.pillars : DRAFT.pillars;
+const process = paragraphs(profile.process);
+const processImages = (profile.processImages ?? []).filter((i) => i.asset);
+const press = profile.press ?? [];
+const portrait = profile.portrait?.asset ? profile.portrait : undefined;
+const description = (statement[0] ?? bio[0]).slice(0, 155);
 ---
 
 <BaseLayout
@@ -20,65 +57,132 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     breadcrumbs([{ name: 'About', path: '/about' }]),
   ]}
   title="About"
-  description="Laury paints intuitively, guided by feeling, mindfulness and the landscapes of California."
+  description={description}
+  image={imageUrl(portrait, 1200)}
 >
   <section class="container-gallery pt-20 lg:pt-28">
     <p class="label text-muted" data-reveal>The artist</p>
     <h1 class="mt-4 max-w-5xl text-6xl lg:text-8xl" data-reveal data-reveal-delay="0.1">
-      Paintings that begin <em>where words stop.</em>
+      {headline}
+      {headline && headlineEmphasis && ' '}
+      {headlineEmphasis && <em>{headlineEmphasis}</em>}
     </h1>
   </section>
 
   <section class="container-gallery mt-20 grid gap-16 lg:mt-28 lg:grid-cols-12">
-    <!-- Portrait placeholder: replace with a studio portrait -->
     <figure class="lg:col-span-5">
-      <div class="aspect-[4/5] overflow-hidden bg-surface">
-        <div class="flex h-full w-full items-end bg-gradient-to-br from-accent-2/30 via-surface to-accent/20 p-6">
-          <span class="label text-muted">Studio portrait</span>
-        </div>
-      </div>
-      <figcaption class="label mt-4 text-muted">Laury in the studio, California</figcaption>
+      {
+        portrait ? (
+          <div class="overflow-hidden bg-surface">
+            <ArtImage image={portrait} aspect={4 / 5} sizes="(min-width: 1024px) 40vw, 100vw" priority class="h-auto w-full" />
+          </div>
+        ) : (
+          <div class="aspect-[4/5] overflow-hidden bg-surface">
+            <div class="flex h-full w-full items-end bg-gradient-to-br from-accent-2/30 via-surface to-accent/20 p-6">
+              <span class="label text-muted">Studio portrait</span>
+            </div>
+          </div>
+        )
+      }
+      <figcaption class="label mt-4 text-muted">{portrait?.caption ?? 'Laury in the studio, California'}</figcaption>
     </figure>
 
     <div class="space-y-8 text-lg leading-relaxed lg:col-span-6 lg:col-start-7 lg:pt-16">
-      <p class="display text-3xl leading-snug lg:text-4xl" data-reveal>
-        Laury does not plan a painting. She listens for one.
-      </p>
-      <p data-reveal>
-        Each work begins with a feeling rather than an image — a mood carried in from a walk among the redwoods,
-        the heat and hush of the high desert, the shifting light along the California coast. She lays down colour
-        in response, and then responds again, layer over layer, until the canvas holds what she felt.
-      </p>
-      <p data-reveal>
-        With a master’s degree in psychology, Laury understands painting as more than image-making. Her practice is
-        rooted in mindfulness: attention to the present moment, to the body, to what arises without judgement. The
-        studio becomes a place of therapeutic expression, where intuition leads and the mind follows.
-      </p>
-      <p data-reveal>
-        The result is work that is both expressive and quiet — gestural marks and earth-drawn palettes that invite
-        the viewer to slow down, to notice, and to feel something of their own.
-      </p>
+      <p class="display text-3xl leading-snug lg:text-4xl" data-reveal>{lead}</p>
+      {bio.map((p) => <p data-reveal>{p}</p>)}
     </div>
   </section>
 
-  <!-- Practice pillars -->
-  <section class="container-gallery mt-40">
-    <div class="grid gap-px border border-line bg-line md:grid-cols-3" data-reveal-stagger>
+  {
+    statement.length > 0 && (
+      <section class="container-gallery mt-32 lg:mt-40" aria-labelledby="statement-heading">
+        <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12">
+          <h2 id="statement-heading" class="label text-muted lg:col-span-3">Artist statement</h2>
+          <div class="space-y-6 text-[clamp(1.35rem,2.3vw,1.9rem)] font-light leading-[1.4] lg:col-span-8" data-reveal>
+            {statement.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Practice -->
+  <section class="container-gallery mt-32 lg:mt-40" aria-label="Practice">
+    <div class:list={['grid gap-px border border-line bg-line', pillars.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3']} data-reveal-stagger>
       {
-        [
-          ['01', 'Intuition', 'No sketches, no fixed outcome. Each painting is discovered in the making.'],
-          ['02', 'Mindfulness', 'Present-moment attention guides every mark — painting as a practice of noticing.'],
-          ['03', 'Landscape', 'Forests, deserts and coastlines of California, remembered as feeling rather than view.'],
-        ].map(([n, title, text]) => (
+        pillars.map((pillar, i) => (
           <div class="bg-canvas p-10 lg:p-14">
-            <span class="label text-muted">{n}</span>
-            <h2 class="mt-8 text-3xl lg:text-4xl">{title}</h2>
-            <p class="mt-4 text-muted">{text}</p>
+            <span class="label text-muted">{String(i + 1).padStart(2, '0')}</span>
+            <h2 class="mt-8 text-3xl lg:text-4xl">{pillar.title}</h2>
+            {pillar.text && <p class="mt-4 text-muted">{pillar.text}</p>}
           </div>
         ))
       }
     </div>
   </section>
+
+  {
+    (process.length > 0 || processImages.length > 0) && (
+      <section class="container-gallery mt-32 lg:mt-40" aria-labelledby="process-heading">
+        <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12">
+          <h2 id="process-heading" class="label text-muted lg:col-span-3">Process</h2>
+          {process.length > 0 && (
+            <div class="space-y-5 text-lg leading-relaxed lg:col-span-7" data-reveal>
+              {process.map((p) => <p>{p}</p>)}
+            </div>
+          )}
+        </div>
+        {processImages.length > 0 && (
+          <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+            {processImages.map((img) => (
+              <figure>
+                <div class="overflow-hidden bg-surface">
+                  <ArtImage image={img} aspect={4 / 5} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" class="h-auto w-full" />
+                </div>
+                {img.caption && <figcaption class="mt-3 text-sm text-muted">{img.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  {
+    settings.heroVideoUrl && (
+      <section class="container-gallery mt-32 lg:mt-40" aria-label="In the studio">
+        <StudioVideo src={settings.heroVideoUrl} poster={imageUrl(settings.heroPoster, 1600)} caption="In the studio" />
+      </section>
+    )
+  }
+
+  {
+    press.length > 0 && (
+      <section class="container-gallery mt-32 lg:mt-40" aria-labelledby="press-heading">
+        <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12">
+          <h2 id="press-heading" class="label text-muted lg:col-span-3">Press</h2>
+          <ul class="divide-y divide-line border-y border-line lg:col-span-8">
+            {press.map((item) => (
+              <li class="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <span class="text-lg">
+                  {item.url ? (
+                    <a href={item.url} class="underline-offset-4 hover:underline" rel="noopener" target="_blank">
+                      {item.title}
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </span>
+                <span class="text-sm text-muted">
+                  {[item.publication, item.date && formatExhibitionDate(item.date)].filter(Boolean).join(' · ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   <ExhibitionCV exhibitions={exhibitions} />
 

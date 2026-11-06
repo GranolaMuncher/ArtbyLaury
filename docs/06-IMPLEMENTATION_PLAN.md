@@ -40,7 +40,7 @@ Last updated: 2026-11-06 · Related: all docs in this folder
 
 ### Phase 7: Pages and content features ⬜
 1. ✅ Collections hub `/collections`; Collections in the nav (2026-10-14).
-2. About reads Sanity **Artist profile** (statement, bio, process, press, portrait, studio video).
+2. ✅ About reads Sanity **Artist profile** (headline, opening line, portrait, bio, statement, practice ideas, process, press, Instagram) and the studio film from Site settings (2026-11-06). ⬜ Redeploy the Studio for the new fields; Laury fills them in.
 3. Exhibitions page `/exhibitions` (+ featured works); CV stays summarised on About.
 4. ✅ Mailing list (2026-10-14): double opt-in, `/api/subscribe` → confirm email → Resend Contacts; forms in the footer, on About and at `/newsletter` (home is a splash page, so no form there). ✅ `RESEND_API_KEY` replaced with a **Full access** key; live signup and confirm tested (2026-10-14).
 5. ✅ "View in a room" (2026-10-14): the painting drawn to scale above an 84-inch sofa on the artwork page.

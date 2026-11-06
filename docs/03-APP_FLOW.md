@@ -127,15 +127,18 @@ flowchart LR
 - **Not a website order** (no `kind` of `original`/`print` in the metadata, e.g. a Payment Link or a Dashboard sale): acknowledged and ignored. No emails, no Sanity change.
 
 ### About `/about`
-- **Content:**
-  - Statement.
-  - Biography: psychology background, mindfulness, intuitive process, California landscapes.
-  - Process (text, images and the studio video).
-  - Portrait.
-  - Press.
-  - **Exhibition CV** (grouped).
-  - "Request full CV & press kit" link → `/contact?type=gallery`.
-- **Source:** Sanity Artist profile + Exhibitions (currently draft copy in code).
+- **Content, in order:**
+  1. Headline (second line in italic).
+  2. Portrait (4:5, hotspot) with caption, beside the opening line and biography.
+  3. Artist statement (shown when filled in).
+  4. Practice: three (up to four) short ideas.
+  5. Process text and images (shown when filled in).
+  6. Studio film: a silent loop with a Pause button; doesn't autoplay with reduced motion (shown when Site settings → Studio video URL is set).
+  7. Press list (shown when filled in).
+  8. **Exhibition CV** (grouped), "Request full CV & press kit" → `/contact?type=gallery`.
+  9. Newsletter sign-up.
+- **Source:** Studio → Artist profile, Exhibitions and Site settings; empty fields fall back to draft copy in `src/pages/about.astro`.
+- **Footer Instagram link:** from the Artist profile (else `src/config/site.ts`); hidden while it's only a placeholder.
 
 ### Contact `/contact`
 - **Form:** type (chips), name, email, artwork (prefilled from `?artwork=`), message.

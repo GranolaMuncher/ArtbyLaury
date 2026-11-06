@@ -1,0 +1,77 @@
+---
+/**
+ * Silent studio film on the About page (Site settings → Studio video URL).
+ * A file plays as a muted loop with a Pause button, and doesn't start for
+ * visitors who ask for reduced motion. YouTube and Stream links play muted.
+ */
+import { resolveVideo } from '../lib/video';
+
+interface Props {
+  src?: string;
+  poster?: string;
+  caption?: string;
+}
+
+const { src, poster, caption } = Astro.props;
+const source = resolveVideo(src);
+---
+
+{
+  source && (
+    <figure>
+      <div class="relative aspect-video overflow-hidden bg-surface">
+        {source.kind === 'file' ? (
+          <video
+            class="absolute inset-0 h-full w-full object-cover"
+            src={source.url}
+            poster={poster}
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            data-studio-video
+            aria-label={caption ?? 'Laury painting in the studio'}
+          />
+        ) : (
+          <iframe
+            class="absolute inset-0 h-full w-full"
+            src={source.url}
+            title={caption ?? 'Laury painting in the studio'}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            loading="lazy"
+          />
+        )}
+        {source.kind === 'file' && (
+          <button
+            type="button"
+            class="absolute right-4 bottom-4 bg-canvas/90 px-3 py-1.5 text-xs font-medium text-ink"
+            data-studio-video-toggle
+            hidden
+          >
+            Pause
+          </button>
+        )}
+      </div>
+      {caption && <figcaption class="mt-3 text-sm text-muted">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+<script>
+  function setup() {
+    const video = document.querySelector<HTMLVideoElement>('[data-studio-video]');
+    const toggle = document.querySelector<HTMLButtonElement>('[data-studio-video-toggle]');
+    if (!video || !toggle) return;
+    toggle.hidden = false;
+    const label = () => (toggle.textContent = video.paused ? 'Play' : 'Pause');
+    toggle.addEventListener('click', () => {
+      if (video.paused) void video.play();
+      else video.pause();
+    });
+    video.addEventListener('play', label);
+    video.addEventListener('pause', label);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) void video.play().catch(() => undefined);
+    label();
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

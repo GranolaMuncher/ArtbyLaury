@@ -1,7 +1,12 @@
 ---
 import { site } from '../config/site';
 import SubscribeForm from './SubscribeForm.astro';
+import { getArtistProfile } from '../lib/sanity';
 const year = new Date().getFullYear();
+
+// Instagram: Studio → Artist profile, else src/config/site.ts. Hidden while it's only a placeholder.
+const profile = await getArtistProfile().catch(() => ({ instagram: undefined }));
+const instagram = [profile.instagram, site.instagram].find((u) => u && /instagram\.com\/[^/?#]+/.test(u));
 
 const columns = [
   {
@@ -27,7 +32,7 @@ const columns = [
     links: [
       { href: '/contact', label: 'Contact' },
       { href: `mailto:${site.email}`, label: site.email },
-      { href: site.instagram, label: 'Instagram' },
+      ...(instagram ? [{ href: instagram, label: 'Instagram' }] : []),
     ],
   },
 ];

@@ -96,10 +96,16 @@ export interface Collection {
 
 export interface ArtistProfile {
   name?: string;
-  portrait?: SanityImage;
+  headline?: string;
+  headlineEmphasis?: string;
+  lead?: string;
+  portrait?: SanityImage & { caption?: string };
   statement?: string;
   bio?: string;
+  pillars?: { _key: string; title: string; text?: string }[];
   process?: string;
+  processImages?: (SanityImage & { _key: string; caption?: string })[];
+  press?: { _key: string; title: string; publication?: string; date?: string; url?: string }[];
   instagram?: string;
 }
 

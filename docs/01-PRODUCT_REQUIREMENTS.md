@@ -90,7 +90,7 @@ Every piece as a catalogue card, with underlined dropdown filters: **Availabilit
 
 ### F10. About: artist profile
 Statement, biography (psychology background, mindfulness, intuitive process, California landscapes), process text and images, studio video, portrait, press. Content comes from Sanity's Artist profile.
-**Status:** **Partial.** The page is live with draft copy in code; it moves to Sanity content.
+**Status:** **Built 2026-11-06.** The page reads Studio → Artist profile (headline, opening line, portrait + caption, biography, statement, three practice ideas, process text and images, press, Instagram) and the studio film from Site settings. Any empty field falls back to the draft copy, so the page is never blank. ⬜ Laury's own text, portrait, process photos and film.
 
 ### F11. Exhibitions
 Exhibition CV grouped by type (solo, group, fairs, residencies, awards, education), with dates, venues, links and featured works. It includes *Child's Play* (Sept 2026, Mountain View, CA).

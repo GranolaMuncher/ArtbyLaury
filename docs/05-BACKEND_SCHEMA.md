@@ -74,7 +74,7 @@ Changed 2026-10-14: `space` (`gallerySpace`) and `scenes[]` (`walkthroughScene`)
 `title` · `kind` (solo / group / fair / residency / award / education) · `venue` · `city` · `startDate` (YYYY[-MM[-DD]]) · `endDate` · `link` · `featuredArtworks[]` → artwork · `note`.
 
 ### `artistProfile` (single document)
-`name` · `portrait` · `statement` · `bio` · `process` · `processImages[]` (+ alt, caption) · `press[]` {title, publication, date, url} · `instagram`.
+`name` · `headline` · `headlineEmphasis` · `lead` · `portrait` (+ alt, caption) · `bio` · `statement` · `pillars[]` {title, text} (max 4) · `process` · `processImages[]` (+ alt, caption) · `press[]` {title, publication, date, url} · `instagram`. All public content; no personal data beyond what Laury chooses to publish.
 
 ### `siteSettings` (single document)
 `heroImage` (image + hotspot + alt; home splash, wall to wall) · `heroShowText` (boolean, default on: artist name + tagline over the image) · `heroTagline` (line under the name) · `welcomeText` (line under "Welcome") · `featuredCollection` → collection (currently unused) · `contactEmail` · `mailingListHeading` · `mailingListText` (currently unused; the footer has its own newsletter line) · `heroVideoUrl` (studio video, R2) · `heroPoster`. The hero video fields are not shown on home since 2026-10-14; kept for the studio video on About (`HeroVideo` component).

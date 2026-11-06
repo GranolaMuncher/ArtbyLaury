@@ -94,7 +94,13 @@ const COLLECTION_BY_SLUG = /* groq */ `
 `;
 
 const ARTIST_PROFILE = /* groq */ `
-  *[_type == "artistProfile"][0] { name, statement, bio, process, instagram, portrait { ${imageFields} } }
+  *[_type == "artistProfile"][0] {
+    name, headline, headlineEmphasis, lead, statement, bio, process, instagram,
+    portrait { ${imageFields} },
+    pillars[] { _key, title, text },
+    processImages[] { _key, ${imageFields} },
+    press[] { _key, title, publication, date, url }
+  }
 `;
 
 const SETTINGS = /* groq */ `
