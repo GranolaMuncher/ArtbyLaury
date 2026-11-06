@@ -1,7 +1,7 @@
 # 03 · App flow
 
 Every page and how visitors (and admins) move between them.
-Last updated: 2026-11-06 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
+Last updated: 2026-11-07 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [04 Design brief](04-DESIGN_BRIEF.md)
 
 > **Adding, removing or changing a page, route or step means updating this file in the same change.**
 
@@ -60,7 +60,13 @@ flowchart LR
 
 ## 3. Pages
 
-### Home `/` (splash page)
+### Holding page `/` until launch ("While you wait", 2026-11-07)
+- **When:** on artbylaury.com while the site is in preview (not launched). The private workers.dev address and localhost still show the full site.
+- **Shows:** LAURY wordmark (no menu or footer columns), "New website opening soon · While you wait", "Get notified when it opens" (→ the sign-up at the bottom) and "Follow on Instagram" once a handle is set, a line about the current show, the CHILD'S PLAY (2024–2026) body of work: 35 works with title, year, medium, size and **Ask about it** (→ `/contact?type=acquisition&artwork=…`), the newsletter sign-up, and a small footer (email, Instagram, Privacy).
+- **Content:** `src/lib/meanwhile.ts` (Instagram URL, show line, collection text, works list); images in `public/meanwhile/`. Art only: taken from the art page of the old site with every therapy-practice reference and link left out.
+- **Rest of the site:** every other page redirects (302) to `/` on the public site, except Contact, Newsletter, policies, `/in-person`, checkout and the API (`src/middleware.ts`).
+
+### Home `/` (splash page, from launch)
 - **Purpose:** a calm front door. One screen, nothing below it, no footer, no scrolling. Visitors move on with the menu.
 - **Shows:** a wall-to-wall image from Sanity **Site settings → Home hero image** (until one is set: the placeholder `public/hero.jpg`), the header (Works · Collections — LAURY — About · Contact), and bottom left the artist's name and the **Homepage tagline** (switch off with **Show text over the hero image**).
 - **Welcome:** on the first visit in a browser session, the page opens blurred behind a clear "Welcome" screen: "Welcome", the **Welcome message** (default "Abstract paintings by Laury") and an **Enter** button. Enter (or Esc) clears the blur and brings the image, name and menu into focus. It isn't shown again in that session (returning via the wordmark goes straight to the clear splash). `/?welcome` forces it, for checking.

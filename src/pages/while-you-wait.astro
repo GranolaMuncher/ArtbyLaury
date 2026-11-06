@@ -1,0 +1,18 @@
+---
+/** The holding page; shown at "/" on the public site until launch (see src/pages/index.astro). */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Meanwhile from '../components/Meanwhile.astro';
+import { artist, website } from '../lib/structured-data';
+import { site } from '../config/site';
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+---
+
+<BaseLayout
+  bare
+  description={`${site.name}’s new website opens soon. While you wait, see her current paintings and get notified when it opens.`}
+  image="/meanwhile/growing-pains.webp"
+  jsonLd={[website(), artist()]}
+>
+  <Meanwhile />
+</BaseLayout>

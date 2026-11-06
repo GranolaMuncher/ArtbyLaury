@@ -9,7 +9,10 @@ import { artist, website } from '../lib/structured-data';
 import FeatureHero from '../components/FeatureHero.astro';
 import { getSiteSettings } from '../lib/sanity';
 import { site } from '../config/site';
+import { inPreview, isPreviewHost } from '../lib/preview';
 
+// Until launch, the public site shows the "While you wait" holding page instead.
+if (inPreview() && !isPreviewHost(Astro.url)) return Astro.rewrite('/while-you-wait');
 const settings = await getSiteSettings();
 
 // "Home hero image" in Site settings, else the placeholder in public/hero.jpg

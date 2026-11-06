@@ -1,0 +1,104 @@
+---
+/**
+ * The holding page shown at artbylaury.com until launch: Laury's current body
+ * of work, an "ask about this piece" link per work, the newsletter and
+ * Instagram. Content lives in src/lib/meanwhile.ts.
+ */
+import { site } from '../config/site';
+import SubscribeForm from './SubscribeForm.astro';
+import {
+  MEANWHILE_COLLECTION as collection,
+  MEANWHILE_INSTAGRAM as instagram,
+  MEANWHILE_SHOW as show,
+  MEANWHILE_WORKS as works,
+} from '../lib/meanwhile';
+
+const year = new Date().getFullYear();
+const ask = (title: string) => `/contact?type=acquisition&artwork=${encodeURIComponent(title)}`;
+---
+
+<header class="container-gallery flex h-20 items-center justify-center">
+  <a href="/" class="text-[1.05rem] tracking-[0.55em]" aria-label={`${site.name} — home`}>{site.name.toUpperCase()}</a>
+</header>
+
+<section class="container-gallery pt-10 pb-16 text-center lg:pt-20 lg:pb-24">
+  <p class="label text-muted">New website opening soon</p>
+  <h1 class="mx-auto mt-5 max-w-3xl text-5xl lg:text-7xl">While you wait</h1>
+  <p class="mx-auto mt-6 max-w-xl text-lg font-light text-muted">
+    {site.name}’s new website is on its way. Meanwhile, here is her current body of work{instagram ? ', and two ways to stay close to it.' : '.'}
+  </p>
+  <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+    {
+      instagram && (
+        <a href={instagram} class="btn btn-solid" rel="noopener" target="_blank" data-umami-event="Meanwhile Instagram">
+          Follow on Instagram
+        </a>
+      )
+    }
+    <a href="#notify" class:list={['btn', instagram ? 'btn-ghost' : 'btn-solid']}>Get notified when it opens</a>
+  </div>
+  {show && <p class="mt-8 text-sm text-muted">{show}</p>}
+</section>
+
+<section class="container-gallery" aria-labelledby="collection-heading">
+  <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <h2 id="collection-heading" class="text-4xl lg:text-5xl">{collection.title}</h2>
+      <p class="mt-2 text-xl font-light italic text-muted">{collection.years}</p>
+    </div>
+    <div class="space-y-4 text-lg font-light leading-relaxed lg:col-span-7 lg:col-start-6">
+      {collection.text.map((p) => <p>{p}</p>)}
+    </div>
+  </div>
+
+  <ul class="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      works.map((w, i) => (
+        <li>
+          <figure>
+            <div class="flex aspect-square items-center justify-center bg-surface">
+              <img
+                src={w.image}
+                alt={`${w.title}, ${w.year}, ${w.medium}, ${w.size}`}
+                loading={i < 3 ? 'eager' : 'lazy'}
+                decoding="async"
+                width="1000"
+                height="1000"
+                class="h-full w-full object-contain"
+              />
+            </div>
+            <figcaption class="mt-4 flex items-start justify-between gap-4 text-sm leading-snug">
+              <span class="min-w-0">
+                <span class="block text-[0.95rem] italic">{w.title}</span>
+                <span class="block text-muted">{w.year} · {w.medium}</span>
+                <span class="block text-muted">{w.size}</span>
+              </span>
+              <a href={ask(w.title)} class="btn shrink-0 px-4 py-2 hover:bg-ink hover:text-canvas" data-umami-event="Meanwhile ask">
+                Ask about it
+              </a>
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section id="notify" class="container-gallery mt-28 scroll-mt-8 lg:mt-36" aria-labelledby="notify-heading">
+  <div class="grid gap-10 bg-surface p-10 lg:grid-cols-12 lg:p-14">
+    <div class="lg:col-span-6">
+      <h2 id="notify-heading" class="text-3xl lg:text-4xl">Be the first to know</h2>
+      <p class="mt-4 text-muted">One email when the website opens, then a few a year about new work and shows.</p>
+    </div>
+    <SubscribeForm class="lg:col-span-6 lg:self-end lg:justify-self-end lg:w-full" />
+  </div>
+</section>
+
+<footer class="container-gallery mt-24 flex flex-col gap-4 border-t border-line py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+  <span>© {year} {site.name}. Artworks © the artist.</span>
+  <span class="flex flex-wrap gap-x-6 gap-y-2">
+    <a href={`mailto:${site.email}`} class="hover:text-ink">{site.email}</a>
+    {instagram && <a href={instagram} class="hover:text-ink" rel="noopener" target="_blank">Instagram</a>}
+    <a href="/privacy" class="hover:text-ink">Privacy</a>
+  </span>
+</footer>

@@ -19,13 +19,15 @@ interface Props {
   overlayHeader?: boolean | 'light' | 'dark';
   /** Leave the footer out (the home splash page is one screen). */
   footer?: boolean;
+  /** No banner, header or footer: the page brings its own (the holding page). */
+  bare?: boolean;
   /** Keep this page out of search results. */
   noindex?: boolean;
   /** schema.org nodes for this page (see src/lib/structured-data.ts). */
   jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description = site.description, image, overlayHeader = false, footer = true, noindex: noindexPage = false, jsonLd } = Astro.props;
+const { title, description = site.description, image, overlayHeader = false, footer = true, bare = false, noindex: noindexPage = false, jsonLd } = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -39,7 +41,7 @@ const preview = inPreview();
 <html
   lang="en"
   data-motion={site.design.motion ? 'on' : 'off'}
-  style={preview ? '--banner-h: 2.25rem' : undefined}
+  style={preview && !bare ? '--banner-h: 2.25rem' : undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -82,12 +84,12 @@ const preview = inPreview();
     <a href="#main" class="label sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-canvas focus:p-3">
       Skip to content
     </a>
-    {preview && <PreviewBanner sample={sampleContent} />}
-    <Header overlay={!!overlayHeader} tone={overlayHeader === 'dark' ? 'dark' : 'light'} />
+    {preview && !bare && <PreviewBanner sample={sampleContent} />}
+    {!bare && <Header overlay={!!overlayHeader} tone={overlayHeader === 'dark' ? 'dark' : 'light'} />}
     <main id="main">
       <slot />
     </main>
-    {footer && <Footer />}
+    {footer && !bare && <Footer />}
 
     <script>
       import '../scripts/motion';

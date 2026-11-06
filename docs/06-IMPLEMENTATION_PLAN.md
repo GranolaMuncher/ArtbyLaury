@@ -1,7 +1,7 @@
 # 06 · Implementation plan
 
 Build order, status and what each phase depends on.
-Last updated: 2026-11-06 · Related: all docs in this folder
+Last updated: 2026-11-07 · Related: all docs in this folder
 
 > **Update the status here at the end of every work session**, and whenever scope or order changes. ✅ done · 🔄 in progress · ⏳ waiting (blocked) · ⬜ not started.
 
@@ -28,6 +28,8 @@ Last updated: 2026-11-06 · Related: all docs in this folder
 - ✅ Studio redeployed with the new collection and site settings schema (Nicholas, 2026-10-14).
 - ✅ Nicholas reviewed the desktop site (2026-10-14). ⬜ Phone review; Laury's review. More inspiration sites may follow (blend, don't rebuild).
 - **Done when:** both approve the look.
+
+✅ "While you wait" holding page on artbylaury.com until launch, with the rest of the site redirected to it (2026-11-07, for the Art Ark show). ⬜ Add Laury's art Instagram URL in `src/lib/meanwhile.ts`.
 
 ### Phase 6: Shop and buying polish ⬜
 1. ✅ Shop grid filters: availability, collection, sort by price / newest (2026-10-14). Size filter only if wanted.
