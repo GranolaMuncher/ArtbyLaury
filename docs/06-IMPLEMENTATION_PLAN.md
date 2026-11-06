@@ -1,7 +1,7 @@
 # 06 · Implementation plan
 
 Build order, status and what each phase depends on.
-Last updated: 2026-10-17 · Related: all docs in this folder
+Last updated: 2026-11-06 · Related: all docs in this folder
 
 > **Update the status here at the end of every work session**, and whenever scope or order changes. ✅ done · 🔄 in progress · ⏳ waiting (blocked) · ⬜ not started.
 
@@ -66,7 +66,7 @@ Last updated: 2026-10-17 · Related: all docs in this folder
 4. ✅ Umami cookieless analytics with click events; privacy page updated (2026-10-15). ⬜ Before ads: Meta Pixel + Conversions API with EU/UK-only consent and a US "Your privacy choices" link (see 01 §5a).
 
 ### Phase 10: Real content ⏳
-**Waiting on:** Scale Up Art photos (expected week of 2026-10-12).
+**Status 2026-11-06:** the 10 Scale Up Art photos arrived (about 3 GB each, in Google Drive). Prints are uploaded to creativehub with prices and sizes: open and limited editions for each work. The web-image step is planned in [IMAGE_PIPELINE.md](IMAGE_PIPELINE.md) (saved for later).
 
 1. Enter all artworks in Sanity (sizes in inches, availability, prices, prints).
 2. Build the first collection(s) (works in order, subtitle, cover) and pick the homepage collection.

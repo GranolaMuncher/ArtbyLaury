@@ -14,6 +14,7 @@ The six living documents for artbylaury.com. **They describe the site as it is, 
 **Supporting material:**
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): setup history, accounts and runbooks.
 - [GALLERY_AUDIT.md](GALLERY_AUDIT.md): the 2026-10-11 audit against the walkthrough brief (historical; the walkthrough was removed 2026-10-14).
+- [IMAGE_PIPELINE.md](IMAGE_PIPELINE.md): plan for turning the 3 GB Scale Up Art masters into print and web files (saved for later).
 - [ROOM_PROMPTS.md](ROOM_PROMPTS.md): Nano Banana prompts for room images (obsolete; kept for the record).
 - `references/`: room reference photos. **Third-party: for reference only, never on the site.**
 
