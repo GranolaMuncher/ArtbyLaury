@@ -30,10 +30,10 @@ export interface MeanwhileWork {
 }
 
 export const MEANWHILE_WORKS: MeanwhileWork[] = [
-  { title: "Growing pains", year: 2026, medium: "acrylic on raw canvas", size: "50 × 96 in", image: "/meanwhile/growing-pains.webp" },
+  { title: "Growing pains", year: 2026, medium: "acrylic on raw canvas", size: "102 × 60 in", image: "/meanwhile/growing-pains.webp" },
   { title: "12:58 am regrets", year: 2025, medium: "acrylic on canvas", size: "30 × 26 in", image: "/meanwhile/12-58-am-regrets.webp" },
   { title: "mothers favorite", year: 2025, medium: "acrylic and charcoal on canvas", size: "12 × 12 in", image: "/meanwhile/mothers-favorite.webp" },
-  { title: "Untitled", year: 2026, medium: "acrylic and charcoal on canvas", size: "30 × 30 in", image: "/meanwhile/untitled.webp" },
+  { title: "Untitled", year: 2026, medium: "acrylic and charcoal on canvas", size: "36 × 36 in", image: "/meanwhile/untitled.webp" },
   { title: "Family portrait", year: 2025, medium: "acrylic on canvas", size: "24 × 24 in", image: "/meanwhile/family-portrait.webp" },
   { title: "pinks paranoia", year: 2025, medium: "acrylic and charcoal on canvas", size: "12 × 12 in", image: "/meanwhile/pinks-paranoia.webp" },
   { title: "Love unbound", year: 2025, medium: "acrylic and charcoal on canvas", size: "40 × 30 in", image: "/meanwhile/love-unbound.jpg" },
@@ -47,8 +47,8 @@ export const MEANWHILE_WORKS: MeanwhileWork[] = [
   { title: "Good enough mother", year: 2024, medium: "acrylic and charcoal on canvas", size: "30 × 40 in", image: "/meanwhile/good-enough-mother.jpg" },
   { title: "Crying in my garden", year: 2025, medium: "acrylic and charcoal on canvas", size: "36 × 36 in", image: "/meanwhile/crying-in-my-garden.jpg" },
   { title: "Child inherent", year: 2025, medium: "acrylic on canvas", size: "36 × 36 in", image: "/meanwhile/child-inherent.jpg" },
-  { title: "salty smile", year: 2026, medium: "acrylic on canvas", size: "40 × 30 in", image: "/meanwhile/salty-smile.webp" },
-  { title: "courage", year: 2026, medium: "acrylic on canvas", size: "30 × 40 in", image: "/meanwhile/courage.webp" },
+  { title: "salty smile", year: 2026, medium: "acrylic on canvas", size: "36 × 48 in", image: "/meanwhile/salty-smile.webp" },
+  { title: "courage", year: 2026, medium: "acrylic on canvas", size: "40 × 30 in", image: "/meanwhile/courage.webp" },
   { title: "Reclamations green", year: 2026, medium: "acrylic and charcoal on canvas", size: "36 × 36 in", image: "/meanwhile/reclamations-green.webp" },
   { title: "Belonging everywhere", year: 2025, medium: "acrylic and charcoal on canvas", size: "40 × 30 in", image: "/meanwhile/belonging-everywhere.webp" },
   { title: "twins", year: 2025, medium: "acrylic and charcoal on canvas", size: "18 × 24 in", image: "/meanwhile/twins.webp" },
