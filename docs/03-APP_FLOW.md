@@ -113,7 +113,7 @@ flowchart LR
   - More works (same collection first).
 - **Notices:** `?checkout=cancelled` "nothing was charged"; `unavailable` "no longer available"; `error` "couldn't be opened"; `preview` "placeholder works can't be bought yet".
 - **Preview mode** (until launch): the purchase panel is replaced by "Preview · placeholder work · → Get notified when it opens" (`/newsletter`), or "Originals and prints go on sale when the collection opens" once real works are loaded, on artbylaury.com only; every page has the preview banner above the header.
-- **Prints:** sizes grouped under "Open edition" and "Limited edition" (headings shown when limited sizes exist); limited sizes add "Limited edition of N, numbered"; sold-out sizes are greyed out with "Sold out" and can't be chosen.
+- **Prints:** sizes grouped under "Open edition" and "Limited edition" (headings shown when limited sizes exist); limited sizes add "Limited edition of N, numbered" with "R available" on the line below; sold-out sizes are greyed out with "Sold out" and can't be chosen.
 
 ### Checkout (Stripe, hosted)
 1. A form POST to `/api/checkout` (`slug`, `kind=original|print`, `variant`).

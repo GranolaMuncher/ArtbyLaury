@@ -1,7 +1,7 @@
 # 04 · Design brief
 
 What keeps every screen of artbylaury.com on brand.
-Last updated: 2026-10-17 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
+Last updated: 2026-11-07 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · Inspiration: whitecube.com (structure and restraint only; no assets copied)
 
 > **Any change to colours, type, components or motion updates this file in the same change.** Tokens live in `src/styles/themes.css`; that file and this one must agree.
 
@@ -37,6 +37,7 @@ The direction (2026-10-14) borrows the *structure* of White Cube's site: full-bl
 | Grid exit from a collection | **→ View as grid** |
 | Mailing list | **→ Subscribe** |
 
+- **Limited editions** state their size and how many remain, as plain fact: "Limited edition of 25, numbered", then "18 available". The count only knows website sales plus what's entered in Studio's "Sold so far", so sales made elsewhere must be added there. Never "Only 3 left!" or other urgency wording.
 - **Sold** is "Sold", with a red dot. **Not for sale** is "Private collection".
 - **Never:** exclamation marks, "Add to cart" for originals, urgency or scarcity tactics, emoji, any mention of therapy.
 

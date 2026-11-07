@@ -12,7 +12,7 @@
  * can't follow the redirect to Stripe.
  */
 import type { Artwork } from '../lib/types';
-import { originalBuyable, printsOnOffer, variantAvailable, editionLabel } from '../lib/types';
+import { originalBuyable, printsOnOffer, variantAvailable, editionLabel, editionRemaining, printLabel } from '../lib/types';
 import { formatPrice } from '../lib/format';
 import RedDot from './RedDot.astro';
 import { buyingOpen, sampleContent } from '../lib/preview';
@@ -149,8 +149,13 @@ const open = buyingOpen(Astro.url);
                           class="accent-[var(--ink)]"
                         />
                         <span class="text-sm">
-                          {v.label}
-                          {v.edition === 'limited' && <span class="block text-muted">{editionLabel(v)}, numbered</span>}
+                          {printLabel(v)}
+                          {v.edition === 'limited' && (
+                            <span class="block text-muted">
+                              {editionLabel(v)}, numbered
+                              {open && editionRemaining(v) !== undefined && <span class="block">{editionRemaining(v)} available</span>}
+                            </span>
+                          )}
                         </span>
                       </span>
                       <span class="display shrink-0 whitespace-nowrap text-lg">{open ? formatPrice(v.price) : 'Sold out'}</span>

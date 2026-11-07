@@ -127,6 +127,14 @@ export const printsOnOffer = (a: Artwork) => (a.hasPrints ? (a.printVariants ?? 
 export const variantAvailable = (v: PrintVariant) =>
   !v.soldOut && !(v.edition === 'limited' && typeof v.editionSize === 'number' && (v.editionSold ?? 0) >= v.editionSize);
 
+/** Prints of a limited size still available on the website (undefined for open editions). */
+export const editionRemaining = (v: PrintVariant) =>
+  v.edition === 'limited' && typeof v.editionSize === 'number' ? Math.max(0, v.editionSize - (v.editionSold ?? 0)) : undefined;
+
+/** The size label as shown: drops a typed "(Limited Edition)", since the edition line says it. */
+export const printLabel = (v: PrintVariant) =>
+  v.edition === 'limited' ? v.label.replace(/\s*\(limited edition\)\s*$/i, '') : v.label;
+
 /** "Limited edition of 25" / "Open edition". */
 export const editionLabel = (v: PrintVariant) =>
   v.edition === 'limited' ? `Limited edition${v.editionSize ? ` of ${v.editionSize}` : ''}` : 'Open edition';

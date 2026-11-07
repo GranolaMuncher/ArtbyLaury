@@ -1,7 +1,7 @@
 # 01 · Product requirements
 
 **artbylaury.com**: portfolio and shop for Laury's paintings.
-Last updated: 2026-11-06 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-11-07 · Owner: Nicholas · Related: [02 Technical](02-TECHNICAL_REQUIREMENTS.md) · [03 App flow](03-APP_FLOW.md) · [04 Design brief](04-DESIGN_BRIEF.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Implementation plan](06-IMPLEMENTATION_PLAN.md)
 
 > Update this document whenever a feature is added, changed, cut or changes status.
 
@@ -73,7 +73,7 @@ A single, direct moment ("Buy original"), never "add to cart". Stripe Checkout (
 
 ### F6. Order a print
 Choose a size (each with its own price and Creativehub SKU), then Stripe Checkout, one print per order.
-- **Open and limited editions (2026-11-06):** each size is an open or a limited edition. Limited sizes show "Limited edition of N, numbered" and are listed under their own heading. Creativehub numbers the prints; the site counts its own sales of each limited size and stops offering it when the count reaches the edition size (or when "Sold out" is ticked in Studio). Sold-out sizes stay listed, greyed out, marked "Sold out". No "only N left" messages (design brief). Fulfilment is automatic via the Creativehub API once access is granted; until then, the order is emailed to studio@ to place by hand.
+- **Open and limited editions (2026-11-06):** each size is an open or a limited edition. Limited sizes show "Limited edition of N, numbered" with "R available" on the line below (R = edition size minus "Sold so far") and are listed under their own heading; a "(Limited Edition)" typed at the end of a size label is dropped on the site, since the edition line says it. Creativehub numbers the prints; the site counts its own sales of each limited size and stops offering it when the count reaches the edition size (or when "Sold out" is ticked in Studio). Sold-out sizes stay listed, greyed out, marked "Sold out". No "only N left" messages (design brief). Fulfilment is automatic via the Creativehub API once access is granted; until then, the order is emailed to studio@ to place by hand.
 **Status:** **Live in test mode with manual fulfilment.** Creativehub API is **Blocked**: access requested 2026-10-06.
 
 ### F7. Shop grid
