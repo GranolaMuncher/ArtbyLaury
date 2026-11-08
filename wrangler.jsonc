@@ -5,5 +5,9 @@
   "name": "artbylaury",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // One test address only: artbylaury.nicholastday.workers.dev (the Stripe test
+  // webhook points there). Branch preview addresses are switched off.
+  "workers_dev": true,
+  "preview_urls": false
 }

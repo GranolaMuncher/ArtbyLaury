@@ -53,7 +53,7 @@ To resume in a new Claude session: open a session with the **GranolaMuncher/Artb
 | Address | What it shows |
 |---|---|
 | https://artbylaury.com and https://www.artbylaury.com | The site in its default look: Hybrid theme, animation on. **Sample paintings** (placeholders). Hidden from search engines (`noindex`) until real works are connected. No design switcher. |
-| https://artbylaury.nicholastday.workers.dev | Same site plus the **Design switcher** (bottom-left), for Laury to compare themes. Never indexed. |
+| https://artbylaury.nicholastday.workers.dev | **The test site** (2026-11-08): the full real site with test purchases, never indexed. Branch preview addresses are off (`preview_urls: false` in `wrangler.jsonc`); the `sanity-preview` branch was merged and deleted. Before Stripe goes live, give the test site its own test keys (it shares the main site's variables). |
 | https://artbylaury.sanity.studio | Sanity Studio, where content is managed |
 
 Pages:
