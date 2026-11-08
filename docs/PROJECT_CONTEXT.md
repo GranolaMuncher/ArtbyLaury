@@ -1,6 +1,6 @@
 # Art by Laury: project context and handoff
 
-Last updated: 2026-10-15. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
+Last updated: 2026-11-05. This file records everything decided and set up so far, so any person (or a new Claude session) can pick up the work without the original chat. **No secret keys are stored here.** They live only in Cloudflare.
 
 To resume in a new Claude session: open a session with the **GranolaMuncher/ArtbyLaury** repo and say *"Read docs/PROJECT_CONTEXT.md and continue from the Open items section (§9)."*
 
@@ -79,6 +79,9 @@ Pages:
   - **Exhibition CV entry**
   - **Site settings:** hero video URL, poster, tagline
 - **The live site does not use Sanity yet.** The build variable `PUBLIC_SANITY_PROJECT_ID` isn't set, so it shows sample data. Set it once real works are uploaded.
+- **2026-11-05: private Sanity test.** Branch `sanity-preview` builds the Sanity project ID (`kzaaolu7`) into `astro.config.mjs`, so its Cloudflare preview build shows the real works while `main` keeps the samples. `PUBLIC_SANITY_PROJECT_ID` is read **at build time** (Astro inlines public server variables), so a *runtime* variable does nothing; a *build* variable on Production builds would switch the public site over on the next build. Merging `sanity-preview` into `main` is the launch: samples, the Preview banner and noindex all switch off, and Buy buttons open (Stripe is still on test keys).
+- **Preview versions have their own runtime variables:** Worker → Settings → Variables and Secrets → **Previews Base** (separate from Production). Set there on 2026-11-05: `STRIPE_SECRET_KEY` (the sandbox `sk_test_` key), `STRIPE_SHIPPING_RATE_ORIGINALS`, `STRIPE_AUTOMATIC_TAX=on`. New values reach a preview only when it is rebuilt (a push to the branch).
+- **Checkout debugging on preview addresses:** a failed checkout on a `workers.dev` address redirects with `&reason=…` (the Stripe error type, code and message, never the key), so a test purchase shows why it failed. The public site never shows it.
 
 ### Cloudflare
 - Worker **`artbylaury`**, connected to GitHub `main`. Build command `npm run build`, deploy command `npx wrangler deploy`.
