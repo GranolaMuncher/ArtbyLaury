@@ -83,7 +83,8 @@ const collectionFields = /* groq */ `
   year,
   intro,
   "coverImage": select(defined(coverImage.asset) => coverImage { ${imageFields} }),
-  "artworks": coalesce(artworks[]->[defined(slug.current) && defined(image.asset)] { ${artworkFields} }, [])
+  // Parentheses matter: filter the referenced works themselves (missing or image-less ones drop out).
+  "artworks": coalesce((artworks[]->)[defined(slug.current) && defined(image.asset)] { ${artworkFields} }, [])
 `;
 
 const ALL_COLLECTIONS = /* groq */ `
