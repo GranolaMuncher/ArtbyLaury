@@ -54,18 +54,19 @@ const artworkFields = /* groq */ `
   featured,
   hasPrints,
   image { ${imageFields} },
-  gallery[] { ${imageFields} },
+  // Skip empty image slots (an item added in Studio without a picture).
+  gallery[defined(asset)] { ${imageFields} },
   printVariants[] { _key, label, price, creativehubSku, edition, editionSize, editionSold, soldOut },
   "collections": *[_type == "collection" && references(^._id)] { title, "slug": slug.current }
 `;
 
 const ALL_ARTWORKS = /* groq */ `
-  *[_type == "artwork" && defined(slug.current)]
+  *[_type == "artwork" && defined(slug.current) && defined(image.asset)]
     | order(coalesce(orderRank, 9999) asc, year desc, _createdAt desc) { ${artworkFields} }
 `;
 
 const ARTWORK_BY_SLUG = /* groq */ `
-  *[_type == "artwork" && slug.current == $slug][0] { ${artworkFields} }
+  *[_type == "artwork" && slug.current == $slug && defined(image.asset)][0] { ${artworkFields} }
 `;
 
 const EXHIBITIONS = /* groq */ `
@@ -81,8 +82,8 @@ const collectionFields = /* groq */ `
   subtitle,
   year,
   intro,
-  coverImage { ${imageFields} },
-  "artworks": coalesce(artworks[]-> { ${artworkFields} }, [])
+  "coverImage": select(defined(coverImage.asset) => coverImage { ${imageFields} }),
+  "artworks": coalesce(artworks[]->[defined(slug.current) && defined(image.asset)] { ${artworkFields} }, [])
 `;
 
 const ALL_COLLECTIONS = /* groq */ `

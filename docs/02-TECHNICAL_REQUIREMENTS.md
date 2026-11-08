@@ -1,7 +1,7 @@
 # 02 · Technical requirements
 
 The tools, versions and rules for building artbylaury.com, so nobody guesses mid-build.
-Last updated: 2026-11-06 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
+Last updated: 2026-11-08 · Related: [01 Product](01-PRODUCT_REQUIREMENTS.md) · [05 Backend schema](05-BACKEND_SCHEMA.md) · [06 Plan](06-IMPLEMENTATION_PLAN.md)
 
 > **Adding, removing or upgrading a dependency, service or environment variable means updating this file in the same change.**
 
@@ -71,6 +71,7 @@ Schema: `astro.config.mjs` → `env.schema`. Local development: `.dev.vars` (git
   - Sanity API CDN (`useCdn: true`) for pages.
   - **Uncached** reads (`useCdn: false`) for anything involving money (checkout) or sold status (webhook).
 - **Preview mode until launch (2026-11-06):** the site is in preview unless both `PUBLIC_SANITY_PROJECT_ID` (real works) and `SITE_LAUNCHED=yes` are set, so real works can be loaded and checked while still not for sale or indexed.
+- **Empty image slots never break a page (2026-11-08):** the queries skip gallery items, collection covers and artworks with no uploaded picture (an item added in Studio without an image used to cause a 500 on its artwork page).
 - **No Sanity project ID** means the site serves `src/lib/sample-data.ts` and is in **preview mode** (`src/lib/preview.ts`): robots meta + `X-Robots-Tag` on every page and API response (`src/middleware.ts`), empty `/sitemap.xml`, the preview banner, and `/api/checkout` refuses (`?checkout=preview`) except on the workers.dev address and localhost. `public/_headers` marks `/samples/*` and `/hero.jpg` `noindex` permanently.
 - **Search:** `/sitemap.xml` (`src/pages/sitemap.xml.ts`, static pages + every artwork and non-empty collection, 1-hour cache), `public/robots.txt` (points to it; blocks `/api/`, `/checkout/`, `/in-person`). JSON-LD from `src/lib/structured-data.ts` via BaseLayout's `jsonLd` prop; check changes with Google's Rich Results Test. The checkout success page is `noindex`.
 - **Images:** never through Astro's image service (`imageService: 'passthrough'`). Always the Sanity CDN with explicit widths:
