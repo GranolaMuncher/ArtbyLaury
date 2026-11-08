@@ -1,7 +1,7 @@
 # 06 · Implementation plan
 
 Build order, status and what each phase depends on.
-Last updated: 2026-11-07 · Related: all docs in this folder
+Last updated: 2026-11-08 · Related: all docs in this folder
 
 > **Update the status here at the end of every work session**, and whenever scope or order changes. ✅ done · 🔄 in progress · ⏳ waiting (blocked) · ⬜ not started.
 
@@ -73,7 +73,7 @@ Last updated: 2026-11-07 · Related: all docs in this folder
 0. ✅ Open and limited editions on print sizes, and a separate launch switch `SITE_LAUNCHED` (2026-11-06). ⬜ Redeploy the Studio for the new edition fields. ⬜ Stripe test purchase of a limited-edition print on the workers.dev address (checks the count).
 1. Enter all artworks in Sanity by hand in Studio (sizes in inches, availability, prices; prints with edition, edition size and Creativehub SKU). Web images: about 2 MB sRGB JPEGs ([IMAGE_PIPELINE.md](IMAGE_PIPELINE.md)).
 2. Build the first collection(s) (works in order, subtitle, cover) and pick the homepage collection.
-3. Set the build variable `PUBLIC_SANITY_PROJECT_ID=kzaaolu7` and redeploy. The real works replace the samples, **still in preview** (banner, no buying on artbylaury.com, `noindex`); check every work there.
+3. ✅ Real works from Sanity on every build (2026-11-08: `sanity-preview` merged into `main`, project ID built in). artbylaury.com stays on "While you wait"; check every work on the `workers.dev` addresses.
 4. At launch (after Stripe is live, Phase 11): `npx wrangler secret put SITE_LAUNCHED` → `yes`. Banner off, buying on, indexing and the sitemap on.
 
 ✅ Preview mode while the site is live with sample works (2026-10-17): banner, no buying on artbylaury.com (test purchases on the workers.dev address), empty sitemap, `X-Robots-Tag` on pages and placeholder images.
