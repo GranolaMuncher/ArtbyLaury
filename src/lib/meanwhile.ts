@@ -10,7 +10,7 @@
 export const MEANWHILE_INSTAGRAM = '';
 
 /** A short line about a current show; leave empty to hide it. */
-export const MEANWHILE_SHOW = 'See the work in person at Art Ark, San Jose.';
+export const MEANWHILE_SHOW = '';
 
 export const MEANWHILE_COLLECTION = {
   title: 'CHILD’S PLAY',
